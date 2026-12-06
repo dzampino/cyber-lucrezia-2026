@@ -1,29 +1,70 @@
 # Plaso / log2timeline
 
-Build a timeline from timestamps in saved logs and other evidence.
+Build a timeline from logs and other files. Plaso's `log2timeline` extracts events into a `.plaso` storage file, and `psort` exports them as a readable timeline.
 
-Use a Linux environment with Plaso installed, such as an Ubuntu WSL environment configured for Plaso. The commands below run in **Bash** from your training folder.
+## Get started
 
-## Build a timeline from exported logs
+Plaso's documentation does not describe a native Windows installation. On Windows, run Plaso in Docker. You need Docker Desktop for Windows using Linux containers, and a working folder on a local drive. Docker may not read mapped network drives.
 
-```bash
-log2timeline.py --storage-file training.plaso ./samples/evtx
+Get the official image and check the version. On December 6, 2026, the latest Plaso release was 20261027.
+
+```powershell
+docker pull log2timeline/plaso
+docker run --rm log2timeline/plaso log2timeline --version
 ```
 
-The command reads the supported files and writes `training.plaso`. A parser warning means you should check that source before relying on the timeline.
+Each command below runs Plaso in a container. `-v "${PWD}:/data"` shares your current folder with the container as `/data`.
 
-## Export the timeline to CSV
+## Plaso syntax
 
-```bash
-psort.py -o l2tcsv -w training.csv training.plaso
+| Syntax | What it does |
+| --- | --- |
+| `log2timeline --storage-file <file.plaso> <source>` | Extract events from a file or folder. |
+| `--parsers <list>` | Run only the listed parsers. |
+| `psort -w <output> <file.plaso>` | Export a timeline. |
+| `-o dynamic` | Write CSV with selected columns. This is the default. |
+| `-o l2tcsv` | Write the older 17-column log2timeline CSV format. |
+| `--output-time-zone <zone>` | Show times in another time zone. The default is UTC. |
+
+## Build a storage file from a sample log
+
+This creates a small syslog file with made-up entries, then extracts its events. The lines use RFC 5424 format, which includes the year in each timestamp.
+
+```powershell
+New-Item -ItemType Directory -Force .\samples | Out-Null
+@'
+<14>1 2026-12-01T08:00:00Z host1.example.test trainingsvc 100 - - Training service started
+<38>1 2026-12-01T08:05:00Z host1.example.test sshd 200 - - Failed password for trainee
+<38>1 2026-12-01T08:06:00Z host1.example.test sshd 200 - - Accepted password for trainee
+'@ | Set-Content -Path .\samples\training.log -Encoding ascii
+docker run --rm -v "${PWD}:/data" log2timeline/plaso log2timeline --parsers text/syslog --storage-file /data/training.plaso /data/samples/training.log
 ```
 
-Open `training.csv` to review the combined events. Plaso exports timestamps in UTC by default.
+Expected result: a status summary that ends when processing completes, and a new `training.plaso` file in your folder. Warnings mean some input could not be parsed.
 
-Examples checked against the Plaso 20261121 documentation on December 6, 2026.
+## Export a timeline in UTC
 
-## Documentation
+```powershell
+docker run --rm -v "${PWD}:/data" log2timeline/plaso psort -o dynamic -w /data/training.csv /data/training.plaso
+Get-Content .\training.csv
+```
 
-- [Plaso documentation](https://plaso.readthedocs.io/)
-- [log2timeline options](https://plaso.readthedocs.io/en/latest/sources/user/Using-log2timeline.html)
-- [psort options](https://plaso.readthedocs.io/en/latest/sources/user/Using-psort.html)
+Expected result: a CSV file with one row per event, sorted by time. Key columns include `datetime` (when it happened, in UTC), `timestamp_desc` (what the time means), `source`, and `message`. Read the rows in order to see what happened when.
+
+## Limitations
+
+- Plaso creates events only from files its parsers recognize.
+- Times are in UTC unless you choose otherwise. Check the source's time zone before comparing timelines.
+- Large evidence sets take time and need plenty of disk space.
+- A `.plaso` file made by a newer release may not open in an older one.
+
+These commands were checked against the Plaso documentation on December 6, 2026. They were not run.
+
+## Official references
+
+- [Plaso Users' Guide](https://plaso.readthedocs.io/en/latest/sources/user/Users-Guide.html)
+- [Installing with Docker](https://plaso.readthedocs.io/en/latest/sources/user/Installing-with-docker.html)
+- [Using log2timeline](https://plaso.readthedocs.io/en/latest/sources/user/Using-log2timeline.html)
+- [Using psort](https://plaso.readthedocs.io/en/latest/sources/user/Using-psort.html)
+- [Parsers and plugins](https://plaso.readthedocs.io/en/latest/sources/user/Parsers-and-plugins.html)
+- [Plaso releases](https://github.com/log2timeline/plaso/releases)
