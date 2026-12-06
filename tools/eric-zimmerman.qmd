@@ -1,31 +1,96 @@
 # Eric Zimmerman Tools
 
-Turn Windows records into tables you can filter.
+Turn Windows records into tables you can filter. Eric Zimmerman's free command-line tools read Windows artifacts, such as event logs and shortcut files, and save the results as CSV or JSON.
 
-Install the Windows builds of EvtxECmd and MFTECmd. The current builds use .NET 10 or .NET Framework 4.7.2, depending on the download. Use exported training files in `samples`.
+## Get started
 
-## Export a Windows event log
+Download the tools from the [Eric Zimmerman Tools page](https://ericzimmerman.github.io/). Most command-line tools come in two builds:
+
+| Build | Needs |
+| --- | --- |
+| .NET 10 | Microsoft .NET 10 or later |
+| .NET 4 | Microsoft .NET Framework 4.7.2 or later |
+
+On December 6, 2026, the page listed EvtxECmd 2026.11.0, LECmd 2026.11.0, and MFTECmd 2026.11.1. The same page offers `Get-ZimmermanTools`, a PowerShell script that downloads and updates all the tools.
+
+Unzip a tool, open PowerShell in its folder, and show its options.
+
+```powershell
+.\EvtxECmd.exe -h
+```
+
+Timeline Explorer, from the same page, is a graphical viewer for the CSV files these tools create. It has no command line.
+
+## Common options
+
+These options work the same way in EvtxECmd, LECmd, and MFTECmd.
+
+| Option | What it does |
+| --- | --- |
+| `-f <file>` | Process one file. |
+| `-d <folder>` | Process every matching file in a folder. |
+| `--csv <folder>` | Save CSV output in this folder. |
+| `--csvf <name>` | Choose the CSV file name. |
+| `--json <folder>` | Save JSON output in this folder. |
+| `-h` | Show help. |
+| `--version` | Show the version. |
+
+## Export an event log to CSV
+
+Use a saved training event log. Replace the path with your own file.
 
 ```powershell
 New-Item -ItemType Directory -Force .\output | Out-Null
-EvtxECmd.exe -f .\samples\training.evtx --csv .\output --csvf events.csv
+.\EvtxECmd.exe -f .\samples\training.evtx --csv .\output --csvf events.csv
 ```
 
-Each row in `output\events.csv` is an event. Start with the event ID, time, and provider.
+Expected result: `output\events.csv` with one row per event. Start with these columns:
 
-## Export NTFS file records
+| Column | Meaning |
+| --- | --- |
+| `TimeCreated` | When the event was recorded. |
+| `EventId` | The event ID. |
+| `Provider` and `Channel` | Which part of Windows wrote the event, and to which log. |
+| `Computer` | The computer name. |
+| `MapDescription` | A short description, when a map for that event exists. |
+| `PayloadData1` to `PayloadData6` | Key details pulled from the event. |
+
+Open the CSV in Timeline Explorer to sort and filter it.
+
+## Read a shortcut file
+
+Windows creates shortcut files (`.lnk`) when people open files. This example creates a sample text file and a shortcut to it in your temporary folder, then reads the shortcut with LECmd.
 
 ```powershell
-New-Item -ItemType Directory -Force .\output | Out-Null
-MFTECmd.exe -f '.\samples\$MFT' --csv .\output --csvf files.csv
+$folder = New-Item -ItemType Directory -Path (Join-Path ([System.IO.Path]::GetTempPath()) ([guid]::NewGuid()))
+$target = Join-Path $folder 'sample.txt'
+Set-Content -Path $target -Value 'training'
+$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $folder 'sample.lnk'))
+$shortcut.TargetPath = $target
+$shortcut.Save()
+.\LECmd.exe -f (Join-Path $folder 'sample.lnk')
 ```
 
-`output\files.csv` contains file records from the saved Master File Table. Review names and timestamps in context.
+Expected result: details about the shortcut, including the path of `sample.txt` and the target file's timestamps. Compare them with the file you created. On a real computer, a shortcut can show that a file existed and when it was opened, even if the file is gone.
 
-Examples checked against EvtxECmd 2026.11.0 and MFTECmd 2026.11.1 documentation on December 6, 2026.
+Remove the sample when you are done.
 
-## Documentation
+```powershell
+Remove-Item -Path $folder -Recurse
+```
+
+## Limitations
+
+- The tools run on Windows only.
+- Results depend on the tool version and, for event logs, on the available maps.
+- Work on copies of evidence and keep the originals unchanged.
+- JSON times are in UTC. Check the time zone before comparing results with other sources.
+
+These steps were checked against the official tool pages on December 6, 2026. They were not run.
+
+## Official references
 
 - [Eric Zimmerman Tools](https://ericzimmerman.github.io/)
-- [EvtxECmd command options](https://github.com/EricZimmerman/evtx)
-- [MFTECmd command options](https://github.com/EricZimmerman/MFTECmd)
+- [EvtxECmd](https://github.com/EricZimmerman/evtx)
+- [LECmd](https://github.com/EricZimmerman/LECmd)
+- [MFTECmd](https://github.com/EricZimmerman/MFTECmd)
