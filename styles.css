@@ -1,3 +1,63 @@
+#quarto-sidebar > .sidebar-header > .sidebar-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  min-block-size: 4.8rem;
+}
+
+#quarto-sidebar > .sidebar-header > .sidebar-title > a {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+#quarto-sidebar > .sidebar-header > .sidebar-title > .sidebar-tools-main {
+  flex: none;
+  margin-block-start: 0;
+  block-size: 1.6rem;
+}
+
+#quarto-sidebar > .sidebar-header > .sidebar-title > .sidebar-tools-main > .quarto-navigation-tool {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Match Quarto's breakpoint for the sidebar overlay and breadcrumb toolbar. */
+@media (max-width: 991.98px) {
+  #quarto-sidebar.collapse-horizontal.show {
+    inline-size: min(296px, 100%);
+  }
+
+  #quarto-sidebar > .sidebar-header > .sidebar-title {
+    min-block-size: 3.2rem;
+  }
+
+  .quarto-secondary-nav .quarto-page-breadcrumbs,
+  .quarto-secondary-nav .quarto-page-breadcrumbs > .breadcrumb {
+    min-inline-size: 0;
+  }
+
+  .quarto-secondary-nav .quarto-page-breadcrumbs > .breadcrumb {
+    flex-wrap: nowrap;
+  }
+
+  .quarto-secondary-nav .quarto-page-breadcrumbs .breadcrumb-item {
+    display: flex;
+    min-inline-size: 0;
+  }
+
+  .quarto-secondary-nav .quarto-page-breadcrumbs .breadcrumb-item:not(:last-child) {
+    flex: 1 1 0;
+    min-inline-size: 2em;
+  }
+
+  .quarto-secondary-nav .quarto-page-breadcrumbs .breadcrumb-item > a {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 .rank-insignia {
   width: 4.25rem;
   height: auto;
