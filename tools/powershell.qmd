@@ -1,33 +1,29 @@
 # PowerShell 7+
 
-Windows administration and incident-response automation.
+Use PowerShell to inspect Windows and repeat common tasks.
 
-::: {.callout-note}
-Starter draft — examples have not been executed in a Windows lab. Confirm the installed release, prerequisites and switches before use.
-:::
+Open PowerShell 7. Run `$PSVersionTable.PSVersion` to check which version you opened.
 
-## Installation and prerequisites
-
-See [official documentation](https://learn.microsoft.com/en-us/powershell/). Record the installed version and any runtime, elevation or driver requirements in the final chapter. Executables must be on PATH unless a relative path is shown.
-
-## Command-line usage
+## See which processes have used the most CPU time
 
 ```powershell
-pwsh --version
+Get-Process | Sort-Object CPU -Descending | Select-Object -First 5 Id, ProcessName, CPU
 ```
 
-## Example — starter workflow
+`CPU` is the total processor time in seconds since the process started. Use Task Manager for current CPU usage.
 
-Lists up to 20 recent System errors.
+## Hash a file
 
 ```powershell
-Get-WinEvent -FilterHashtable @{LogName="System"; Level=2; StartTime=(Get-Date).AddDays(-1)} -MaxEvents 20 | Select-Object TimeCreated, Id, ProviderName, Message
+Get-FileHash -Algorithm SHA256 "$env:WINDIR\System32\notepad.exe"
 ```
 
-## Interpretation and limitations
+The result shows the algorithm, a 64-character hash, and the file path. Expect a different hash when the file bytes change.
 
-Document expected output, errors, evidence-handling implications and additional tested examples in the associated GitHub issue.
+Both commands ran on Windows with PowerShell 7.7.0 on December 6, 2026.
 
-## References
+## Documentation
 
-- [Official documentation](https://learn.microsoft.com/en-us/powershell/)
+- [PowerShell documentation](https://learn.microsoft.com/en-us/powershell/)
+- [Get-Process](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-process)
+- [Get-FileHash](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash)

@@ -1,54 +1,52 @@
 # Military ranks
 
-The U.S. Army and Army National Guard use the same basic rank structure. Pay grade and rank are not always interchangeable: E-4, E-8 and E-9 each have multiple ranks or appointments. These examples depict Army Green Service Uniform insignia, not every uniform variant. The Sergeant Major of the Army is an Army-wide appointment, not an ordinary Guard position.
+Use this table to recognize the rank on the front of a U.S. Army or Army National Guard combat uniform. The illustrations show subdued stitching on a camouflage patch.
 
-::: {.callout-note}
-Insignia are linked to Wikimedia Commons source files for this draft; click each source for authorship and license. Review each image and its license before public release. The images require an internet connection.
-:::
-
-Official reference: [U.S. Army Ranks](https://www.army.mil/ranks/).
+- [U.S. Army ranks](https://www.army.mil/ranks/)
+- [Army Combat Uniform guide](https://www.army.mil/uniforms/)
+- [U.S. Army uniform and insignia guide, chapter 21](https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN30948-PAM_670-1-000-WEB-1.pdf#page=179)
 
 ## Enlisted
 
-| Grade | Rank | Abbreviation | Insignia |
-|---|---|---|---|
+| Pay grade | Rank | Abbreviation | Combat uniform insignia |
+| --- | --- | --- | --- |
 | E-1 | Private | PV1 | No insignia |
-| E-2 | Private | PV2 | <a href="https://commons.wikimedia.org/wiki/File:Army-USA-OR-02_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/1/10/Army-USA-OR-02_%28Army_greens%29.svg" alt="Private insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:Army-USA-OR-02_%28Army_greens%29.svg) |
-| E-3 | Private First Class | PFC | <a href="https://commons.wikimedia.org/wiki/File:Army-USA-OR-03_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/3/30/Army-USA-OR-03_%28Army_greens%29.svg" alt="Private First Class insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:Army-USA-OR-03_%28Army_greens%29.svg) |
-| E-4 | Specialist | SPC | <a href="https://commons.wikimedia.org/wiki/File:Army-USA-OR-04b_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/9/95/Army-USA-OR-04b_%28Army_greens%29.svg" alt="Specialist insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:Army-USA-OR-04b_%28Army_greens%29.svg) |
-| E-4 | Corporal | CPL | <a href="https://commons.wikimedia.org/wiki/File:Army-USA-OR-04a_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/3/36/Army-USA-OR-04a_%28Army_greens%29.svg" alt="Corporal insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:Army-USA-OR-04a_%28Army_greens%29.svg) |
-| E-5 | Sergeant | SGT | <a href="https://commons.wikimedia.org/wiki/File:Army-USA-OR-05_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/0/03/Army-USA-OR-05_%28Army_greens%29.svg" alt="Sergeant insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:Army-USA-OR-05_%28Army_greens%29.svg) |
-| E-6 | Staff Sergeant | SSG | <a href="https://commons.wikimedia.org/wiki/File:Army-USA-OR-06_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/5/58/Army-USA-OR-06_%28Army_greens%29.svg" alt="Staff Sergeant insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:Army-USA-OR-06_%28Army_greens%29.svg) |
-| E-7 | Sergeant First Class | SFC | <a href="https://commons.wikimedia.org/wiki/File:Army-USA-OR-07_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/a/aa/Army-USA-OR-07_%28Army_greens%29.svg" alt="Sergeant First Class insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:Army-USA-OR-07_%28Army_greens%29.svg) |
-| E-8 | Master Sergeant | MSG | <a href="https://commons.wikimedia.org/wiki/File:Army-USA-OR-08b_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/e/ed/Army-USA-OR-08b_%28Army_greens%29.svg" alt="Master Sergeant insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:Army-USA-OR-08b_%28Army_greens%29.svg) |
-| E-8 | First Sergeant | 1SG | <a href="https://commons.wikimedia.org/wiki/File:Army-USA-OR-08a_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Army-USA-OR-08a_%28Army_greens%29.svg" alt="First Sergeant insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:Army-USA-OR-08a_%28Army_greens%29.svg) |
-| E-9 | Sergeant Major | SGM | <a href="https://commons.wikimedia.org/wiki/File:Army-USA-OR-09c_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/a/ab/Army-USA-OR-09c_%28Army_greens%29.svg" alt="Sergeant Major insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:Army-USA-OR-09c_%28Army_greens%29.svg) |
-| E-9 | Command Sergeant Major | CSM | <a href="https://commons.wikimedia.org/wiki/File:Army-USA-OR-09b_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/7/7a/Army-USA-OR-09b_%28Army_greens%29.svg" alt="Command Sergeant Major insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:Army-USA-OR-09b_%28Army_greens%29.svg) |
-| E-9 | Sergeant Major of the Army | SMA | <a href="https://commons.wikimedia.org/wiki/File:Army-USA-OR-09a_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/5/51/Army-USA-OR-09a_%28Army_greens%29.svg" alt="Sergeant Major of the Army insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:Army-USA-OR-09a_%28Army_greens%29.svg) |
+| E-2 | Private | PV2 | ![One chevron](../assets/ranks/pv2.png){.rank-insignia} |
+| E-3 | Private First Class | PFC | ![One chevron above one curved bar](../assets/ranks/pfc.png){.rank-insignia} |
+| E-4 | Specialist | SPC | ![Eagle on an inverted shield](../assets/ranks/spc.png){.rank-insignia} |
+| E-4 | Corporal | CPL | ![Two chevrons](../assets/ranks/cpl.png){.rank-insignia} |
+| E-5 | Sergeant | SGT | ![Three chevrons](../assets/ranks/sgt.png){.rank-insignia} |
+| E-6 | Staff Sergeant | SSG | ![Three chevrons above one curved bar](../assets/ranks/ssg.png){.rank-insignia} |
+| E-7 | Sergeant First Class | SFC | ![Three chevrons above two curved bars](../assets/ranks/sfc.png){.rank-insignia} |
+| E-8 | Master Sergeant | MSG | ![Three chevrons above three curved bars](../assets/ranks/msg.png){.rank-insignia} |
+| E-8 | First Sergeant | 1SG | ![Three chevrons and three curved bars with a diamond in the center](../assets/ranks/1sg.png){.rank-insignia} |
+| E-9 | Sergeant Major | SGM | ![Three chevrons and three curved bars with a star in the center](../assets/ranks/sgm.png){.rank-insignia} |
+| E-9 | Command Sergeant Major | CSM | ![Three chevrons and three curved bars with a star inside a wreath](../assets/ranks/csm.png){.rank-insignia} |
+| E-9 | Sergeant Major of the Army | SMA | ![Three chevrons and three curved bars with an eagle between two stars](../assets/ranks/sma.png){.rank-insignia} |
 
 ## Warrant officers
 
-| Grade | Rank | Abbreviation | Insignia |
-|---|---|---|---|
-| W-1 | Warrant Officer 1 | WO1 | <a href="https://commons.wikimedia.org/wiki/File:US_Army_W-1_%282020%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/d/da/US_Army_W-1_%282020%29.svg" alt="Warrant Officer 1 insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:US_Army_W-1_%282020%29.svg) |
-| W-2 | Chief Warrant Officer 2 | CW2 | <a href="https://commons.wikimedia.org/wiki/File:US_Army_W-2_%282020%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/3/3c/US_Army_W-2_%282020%29.svg" alt="Chief Warrant Officer 2 insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:US_Army_W-2_%282020%29.svg) |
-| W-3 | Chief Warrant Officer 3 | CW3 | <a href="https://commons.wikimedia.org/wiki/File:US_Army_W-3_%282020%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/f/fb/US_Army_W-3_%282020%29.svg" alt="Chief Warrant Officer 3 insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:US_Army_W-3_%282020%29.svg) |
-| W-4 | Chief Warrant Officer 4 | CW4 | <a href="https://commons.wikimedia.org/wiki/File:US_Army_W-4_%282020%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/6/6b/US_Army_W-4_%282020%29.svg" alt="Chief Warrant Officer 4 insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:US_Army_W-4_%282020%29.svg) |
-| W-5 | Chief Warrant Officer 5 | CW5 | <a href="https://commons.wikimedia.org/wiki/File:US_Army_W-5_%282020%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/9/9a/US_Army_W-5_%282020%29.svg" alt="Chief Warrant Officer 5 insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:US_Army_W-5_%282020%29.svg) |
+| Pay grade | Rank | Abbreviation | Combat uniform insignia |
+| --- | --- | --- | --- |
+| W-1 | Warrant Officer 1 | WO1 | ![Olive bar with one black square](../assets/ranks/w1.png){.rank-insignia} |
+| W-2 | Chief Warrant Officer 2 | CW2 | ![Olive bar with two black squares](../assets/ranks/w2.png){.rank-insignia} |
+| W-3 | Chief Warrant Officer 3 | CW3 | ![Olive bar with three black squares](../assets/ranks/w3.png){.rank-insignia} |
+| W-4 | Chief Warrant Officer 4 | CW4 | ![Olive bar with four black squares](../assets/ranks/w4.png){.rank-insignia} |
+| W-5 | Chief Warrant Officer 5 | CW5 | ![Olive bar with a black stripe](../assets/ranks/w5.png){.rank-insignia} |
 
 ## Commissioned officers
 
-| Grade | Rank | Abbreviation | Insignia |
-|---|---|---|---|
-| O-1 | Second Lieutenant | 2LT | <a href="https://commons.wikimedia.org/wiki/File:US_Army_O1_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/a/ac/US_Army_O1_%28Army_greens%29.svg" alt="Second Lieutenant insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:US_Army_O1_%28Army_greens%29.svg) |
-| O-2 | First Lieutenant | 1LT | <a href="https://commons.wikimedia.org/wiki/File:US_Army_O2_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/0/0e/US_Army_O2_%28Army_greens%29.svg" alt="First Lieutenant insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:US_Army_O2_%28Army_greens%29.svg) |
-| O-3 | Captain | CPT | <a href="https://commons.wikimedia.org/wiki/File:US_Army_O3_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/3/35/US_Army_O3_%28Army_greens%29.svg" alt="Captain insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:US_Army_O3_%28Army_greens%29.svg) |
-| O-4 | Major | MAJ | <a href="https://commons.wikimedia.org/wiki/File:US_Army_O4_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/1/19/US_Army_O4_%28Army_greens%29.svg" alt="Major insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:US_Army_O4_%28Army_greens%29.svg) |
-| O-5 | Lieutenant Colonel | LTC | <a href="https://commons.wikimedia.org/wiki/File:US_Army_O5_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/b/bb/US_Army_O5_%28Army_greens%29.svg" alt="Lieutenant Colonel insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:US_Army_O5_%28Army_greens%29.svg) |
-| O-6 | Colonel | COL | <a href="https://commons.wikimedia.org/wiki/File:US_Army_O6_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/a/ae/US_Army_O6_%28Army_greens%29.svg" alt="Colonel insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:US_Army_O6_%28Army_greens%29.svg) |
-| O-7 | Brigadier General | BG | <a href="https://commons.wikimedia.org/wiki/File:US_Army_O7_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/a/a2/US_Army_O7_%28Army_greens%29.svg" alt="Brigadier General insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:US_Army_O7_%28Army_greens%29.svg) |
-| O-8 | Major General | MG | <a href="https://commons.wikimedia.org/wiki/File:US_Army_O8_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/a/a9/US_Army_O8_%28Army_greens%29.svg" alt="Major General insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:US_Army_O8_%28Army_greens%29.svg) |
-| O-9 | Lieutenant General | LTG | <a href="https://commons.wikimedia.org/wiki/File:US_Army_O9_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/4/42/US_Army_O9_%28Army_greens%29.svg" alt="Lieutenant General insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:US_Army_O9_%28Army_greens%29.svg) |
-| O-10 | General | GEN | <a href="https://commons.wikimedia.org/wiki/File:US_Army_O10_%28Army_greens%29.svg"><img class="rank-insignia" src="https://upload.wikimedia.org/wikipedia/commons/e/eb/US_Army_O10_%28Army_greens%29.svg" alt="General insignia" loading="lazy"></a> [Source](https://commons.wikimedia.org/wiki/File:US_Army_O10_%28Army_greens%29.svg) |
+| Pay grade | Rank | Abbreviation | Combat uniform insignia |
+| --- | --- | --- | --- |
+| O-1 | Second Lieutenant | 2LT | ![One brown bar](../assets/ranks/o1.png){.rank-insignia} |
+| O-2 | First Lieutenant | 1LT | ![One black bar](../assets/ranks/o2.png){.rank-insignia} |
+| O-3 | Captain | CPT | ![Two connected black bars](../assets/ranks/o3.png){.rank-insignia} |
+| O-4 | Major | MAJ | ![Brown oak leaf](../assets/ranks/o4.png){.rank-insignia} |
+| O-5 | Lieutenant Colonel | LTC | ![Black oak leaf](../assets/ranks/o5.png){.rank-insignia} |
+| O-6 | Colonel | COL | ![Black spread eagle](../assets/ranks/o6.png){.rank-insignia} |
+| O-7 | Brigadier General | BG | ![One black star](../assets/ranks/o7.png){.rank-insignia} |
+| O-8 | Major General | MG | ![Two black stars](../assets/ranks/o8.png){.rank-insignia} |
+| O-9 | Lieutenant General | LTG | ![Three black stars](../assets/ranks/o9.png){.rank-insignia} |
+| O-10 | General | GEN | ![Four black stars](../assets/ranks/o10.png){.rank-insignia} |
 
-General of the Army is a special wartime rank, not part of the ordinary O-1 through O-10 pay-grade ladder.
+The Sergeant Major of the Army is an Army-wide appointment. General of the Army is a special wartime rank above the grades shown here.

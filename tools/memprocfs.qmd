@@ -1,33 +1,33 @@
 # MemProcFS
 
-Memory image analysis through a virtual filesystem.
+Browse a saved Windows memory image in File Explorer or PowerShell.
 
-::: {.callout-note}
-Starter draft — examples have not been executed in a Windows lab. Confirm the installed release, prerequisites and switches before use.
-:::
+Install MemProcFS 5 and Dokany 2 on Windows. Use an offline training image and an unused drive letter. Start the mount in one PowerShell window and browse it in another.
 
-## Installation and prerequisites
-
-See [official documentation](https://github.com/ufrisk/MemProcFS). Record the installed version and any runtime, elevation or driver requirements in the final chapter. Executables must be on PATH unless a relative path is shown.
-
-## Command-line usage
+## Open a memory image and find process IDs
 
 ```powershell
-MemProcFS.exe -help
+MemProcFS.exe -device .\samples\training.raw -mount M
 ```
-
-## Example — starter workflow
-
-Mounts an offline memory image; requires compatible release, Dokany and an unused drive letter.
 
 ```powershell
-MemProcFS.exe -device .\evidence\memory.raw -mount M
+Get-ChildItem M:\pid
 ```
 
-## Interpretation and limitations
+Each folder is a process ID found in the image.
 
-Document expected output, errors, evidence-handling implications and additional tested examples in the associated GitHub issue.
+## Find processes by name
 
-## References
+```powershell
+Get-ChildItem M:\name
+```
 
-- [Official documentation](https://github.com/ufrisk/MemProcFS)
+Use the names to find the process you want to review. The list reflects the state recorded in the image.
+
+Examples checked against the MemProcFS 5.19 documentation on December 6, 2026.
+
+## Documentation
+
+- [MemProcFS and Windows setup](https://github.com/ufrisk/MemProcFS)
+- [Command-line options](https://github.com/ufrisk/MemProcFS/wiki/_CommandLine)
+- [Process folders](https://github.com/ufrisk/MemProcFS/wiki/FS_Process)

@@ -1,33 +1,36 @@
 # Autopsy / The Sleuth Kit
 
-Filesystem and disk image examination.
+Examine files in a saved disk image.
 
-::: {.callout-note}
-Starter draft — examples have not been executed in a Windows lab. Confirm the installed release, prerequisites and switches before use.
-:::
+Use Autopsy 4 for the graphical workflow or The Sleuth Kit's Windows CLI programs in PowerShell. Use a copy of a training disk image.
 
-## Installation and prerequisites
+## Open a disk image
 
-See [official documentation](https://www.sleuthkit.org/sleuthkit/docs.php). Record the installed version and any runtime, elevation or driver requirements in the final chapter. Executables must be on PATH unless a relative path is shown.
+In Autopsy, create a case and choose **Add Data Source > Disk Image or VM File**. Select `samples\training.dd`. After ingest, look under **Data Sources**.
 
-## Command-line usage
+To list partitions from PowerShell, use The Sleuth Kit.
 
 ```powershell
-mmls.exe -V
+mmls.exe .\samples\training.dd
 ```
 
-## Example — starter workflow
+`mmls` shows partition ranges. Note the **Start** sector for the partition you want to examine.
 
-Lists partitions in an offline image using Sleuth Kit, not Autopsy GUI.
+## List files in a partition
+
+Replace `2048` with the **Start** sector shown for your partition.
 
 ```powershell
-mmls.exe .\evidence\disk.dd
+fls.exe -o 2048 .\samples\training.dd
 ```
 
-## Interpretation and limitations
+The output lists file and directory names at the root of that partition. A wrong offset may leave the file system unreadable.
 
-Document expected output, errors, evidence-handling implications and additional tested examples in the associated GitHub issue.
+Examples checked against the Autopsy 4.23 and The Sleuth Kit 4.15 documentation on December 6, 2026.
 
-## References
+## Documentation
 
-- [Official documentation](https://www.sleuthkit.org/sleuthkit/docs.php)
+- [Autopsy documentation](https://www.sleuthkit.org/autopsy/docs.php)
+- [The Sleuth Kit documentation](https://www.sleuthkit.org/sleuthkit/docs.php)
+- [mmls](https://www.sleuthkit.org/sleuthkit/man/mmls.html)
+- [fls](https://www.sleuthkit.org/sleuthkit/man/fls.html)

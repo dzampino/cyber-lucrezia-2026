@@ -1,33 +1,28 @@
 # Chainsaw
 
-Windows event log triage.
+Search saved Windows event logs (`.evtx`).
 
-::: {.callout-note}
-Starter draft — examples have not been executed in a Windows lab. Confirm the installed release, prerequisites and switches before use.
-:::
+Use the Windows release and put exported training logs in `samples\evtx`. Run `chainsaw.exe search --help` to check the options in your version.
 
-## Installation and prerequisites
-
-See [official documentation](https://github.com/WithSecureLabs/chainsaw). Record the installed version and any runtime, elevation or driver requirements in the final chapter. Executables must be on PATH unless a relative path is shown.
-
-## Command-line usage
+## Find a word in several logs
 
 ```powershell
-chainsaw.exe --help
+chainsaw.exe search -i 'training' .\samples\evtx
 ```
 
-## Example — starter workflow
+The table shows records that contain `training`, regardless of case. A match is a place to start reading the event.
 
-Searches offline EVTX files for the text powershell.
+## Find events by ID
 
 ```powershell
-chainsaw.exe search "powershell" .\samples\evtx
+chainsaw.exe search -t 'Event.System.EventID: =4104' .\samples\evtx --json
 ```
 
-## Interpretation and limitations
+The JSON output contains matching PowerShell script block events when the logs include them. An empty result can mean the event was outside the export or the logging was off.
 
-Document expected output, errors, evidence-handling implications and additional tested examples in the associated GitHub issue.
+Examples checked against the Chainsaw 2.18.1 documentation on December 6, 2026.
 
-## References
+## Documentation
 
-- [Official documentation](https://github.com/WithSecureLabs/chainsaw)
+- [Chainsaw examples and command syntax](https://github.com/WithSecureOpenSource/chainsaw#searching)
+- [Chainsaw releases](https://github.com/WithSecureOpenSource/chainsaw/releases)

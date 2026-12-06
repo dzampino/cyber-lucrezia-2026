@@ -1,33 +1,29 @@
 # Plaso / log2timeline
 
-Timeline extraction and analysis.
+Build a timeline from timestamps in saved logs and other evidence.
 
-::: {.callout-note}
-Starter draft — examples have not been executed in a Windows lab. Confirm the installed release, prerequisites and switches before use.
-:::
+Use a Linux environment with Plaso installed, such as an Ubuntu WSL environment configured for Plaso. The commands below run in **Bash** from your training folder.
 
-## Installation and prerequisites
+## Build a timeline from exported logs
 
-See [official documentation](https://plaso.readthedocs.io/). Record the installed version and any runtime, elevation or driver requirements in the final chapter. Executables must be on PATH unless a relative path is shown.
-
-## Command-line usage
-
-```powershell
-wsl log2timeline.py --help
+```bash
+log2timeline.py --storage-file training.plaso ./samples/evtx
 ```
 
-## Example — starter workflow
+The command reads the supported files and writes `training.plaso`. A parser warning means you should check that source before relying on the timeline.
 
-Uses a WSL Linux environment with Plaso installed; creates a storage file from an offline image.
+## Export the timeline to CSV
 
-```powershell
-wsl log2timeline.py --storage-file /mnt/c/Lab/output/timeline.plaso /mnt/c/Lab/evidence/disk.dd
+```bash
+psort.py -o l2tcsv -w training.csv training.plaso
 ```
 
-## Interpretation and limitations
+Open `training.csv` to review the combined events. Plaso exports timestamps in UTC by default.
 
-Document expected output, errors, evidence-handling implications and additional tested examples in the associated GitHub issue.
+Examples checked against the Plaso 20261121 documentation on December 6, 2026.
 
-## References
+## Documentation
 
-- [Official documentation](https://plaso.readthedocs.io/)
+- [Plaso documentation](https://plaso.readthedocs.io/)
+- [log2timeline options](https://plaso.readthedocs.io/en/latest/sources/user/Using-log2timeline.html)
+- [psort options](https://plaso.readthedocs.io/en/latest/sources/user/Using-psort.html)

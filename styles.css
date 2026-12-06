@@ -1,2 +1,35 @@
-.rank-insignia { width: 48px; max-height: 105px; object-fit: contain; padding: 4px; background: #f1f0e8; border-radius: 4px; vertical-align: middle; }
-pre.sourceCode { border-radius: 6px; }
+.rank-insignia {
+  width: 4.25rem;
+  height: auto;
+  border-radius: 0.25rem;
+  vertical-align: middle;
+}
+
+.event-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+  margin-block: 1.25rem;
+}
+
+.event-intro > p {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.event-logo {
+  display: block;
+  width: clamp(6.5rem, 19vw, 10rem);
+  height: auto;
+  border-radius: 0.5rem;
+}
+
+@media (max-width: 575px) {
+  .event-intro {
+    display: block;
+  }
+
+  .event-intro > p {
+    margin-bottom: 1rem;
+  }
+}

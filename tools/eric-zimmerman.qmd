@@ -1,33 +1,31 @@
 # Eric Zimmerman Tools
 
-Windows forensic artifact parsing.
+Turn Windows records into tables you can filter.
 
-::: {.callout-note}
-Starter draft — examples have not been executed in a Windows lab. Confirm the installed release, prerequisites and switches before use.
-:::
+Install the Windows builds of EvtxECmd and MFTECmd. The current builds use .NET 10 or .NET Framework 4.7.2, depending on the download. Use exported training files in `samples`.
 
-## Installation and prerequisites
-
-See [official documentation](https://ericzimmerman.github.io/). Record the installed version and any runtime, elevation or driver requirements in the final chapter. Executables must be on PATH unless a relative path is shown.
-
-## Command-line usage
+## Export a Windows event log
 
 ```powershell
-EvtxECmd.exe --help
+New-Item -ItemType Directory -Force .\output | Out-Null
+EvtxECmd.exe -f .\samples\training.evtx --csv .\output --csvf events.csv
 ```
 
-## Example — starter workflow
+Each row in `output\events.csv` is an event. Start with the event ID, time, and provider.
 
-Parses offline Windows event logs to CSV; create output directory first.
+## Export NTFS file records
 
 ```powershell
-EvtxECmd.exe -d .\samples\evtx --csv .\output
+New-Item -ItemType Directory -Force .\output | Out-Null
+MFTECmd.exe -f '.\samples\$MFT' --csv .\output --csvf files.csv
 ```
 
-## Interpretation and limitations
+`output\files.csv` contains file records from the saved Master File Table. Review names and timestamps in context.
 
-Document expected output, errors, evidence-handling implications and additional tested examples in the associated GitHub issue.
+Examples checked against EvtxECmd 2026.11.0 and MFTECmd 2026.11.1 documentation on December 6, 2026.
 
-## References
+## Documentation
 
-- [Official documentation](https://ericzimmerman.github.io/)
+- [Eric Zimmerman Tools](https://ericzimmerman.github.io/)
+- [EvtxECmd command options](https://github.com/EricZimmerman/evtx)
+- [MFTECmd command options](https://github.com/EricZimmerman/MFTECmd)

@@ -1,33 +1,28 @@
 # Wireshark
 
-Packet capture and protocol analysis.
+Read a saved capture to see which protocols and requests it contains.
 
-::: {.callout-note}
-Starter draft — examples have not been executed in a Windows lab. Confirm the installed release, prerequisites and switches before use.
-:::
+Install Wireshark for Windows and make `tshark.exe` available in PowerShell. Use a training capture saved as `samples\training.pcap`.
 
-## Installation and prerequisites
-
-See [official documentation](https://www.wireshark.org/docs/man-pages/tshark.html). Record the installed version and any runtime, elevation or driver requirements in the final chapter. Executables must be on PATH unless a relative path is shown.
-
-## Command-line usage
+## List DNS requests
 
 ```powershell
-tshark --version
+tshark -r .\samples\training.pcap -Y 'dns.flags.response == 0' -T fields -e frame.number -e dns.qry.name
 ```
 
-## Example — starter workflow
+Each matching line contains a frame number and the name queried. In Wireshark, open the same file and use `dns.flags.response == 0` in the display filter bar.
 
-Reads a saved capture and lists DNS queries; no live capture.
+## Count packets by protocol
 
 ```powershell
-tshark -r .\samples\capture.pcapng -Y "dns" -T fields -e frame.time -e ip.src -e dns.qry.name
+tshark -r .\samples\training.pcap -q -z io,phs
 ```
 
-## Interpretation and limitations
+The protocol hierarchy shows packet and byte counts. It describes only the traffic saved in the capture.
 
-Document expected output, errors, evidence-handling implications and additional tested examples in the associated GitHub issue.
+Both commands ran with TShark 4.6.4 on Windows on December 6, 2026 using a synthetic capture.
 
-## References
+## Documentation
 
-- [Official documentation](https://www.wireshark.org/docs/man-pages/tshark.html)
+- [Wireshark documentation](https://www.wireshark.org/docs/)
+- [TShark command reference](https://www.wireshark.org/docs/man-pages/tshark.html)

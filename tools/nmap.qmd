@@ -1,33 +1,29 @@
 # Nmap
 
-Authorized network inventory and service discovery.
+Check which ports respond on a computer you are authorized to test.
 
-::: {.callout-note}
-Starter draft — examples have not been executed in a Windows lab. Confirm the installed release, prerequisites and switches before use.
-:::
+Install Nmap for Windows. Both commands below use `127.0.0.1`, the computer on which you run the command.
 
-## Installation and prerequisites
-
-See [official documentation](https://nmap.org/book/man.html). Record the installed version and any runtime, elevation or driver requirements in the final chapter. Executables must be on PATH unless a relative path is shown.
-
-## Command-line usage
+## Check the target list
 
 ```powershell
-nmap --version
+nmap -sL -n 127.0.0.1
 ```
 
-## Example — starter workflow
+The report lists one address. `-sL` lists the targets and `-n` skips name lookups. This is a scope check.
 
-Checks TCP ports 80 and 443 on the local machine only.
+## Check two ports on your own computer
 
 ```powershell
-nmap -sT -p 80,443 127.0.0.1
+nmap -sT -n -p 80,443 127.0.0.1
 ```
 
-## Interpretation and limitations
+`open` means a service accepted a connection. `closed` means the connection was refused. The result reflects your computer at the time of the check.
 
-Document expected output, errors, evidence-handling implications and additional tested examples in the associated GitHub issue.
+The list-only command ran with Nmap 7.91 on Windows on December 6, 2026. The TCP check was reviewed against the manual.
 
-## References
+## Documentation
 
-- [Official documentation](https://nmap.org/book/man.html)
+- [Nmap reference guide](https://nmap.org/book/man.html)
+- [List scans](https://nmap.org/book/man-host-discovery.html)
+- [TCP connect scans](https://nmap.org/book/scan-methods-connect-scan.html)

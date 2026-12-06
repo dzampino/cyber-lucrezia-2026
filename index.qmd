@@ -1,15 +1,19 @@
-# Cyber Lucrezia 2026 {.unnumbered}
+::: {.event-intro}
+![](assets/cyber-lucrezia-2026.jpg){.event-logo fig-alt="Cyber Lucrezia 2026 shield logo"}
 
-A Windows-oriented field reference for military and civilian cyber defenders.
+::: {.event-summary}
+Cyber Lucrezia is a regional exercise where military and civilian teams practice responding to cyber incidents. The National Guard and Wisconsin Cyber Response Team work with government, industry, and academic partners to strengthen the region's critical infrastructure.
 
-- [Army and Army National Guard ranks](military/ranks.qmd)
-- [Military acronyms](military/acronyms.qmd)
-- [Blue team tools](tools/index.qmd)
+This independent field reference covers Windows tools and military terms you may encounter during the exercise.
 
-::: {.callout-important}
-## Training and authorized use
-
-Use commands only on systems and evidence you are authorized to examine. Preserve original evidence, document acquisition and verify hashes. Do not publish sensitive operational information, personal data, credentials or real incident evidence. This is an independent reference, not official military guidance.
+[Cyber Lucrezia 2026 exercise information](https://web.cvent.com/event/308242a5-18ab-48af-b47a-4f87d22711b4/summary)
+:::
 :::
 
-This is a starter edition. Tool examples require version-specific validation before operational use.
+## Find a reference
+
+- [Windows tool cheat sheets](tools/index.qmd)
+- [Army and Army National Guard ranks](military/ranks.qmd)
+- [Military acronyms](military/acronyms.qmd)
+
+Use tools on systems and evidence you are authorized to examine. Keep original evidence intact.

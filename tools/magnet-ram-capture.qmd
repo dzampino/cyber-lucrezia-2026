@@ -1,31 +1,28 @@
 # Magnet RAM Capture
 
-Windows volatile memory acquisition.
+Save a Windows memory image for later review.
 
-::: {.callout-note}
-Starter draft — examples have not been executed in a Windows lab. Confirm the installed release, prerequisites and switches before use.
-:::
+Magnet lists version 1.20 for Windows through Windows 10 and documented Windows Server releases. Use a supported, approved training VM with space for the raw dump. Magnet documents capture through the graphical interface only.
 
-## Installation and prerequisites
+## Capture a training VM
 
-See [official documentation](https://www.magnetforensics.com/resources/magnet-ram-capture/). Record the installed version and any runtime, elevation or driver requirements in the final chapter. Executables must be on PATH unless a relative path is shown.
+Open Magnet RAM Capture on the training VM. Choose the output folder, leave fragmentation off for a single file, and start the capture.
 
-## Command-line usage
+Wait for completion, then note the generated raw dump filename. Keep the dump in the lab.
 
-No supported native CLI is established in this draft. Verify vendor documentation; do not invent flags.
+## Record the saved image's hash
 
-## Example — related workflow
-
-PowerShell post-acquisition hashing, not a Magnet RAM Capture command. Use the GUI to acquire authorized memory to approved storage.
+PowerShell alternative for checking the output. Replace `training.dmp` with the filename Magnet created.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\evidence\memory.raw
+Get-FileHash -Algorithm SHA256 .\samples\training.dmp
 ```
 
-## Interpretation and limitations
+Save the hash with your notes and compare it after copying the file.
 
-Document expected output, errors, evidence-handling implications and additional tested examples in the associated GitHub issue.
+Capture steps checked against the Magnet RAM Capture 1.20 documentation on December 6, 2026.
 
-## References
+## Documentation
 
-- [Official documentation](https://www.magnetforensics.com/resources/magnet-ram-capture/)
+- [Magnet RAM Capture](https://www.magnetforensics.com/resources/magnet-ram-capture/)
+- [Magnet's capture walkthrough](https://www.magnetforensics.com/blog/acquiring-memory-with-magnet-ram-capture/)

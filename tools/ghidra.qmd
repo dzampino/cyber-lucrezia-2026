@@ -1,33 +1,32 @@
 # Ghidra
 
-Static binary analysis and reverse engineering.
+Inspect a compiled program without running it.
 
-::: {.callout-note}
-Starter draft — examples have not been executed in a Windows lab. Confirm the installed release, prerequisites and switches before use.
-:::
+Ghidra 12.2 requires a 64-bit JDK 25. Use a small, benign program you built for training, saved as `samples\hello.exe`.
 
-## Installation and prerequisites
+## Import a training program
 
-See [official documentation](https://github.com/NationalSecurityAgency/ghidra). Record the installed version and any runtime, elevation or driver requirements in the final chapter. Executables must be on PATH unless a relative path is shown.
+In the Ghidra interface, create a local project, choose **File > Import File**, then open the imported program and run analysis.
 
-## Command-line usage
+For the command-line alternative, run from the Ghidra installation folder.
 
 ```powershell
-& .\support\analyzeHeadless.bat
+New-Item -ItemType Directory -Force .\projects | Out-Null
+.\support\analyzeHeadless.bat .\projects Training -import .\samples\hello.exe
 ```
 
-## Example — starter workflow
+The program appears in the project. The headless command also writes import and analysis messages to the console.
 
-Imports a benign sample into a local analysis project; create projects directory first and run from Ghidra installation directory.
+## Find text in the program
 
-```powershell
-& .\support\analyzeHeadless.bat .\projects Training -import .\samples\benign.exe
-```
+With the program open in CodeBrowser, select **Window > Defined Strings**. Look for a message you included in the training program, such as `Hello, world!`.
 
-## Interpretation and limitations
+The table shows recognized strings and their locations. Compiler settings and analysis options can affect what appears.
 
-Document expected output, errors, evidence-handling implications and additional tested examples in the associated GitHub issue.
+Examples checked against the Ghidra 12.2 documentation on December 6, 2026.
 
-## References
+## Documentation
 
-- [Official documentation](https://github.com/NationalSecurityAgency/ghidra)
+- [Ghidra project and releases](https://github.com/NationalSecurityAgency/ghidra)
+- [Getting started and JDK requirements](https://github.com/NationalSecurityAgency/ghidra/blob/master/GhidraDocs/GettingStarted.md)
+- [Headless analyzer guide](https://github.com/NationalSecurityAgency/ghidra/blob/master/Ghidra/RuntimeScripts/support/analyzeHeadlessREADME.md)
