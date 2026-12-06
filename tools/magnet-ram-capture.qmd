@@ -1,5 +1,28 @@
 # Magnet RAM Capture
 
-Save a copy of what is in a Windows computer's memory.
+Save a Windows memory image for later review.
 
-[Magnet RAM Capture](https://www.magnetforensics.com/resources/magnet-ram-capture/)
+Magnet lists version 1.20 for Windows through Windows 10 and documented Windows Server releases. Use a supported, approved training VM with space for the raw dump. Magnet documents capture through the graphical interface only.
+
+## Capture a training VM
+
+Open Magnet RAM Capture on the training VM. Choose the output folder, leave fragmentation off for a single file, and start the capture.
+
+Wait for completion, then note the generated raw dump filename. Keep the dump in the lab.
+
+## Record the saved image's hash
+
+PowerShell alternative for checking the output. Replace `training.dmp` with the filename Magnet created.
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\samples\training.dmp
+```
+
+Save the hash with your notes and compare it after copying the file.
+
+Capture steps checked against the Magnet RAM Capture 1.20 documentation on December 6, 2026.
+
+## Documentation
+
+- [Magnet RAM Capture](https://www.magnetforensics.com/resources/magnet-ram-capture/)
+- [Magnet's capture walkthrough](https://www.magnetforensics.com/blog/acquiring-memory-with-magnet-ram-capture/)

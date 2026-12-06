@@ -1,5 +1,7 @@
 # Windows tools
 
+Open a cheat sheet for common ways to use each tool. Replace the sample paths with paths to your own training files.
+
 | Tool | What it does |
 | --- | --- |
 | [Wireshark](wireshark.qmd) | Capture and examine network traffic. |

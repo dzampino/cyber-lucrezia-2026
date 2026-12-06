@@ -2,4 +2,24 @@
 
 Decode and convert data in a browser.
 
-[CyberChef documentation](https://github.com/gchq/CyberChef)
+Open CyberChef in a current browser. The following examples use its web interface. For automation, use the documented Node.js API.
+
+## Decode Base64
+
+Paste `SGVsbG8=` into **Input**. Add **From Base64** to the recipe and leave its defaults in place.
+
+**Output** shows `Hello`. Base64 changes how bytes are written and can be decoded directly.
+
+## Decode text from a URL
+
+Start with an empty recipe. Paste `blue%20team` into **Input** and add **URL Decode**.
+
+**Output** shows `blue team`. `%20` represents a space.
+
+Examples checked against the CyberChef 11.6.0 documentation on December 6, 2026.
+
+## Documentation
+
+- [CyberChef web app](https://gchq.github.io/CyberChef/)
+- [CyberChef documentation](https://github.com/gchq/CyberChef)
+- [Node.js API](https://github.com/gchq/CyberChef/wiki/Node-API)

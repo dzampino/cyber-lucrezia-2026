@@ -1,5 +1,29 @@
 # Nmap
 
-Find devices and services on a network you are authorized to check.
+Check which ports respond on a computer you are authorized to test.
 
-[Nmap reference guide](https://nmap.org/book/man.html)
+Install Nmap for Windows. Both commands below use `127.0.0.1`, the computer on which you run the command.
+
+## Check the target list
+
+```powershell
+nmap -sL -n 127.0.0.1
+```
+
+The report lists one address. `-sL` lists the targets and `-n` skips name lookups. This is a scope check.
+
+## Check two ports on your own computer
+
+```powershell
+nmap -sT -n -p 80,443 127.0.0.1
+```
+
+`open` means a service accepted a connection. `closed` means the connection was refused. The result reflects your computer at the time of the check.
+
+The list-only command ran with Nmap 7.91 on Windows on December 6, 2026. The TCP check was reviewed against the manual.
+
+## Documentation
+
+- [Nmap reference guide](https://nmap.org/book/man.html)
+- [List scans](https://nmap.org/book/man-host-discovery.html)
+- [TCP connect scans](https://nmap.org/book/scan-methods-connect-scan.html)

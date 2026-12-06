@@ -1,5 +1,29 @@
 # Plaso / log2timeline
 
-Build a timeline from logs and other files.
+Build a timeline from timestamps in saved logs and other evidence.
 
-[Plaso documentation](https://plaso.readthedocs.io/)
+Use a Linux environment with Plaso installed, such as an Ubuntu WSL environment configured for Plaso. The commands below run in **Bash** from your training folder.
+
+## Build a timeline from exported logs
+
+```bash
+log2timeline.py --storage-file training.plaso ./samples/evtx
+```
+
+The command reads the supported files and writes `training.plaso`. A parser warning means you should check that source before relying on the timeline.
+
+## Export the timeline to CSV
+
+```bash
+psort.py -o l2tcsv -w training.csv training.plaso
+```
+
+Open `training.csv` to review the combined events. Plaso exports timestamps in UTC by default.
+
+Examples checked against the Plaso 20261121 documentation on December 6, 2026.
+
+## Documentation
+
+- [Plaso documentation](https://plaso.readthedocs.io/)
+- [log2timeline options](https://plaso.readthedocs.io/en/latest/sources/user/Using-log2timeline.html)
+- [psort options](https://plaso.readthedocs.io/en/latest/sources/user/Using-psort.html)

@@ -1,5 +1,36 @@
 # Autopsy / The Sleuth Kit
 
-Examine files and disk images.
+Examine files in a saved disk image.
 
-[The Sleuth Kit documentation](https://www.sleuthkit.org/sleuthkit/docs.php)
+Use Autopsy 4 for the graphical workflow or The Sleuth Kit's Windows CLI programs in PowerShell. Use a copy of a training disk image.
+
+## Open a disk image
+
+In Autopsy, create a case and choose **Add Data Source > Disk Image or VM File**. Select `samples\training.dd`. After ingest, look under **Data Sources**.
+
+To list partitions from PowerShell, use The Sleuth Kit.
+
+```powershell
+mmls.exe .\samples\training.dd
+```
+
+`mmls` shows partition ranges. Note the **Start** sector for the partition you want to examine.
+
+## List files in a partition
+
+Replace `2048` with the **Start** sector shown for your partition.
+
+```powershell
+fls.exe -o 2048 .\samples\training.dd
+```
+
+The output lists file and directory names at the root of that partition. A wrong offset may leave the file system unreadable.
+
+Examples checked against the Autopsy 4.23 and The Sleuth Kit 4.15 documentation on December 6, 2026.
+
+## Documentation
+
+- [Autopsy documentation](https://www.sleuthkit.org/autopsy/docs.php)
+- [The Sleuth Kit documentation](https://www.sleuthkit.org/sleuthkit/docs.php)
+- [mmls](https://www.sleuthkit.org/sleuthkit/man/mmls.html)
+- [fls](https://www.sleuthkit.org/sleuthkit/man/fls.html)

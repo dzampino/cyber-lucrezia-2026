@@ -1,5 +1,31 @@
 # Eric Zimmerman Tools
 
-Read Windows records such as event logs.
+Turn Windows records into tables you can filter.
 
-[Eric Zimmerman Tools documentation](https://ericzimmerman.github.io/)
+Install the Windows builds of EvtxECmd and MFTECmd. The current builds use .NET 10 or .NET Framework 4.7.2, depending on the download. Use exported training files in `samples`.
+
+## Export a Windows event log
+
+```powershell
+New-Item -ItemType Directory -Force .\output | Out-Null
+EvtxECmd.exe -f .\samples\training.evtx --csv .\output --csvf events.csv
+```
+
+Each row in `output\events.csv` is an event. Start with the event ID, time, and provider.
+
+## Export NTFS file records
+
+```powershell
+New-Item -ItemType Directory -Force .\output | Out-Null
+MFTECmd.exe -f '.\samples\$MFT' --csv .\output --csvf files.csv
+```
+
+`output\files.csv` contains file records from the saved Master File Table. Review names and timestamps in context.
+
+Examples checked against EvtxECmd 2026.11.0 and MFTECmd 2026.11.1 documentation on December 6, 2026.
+
+## Documentation
+
+- [Eric Zimmerman Tools](https://ericzimmerman.github.io/)
+- [EvtxECmd command options](https://github.com/EricZimmerman/evtx)
+- [MFTECmd command options](https://github.com/EricZimmerman/MFTECmd)

@@ -1,5 +1,28 @@
 # Chainsaw
 
-Search Windows event logs.
+Search saved Windows event logs (`.evtx`).
 
-[Chainsaw documentation](https://github.com/WithSecureLabs/chainsaw)
+Use the Windows release and put exported training logs in `samples\evtx`. Run `chainsaw.exe search --help` to check the options in your version.
+
+## Find a word in several logs
+
+```powershell
+chainsaw.exe search -i 'training' .\samples\evtx
+```
+
+The table shows records that contain `training`, regardless of case. A match is a place to start reading the event.
+
+## Find events by ID
+
+```powershell
+chainsaw.exe search -t 'Event.System.EventID: =4104' .\samples\evtx --json
+```
+
+The JSON output contains matching PowerShell script block events when the logs include them. An empty result can mean the event was outside the export or the logging was off.
+
+Examples checked against the Chainsaw 2.18.1 documentation on December 6, 2026.
+
+## Documentation
+
+- [Chainsaw examples and command syntax](https://github.com/WithSecureOpenSource/chainsaw#searching)
+- [Chainsaw releases](https://github.com/WithSecureOpenSource/chainsaw/releases)

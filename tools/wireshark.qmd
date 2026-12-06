@@ -1,6 +1,28 @@
 # Wireshark
 
-Capture and examine network traffic.
+Read a saved capture to see which protocols and requests it contains.
+
+Install Wireshark for Windows and make `tshark.exe` available in PowerShell. Use a training capture saved as `samples\training.pcap`.
+
+## List DNS requests
+
+```powershell
+tshark -r .\samples\training.pcap -Y 'dns.flags.response == 0' -T fields -e frame.number -e dns.qry.name
+```
+
+Each matching line contains a frame number and the name queried. In Wireshark, open the same file and use `dns.flags.response == 0` in the display filter bar.
+
+## Count packets by protocol
+
+```powershell
+tshark -r .\samples\training.pcap -q -z io,phs
+```
+
+The protocol hierarchy shows packet and byte counts. It describes only the traffic saved in the capture.
+
+Both commands ran with TShark 4.6.4 on Windows on December 6, 2026 using a synthetic capture.
+
+## Documentation
 
 - [Wireshark documentation](https://www.wireshark.org/docs/)
 - [TShark command reference](https://www.wireshark.org/docs/man-pages/tshark.html)

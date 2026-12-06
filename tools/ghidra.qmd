@@ -1,5 +1,32 @@
 # Ghidra
 
-Examine how compiled programs work.
+Inspect a compiled program without running it.
 
-[Ghidra documentation](https://github.com/NationalSecurityAgency/ghidra)
+Ghidra 12.2 requires a 64-bit JDK 25. Use a small, benign program you built for training, saved as `samples\hello.exe`.
+
+## Import a training program
+
+In the Ghidra interface, create a local project, choose **File > Import File**, then open the imported program and run analysis.
+
+For the command-line alternative, run from the Ghidra installation folder.
+
+```powershell
+New-Item -ItemType Directory -Force .\projects | Out-Null
+.\support\analyzeHeadless.bat .\projects Training -import .\samples\hello.exe
+```
+
+The program appears in the project. The headless command also writes import and analysis messages to the console.
+
+## Find text in the program
+
+With the program open in CodeBrowser, select **Window > Defined Strings**. Look for a message you included in the training program, such as `Hello, world!`.
+
+The table shows recognized strings and their locations. Compiler settings and analysis options can affect what appears.
+
+Examples checked against the Ghidra 12.2 documentation on December 6, 2026.
+
+## Documentation
+
+- [Ghidra project and releases](https://github.com/NationalSecurityAgency/ghidra)
+- [Getting started and JDK requirements](https://github.com/NationalSecurityAgency/ghidra/blob/master/GhidraDocs/GettingStarted.md)
+- [Headless analyzer guide](https://github.com/NationalSecurityAgency/ghidra/blob/master/Ghidra/RuntimeScripts/support/analyzeHeadlessREADME.md)

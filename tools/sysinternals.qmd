@@ -1,5 +1,29 @@
 # Sysinternals
 
-See what is running on Windows and troubleshoot problems.
+Check a file's signature or see what is running on Windows.
 
-[Sysinternals documentation](https://learn.microsoft.com/en-us/sysinternals/)
+Get Sigcheck and PsList from Microsoft. Run the commands from the folder containing the tools or add that folder to your PATH.
+
+## Check a file signature and hash
+
+```powershell
+sigcheck.exe -h -i "$env:WINDIR\System32\notepad.exe"
+```
+
+Look for the signature verification status, certificate chain, and hashes. A valid signature gives you signer information. Use a known-good hash to check a specific file.
+
+## List processes on your computer
+
+```powershell
+pslist.exe
+```
+
+Look for the process name, process ID, and elapsed time. Use the process ID when several processes share a name.
+
+Examples checked against the Sigcheck 2.93 and PsList 1.41 documentation on December 6, 2026.
+
+## Documentation
+
+- [Sysinternals utilities](https://learn.microsoft.com/en-us/sysinternals/downloads/)
+- [Sigcheck](https://learn.microsoft.com/en-us/sysinternals/downloads/sigcheck)
+- [PsList](https://learn.microsoft.com/en-us/sysinternals/downloads/pslist)

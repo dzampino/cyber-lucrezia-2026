@@ -1,5 +1,33 @@
 # MemProcFS
 
-Browse a saved memory image as files and folders.
+Browse a saved Windows memory image in File Explorer or PowerShell.
 
-[MemProcFS documentation](https://github.com/ufrisk/MemProcFS)
+Install MemProcFS 5 and Dokany 2 on Windows. Use an offline training image and an unused drive letter. Start the mount in one PowerShell window and browse it in another.
+
+## Open a memory image and find process IDs
+
+```powershell
+MemProcFS.exe -device .\samples\training.raw -mount M
+```
+
+```powershell
+Get-ChildItem M:\pid
+```
+
+Each folder is a process ID found in the image.
+
+## Find processes by name
+
+```powershell
+Get-ChildItem M:\name
+```
+
+Use the names to find the process you want to review. The list reflects the state recorded in the image.
+
+Examples checked against the MemProcFS 5.19 documentation on December 6, 2026.
+
+## Documentation
+
+- [MemProcFS and Windows setup](https://github.com/ufrisk/MemProcFS)
+- [Command-line options](https://github.com/ufrisk/MemProcFS/wiki/_CommandLine)
+- [Process folders](https://github.com/ufrisk/MemProcFS/wiki/FS_Process)
