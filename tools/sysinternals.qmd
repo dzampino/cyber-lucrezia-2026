@@ -1,29 +1,77 @@
 # Sysinternals
 
-Check a file's signature or see what is running on Windows.
+Sysinternals is a set of free Microsoft tools for troubleshooting Windows. This cheat sheet covers two of them: Sigcheck checks a file's signature and hashes, and PsList lists running processes.
 
-Get Sigcheck and PsList from Microsoft. Run the commands from the folder containing the tools or add that folder to your PATH.
+## Get started
 
-## Check a file signature and hash
+Download each tool as a ZIP file from its Microsoft page, or download the whole [Sysinternals Suite](https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite). Extract the ZIP, then run the tools from that folder or add the folder to your path.
+
+| Tool | Runs on |
+| --- | --- |
+| [Sigcheck](https://learn.microsoft.com/en-us/sysinternals/downloads/sigcheck) | Windows 11 and later, Windows Server 2019 and later |
+| [PsList](https://learn.microsoft.com/en-us/sysinternals/downloads/pslist) | Windows 8.1 and later, Windows Server 2012 and later |
+
+The first time you run a tool, it asks you to accept its license. Sigcheck's `-accepteula` switch accepts it without a prompt. Use the 64-bit version (for example, `sigcheck64.exe`) on 64-bit Windows.
+
+## Sigcheck syntax
+
+| Syntax | What it does |
+| --- | --- |
+| `sigcheck [options] <file or directory>` | Check one file or every file in a folder. |
+| `-h` | Show file hashes. |
+| `-i` | Show the catalog name and signing chain. |
+| `-a` | Show extended version information. |
+| `-e` | Scan executable files only, whatever their extension. |
+| `-c` / `-ct` | Write CSV output, separated by commas or tabs. |
+| `-u` | Show only unsigned files (or files VirusTotal flags, if you use `-vt`). |
+| `-nobanner` | Do not show the startup banner. |
+| `-accepteula` | Accept the license without a prompt. |
+
+## Check a file's signature and hash
 
 ```powershell
-sigcheck.exe -h -i "$env:WINDIR\System32\notepad.exe"
+sigcheck64.exe -accepteula -nobanner -h -i "$env:WINDIR\System32\notepad.exe"
 ```
 
-Look for the signature verification status, certificate chain, and hashes. A valid signature gives you signer information. Use a known-good hash to check a specific file.
+Expected result: the file path, followed by whether the signature is verified, who signed the file, the signing chain, and its hashes. A Windows system file should show a verified Microsoft signature.
 
-## List processes on your computer
+A valid signature tells you who published a file and that it has not changed since it was signed. It does not prove the file is safe. To confirm you have a specific file, compare its hash with one from a trusted source.
+
+## PsList syntax
+
+| Syntax | What it does |
+| --- | --- |
+| `pslist [options] [name or PID]` | List processes. A name matches processes that begin with it. |
+| `-e` | Match the process name exactly. |
+| `-t` | Show the process tree. |
+| `-d` | Show thread detail. |
+| `-m` | Show memory detail. |
+| `-x` | Show processes, memory, and threads. |
+| `-s [seconds]` | Refresh like Task Manager. Press Escape to stop. |
+| `-r <seconds>` | Set the refresh rate for `-s`. The default is 1 second. |
+
+## Find a process by name
+
+Start Notepad, then run:
 
 ```powershell
-pslist.exe
+pslist64.exe -e notepad
 ```
 
-Look for the process name, process ID, and elapsed time. Use the process ID when several processes share a name.
+Expected result: one line for each Notepad process, with its process ID (PID) and statistics. Common columns include `Pri` (priority), `Thd` (threads), `Hnd` (handles), and `Priv` (private memory, in KB). Use the PID to pick out one process when several share a name.
 
-Examples checked against the Sigcheck 2.93 and PsList 1.41 documentation on December 6, 2026.
+## Limitations
 
-## Documentation
+- Both tools show one moment. Run them again to see changes.
+- Some details about other users' processes may need an elevated PowerShell window.
+- PsList can query remote computers. That is not covered here and needs authorization.
+- Output layout can change between versions.
 
-- [Sysinternals utilities](https://learn.microsoft.com/en-us/sysinternals/downloads/)
+These steps were checked against Microsoft's Sigcheck and PsList pages on December 6, 2026. They were not run. Microsoft's pages do not state current version numbers.
+
+## Official references
+
+- [Sysinternals](https://learn.microsoft.com/en-us/sysinternals/)
+- [Sysinternals Suite](https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite)
 - [Sigcheck](https://learn.microsoft.com/en-us/sysinternals/downloads/sigcheck)
 - [PsList](https://learn.microsoft.com/en-us/sysinternals/downloads/pslist)
