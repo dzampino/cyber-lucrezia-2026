@@ -1,28 +1,63 @@
 # Chainsaw
 
-Search saved Windows event logs (`.evtx`).
+Search saved Windows event logs (`.evtx`) from the command line. Chainsaw has no graphical interface.
 
-Use the Windows release and put exported training logs in `samples\evtx`. Run `chainsaw.exe search --help` to check the options in your version.
+## Get started
+
+Download the Windows release from the [Chainsaw releases page](https://github.com/WithSecureOpenSource/chainsaw/releases) and unzip it to a folder you control. On December 6, 2026, the latest release was 2.18.1. Open PowerShell in that folder and check the version and options.
+
+```powershell
+.\chainsaw.exe --version
+.\chainsaw.exe search --help
+```
+
+Chainsaw reads saved log files, not the live logs on a running computer. Put exported training logs in a folder such as `samples\evtx`.
+
+Some antivirus and EDR products flag Chainsaw. The project says this is usually caused by the example logs and detection rules that come with it, which contain the names of malicious tools.
+
+## Search syntax
+
+| Syntax | What it does |
+| --- | --- |
+| `chainsaw search [options] <pattern> <path>` | Search logs for a word or phrase. |
+| `-i`, `--ignore-case` | Ignore upper and lower case. |
+| `-e`, `--regex <pattern>` | Search with a regular expression. |
+| `-t`, `--tau <expression>` | Search by field, such as an event ID. |
+| `--json` | Print results as JSON. |
+| `-o`, `--output <file>` | Save results to a file. |
+| `--from <time>` / `--to <time>` | Keep only events in a time range. |
+| `--skip-errors` | Keep searching when a file cannot be read. |
+| `-q` | Hide informational messages. |
 
 ## Find a word in several logs
 
 ```powershell
-chainsaw.exe search -i 'training' .\samples\evtx
+.\chainsaw.exe search -i 'training' .\samples\evtx
 ```
 
-The table shows records that contain `training`, regardless of case. A match is a place to start reading the event.
+Chainsaw prints every event that contains `training`, in any letter case. A match is a place to start reading the event, not a finding by itself. Check the event ID, time, and computer name next.
 
 ## Find events by ID
 
+Event ID 4104 records PowerShell script blocks.
+
 ```powershell
-chainsaw.exe search -t 'Event.System.EventID: =4104' .\samples\evtx --json
+.\chainsaw.exe search -t 'Event.System.EventID: =4104' .\samples\evtx --json -o .\results-4104.json
 ```
 
-The JSON output contains matching PowerShell script block events when the logs include them. An empty result can mean the event was outside the export or the logging was off.
+The JSON file holds one entry per matching event, with the event's fields: its ID, computer name, and time, plus the script text for 4104 events. Read the script text to see what ran. An empty result can mean that script block logging was off or that the events fall outside the exported logs.
 
-Examples checked against the Chainsaw 2.18.1 documentation on December 6, 2026.
+## Limitations
 
-## Documentation
+- Chainsaw reads saved `.evtx` files only.
+- Results depend on what the logs recorded. Missing logging means missing events.
+- Field names in `-t` expressions follow the event's structure and can differ between logs.
+- Large folders can take time to search.
 
-- [Chainsaw examples and command syntax](https://github.com/WithSecureOpenSource/chainsaw#searching)
+These commands were checked against the Chainsaw 2.18.1 README on December 6, 2026. They were not run, so no sample output is shown.
+
+## Official references
+
+- [Chainsaw on GitHub](https://github.com/WithSecureOpenSource/chainsaw)
+- [Searching with Chainsaw](https://github.com/WithSecureOpenSource/chainsaw#searching)
 - [Chainsaw releases](https://github.com/WithSecureOpenSource/chainsaw/releases)
