@@ -1,32 +1,82 @@
 # Ghidra
 
-Inspect a compiled program without running it.
+Ghidra is a free reverse-engineering tool from the National Security Agency (NSA). Use it to see inside a compiled program without running it.
 
-Ghidra 12.2 requires a 64-bit JDK 25. Use a small, benign program you built for training, saved as `samples\hello.exe`.
+Open only programs you are authorized to examine, on a lab computer. Do not open unknown or real-incident files outside an approved lab.
 
-## Import a training program
+## Get started
 
-In the Ghidra interface, create a local project, choose **File > Import File**, then open the imported program and run analysis.
+| Requirement | Details |
+| --- | --- |
+| Ghidra | Version 12.2 was the latest release on December 6, 2026. |
+| Java | A 64-bit Java Development Kit (JDK) 25, on your path or set in `JAVA_HOME`. |
+| Windows | Windows 10 version 1809 or later. |
+| Hardware | 4 GB of RAM and 1 GB of disk space. |
 
-For the command-line alternative, run from the Ghidra installation folder.
+Ghidra has no installer. Download the release ZIP from the [Ghidra releases page](https://github.com/NationalSecurityAgency/ghidra/releases) and check its SHA-256 hash against the one published there. Extract it to a new folder whose path does not contain `!` or `^`. Do not extract over an older copy.
+
+Start Ghidra from the extracted folder.
+
+```powershell
+.\ghidraRun.bat
+```
+
+The examples use a training program you write yourself. Build a short program that prints a fixed message, such as `Hello, training!`, and save it as `samples\hello.exe`. You need a C compiler for Windows to build it.
+
+## Import and analyze a program
+
+1. Select **File > New Project**, choose **Non-Shared Project**, and pick a folder and name.
+2. Select **File > Import File** and choose `samples\hello.exe`. Accept the detected format.
+3. Double-click the program to open it in CodeBrowser.
+4. When Ghidra asks whether to analyze the program, select **Yes** and keep the default analyzers.
+
+Expected result: the program appears in the project window. After analysis, the Listing and Decompiler windows show code, and functions appear in the Symbol Tree.
+
+## Import from the command line
+
+Ghidra's headless analyzer imports and analyzes programs without the graphical interface. Run it from the Ghidra folder.
+
+| Syntax | What it does |
+| --- | --- |
+| `analyzeHeadless <project folder> <project name> -import <file>` | Import a file into a project and analyze it. |
+| `-noanalysis` | Import without analyzing. |
+| `-readOnly` | Do not save the imported program to the project. |
+| `-deleteProject` | Delete the project when finished. |
+| `-overwrite` | Replace a program with the same name in the project. |
+| `-log <file>` | Write the log to a file you choose. |
+
+Import and analyze into a saved project:
 
 ```powershell
 New-Item -ItemType Directory -Force .\projects | Out-Null
 .\support\analyzeHeadless.bat .\projects Training -import .\samples\hello.exe
 ```
 
-The program appears in the project. The headless command also writes import and analysis messages to the console.
+Run a quick check that leaves no project behind:
+
+```powershell
+.\support\analyzeHeadless.bat .\projects Scratch -import .\samples\hello.exe -readOnly -deleteProject -log .\headless.log
+```
+
+Expected result: import and analysis messages in the console and in the log file. Open the saved project in the Ghidra window to see the results. A failed import is reported in the log.
 
 ## Find text in the program
 
-With the program open in CodeBrowser, select **Window > Defined Strings**. Look for a message you included in the training program, such as `Hello, world!`.
+With the program open in CodeBrowser, select **Window > Defined Strings**. Type part of your message, such as `training`, in the filter box.
 
-The table shows recognized strings and their locations. Compiler settings and analysis options can affect what appears.
+Expected result: a row with the message and its address. Double-click the row to jump to it in the Listing. Compiler and analysis settings affect what appears, and encoded text may not show at all.
 
-Examples checked against the Ghidra 12.2 documentation on December 6, 2026.
+## Limitations
 
-## Documentation
+- Ghidra examines programs without running them. It does not decide whether a file is malicious.
+- Results depend on the analyzers, the file format, and the processor type.
+- Large programs need more memory and time.
 
-- [Ghidra project and releases](https://github.com/NationalSecurityAgency/ghidra)
-- [Getting started and JDK requirements](https://github.com/NationalSecurityAgency/ghidra/blob/master/GhidraDocs/GettingStarted.md)
+These steps and switches were checked against the Ghidra 12.2 documentation on December 6, 2026. They were not run.
+
+## Official references
+
+- [Ghidra on GitHub](https://github.com/NationalSecurityAgency/ghidra)
+- [Ghidra releases](https://github.com/NationalSecurityAgency/ghidra/releases)
+- [Getting started](https://github.com/NationalSecurityAgency/ghidra/blob/master/GhidraDocs/GettingStarted.md)
 - [Headless analyzer guide](https://github.com/NationalSecurityAgency/ghidra/blob/master/Ghidra/RuntimeScripts/support/analyzeHeadlessREADME.md)
