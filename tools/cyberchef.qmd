@@ -1,59 +1,51 @@
 # CyberChef
 
-Decode and convert data in a browser.
+CyberChef decodes, converts, and extracts data in a web browser. Use it to read obfuscated commands, pull indicators out of text, and convert between formats. It runs entirely in your browser, so the data you paste stays on your computer.
 
-## Get started
-
-Open the [CyberChef web app](https://gchq.github.io/CyberChef/) in a current version of Chrome or Firefox. On December 6, 2026, the latest release was 11.6.0. CyberChef runs entirely in your browser: according to its documentation, your input and recipes are not sent to the CyberChef web server.
-
-For sensitive data, or when you have no internet access, select **Download CyberChef** in the top left corner of the app to save a full copy. Open the saved copy in your browser. Follow your organization's data-handling rules either way.
+## How it works
 
 | Area | What it holds |
 | --- | --- |
-| **Operations** (far left) | Every operation, in categories or by search. |
-| **Recipe** (middle) | The operations you chose, in order, with their settings. |
-| **Input** (top right) | The text or file to work on. |
-| **Output** (bottom right) | The result. |
+| **Operations** (left) | Every operation. Type in the search box to find one. |
+| **Recipe** (middle) | The operations you chose, run from top to bottom. |
+| **Input** (top right) | The text or file to work on. Paste text or drag a file in. |
+| **Output** (bottom right) | The result. It updates as you change the recipe. |
 
-Drag an operation from **Operations** into **Recipe**. CyberChef applies the recipe to the input as you work.
+Drag operations into **Recipe**. Drag them to reorder them, and select the trash can icon to remove one.
 
-CyberChef has no supported command-line tool. Its [Node.js API](https://github.com/gchq/CyberChef/wiki/Node-API) is a JavaScript library for automation. It is not covered here.
+## Recipes
 
-## Decode Base64
+| To do this | Use these operations, in order |
+| --- | --- |
+| Decode Base64 | **From Base64** |
+| Decode a PowerShell `-EncodedCommand` | **From Base64**, then **Decode text** with encoding **UTF-16LE (1200)** |
+| Decode Base64 that hides compressed data | **From Base64**, then **Gunzip** (or **Raw Inflate**) |
+| Decode a web address with `%20`-style codes | **URL Decode** |
+| Decode hexadecimal | **From Hex** |
+| Decode character codes, such as `104,105` | **From Charcode** |
+| Find web addresses, IP addresses, or domains | **Extract URLs**, **Extract IP addresses**, or **Extract domains** |
+| Make web addresses safe to paste in a report | **Defang URL** |
+| Not sure what the data is | **Magic** |
 
-Paste `SGVsbG8=` into **Input**. Add **From Base64** to the recipe and leave its defaults in place.
+**Magic** tries common decodings and lists the results that look most like readable text. Use it as a starting point.
 
-Expected output
+## Example: decode an encoded PowerShell command
 
-```text
-Hello
-```
+1. Paste `dwBoAG8AYQBtAGkA` into **Input**.
+2. Add **From Base64**.
+3. Add **Decode text** and set the encoding to **UTF-16LE (1200)**.
 
-Base64 changes how bytes are written and can be decoded directly. If the output looks garbled, the input may not be Base64 or may use a different alphabet.
+**Output** shows `whoami`.
 
-## Decode text from a URL
+## Tips
 
-Start with an empty recipe. Paste `blue%20team` into **Input** and add **URL Decode**.
+- Obfuscated scripts often use several layers. Add operations one at a time and check the output after each.
+- If the output looks garbled, the input may need a different operation or setting.
+- CyberChef only changes data. It never runs it.
 
-Expected output
+These steps were checked against the CyberChef operation list on December 6, 2026. They were not run in a browser.
 
-```text
-blue team
-```
+## References
 
-`%20` represents a space. **URL Decode** also treats `+` as a space unless you turn that setting off.
-
-## Limitations
-
-- CyberChef does what the recipe says. Choosing the wrong operation gives wrong output, not an error.
-- Very large inputs are limited by your browser's memory.
-- The web app loads from the internet. Use a saved copy when your network or data requires it.
-
-These steps were checked against the CyberChef 11.6.0 documentation and source code on December 6, 2026. They were not run in a browser.
-
-## Official references
-
-- [CyberChef web app](https://gchq.github.io/CyberChef/)
 - [CyberChef on GitHub](https://github.com/gchq/CyberChef)
-- [CyberChef releases](https://github.com/gchq/CyberChef/releases)
-- [Node.js API](https://github.com/gchq/CyberChef/wiki/Node-API)
+- [CyberChef wiki](https://github.com/gchq/CyberChef/wiki)

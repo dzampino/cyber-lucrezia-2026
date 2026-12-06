@@ -1,96 +1,95 @@
 # Eric Zimmerman Tools
 
-Turn Windows records into tables you can filter. Eric Zimmerman's free command-line tools read Windows artifacts, such as event logs and shortcut files, and save the results as CSV or JSON.
+Eric Zimmerman's free tools turn Windows artifacts, such as event logs, Prefetch files, and the registry, into CSV files. Open the CSV files in Timeline Explorer, from the same set, to sort, filter, and search them.
 
-## Get started
+Run the tools on artifacts collected from a computer, not on a live system. The examples save results to `C:\Cases\out`. Put paths in double quotes if they contain spaces.
 
-Download the tools from the [Eric Zimmerman Tools page](https://ericzimmerman.github.io/). Most command-line tools come in two builds:
+## Which tool for which artifact
 
-| Build | Needs |
-| --- | --- |
-| .NET 10 | Microsoft .NET 10 or later |
-| .NET 4 | Microsoft .NET Framework 4.7.2 or later |
-
-On December 6, 2026, the page listed EvtxECmd 2026.11.0, LECmd 2026.11.0, and MFTECmd 2026.11.1. The same page offers `Get-ZimmermanTools`, a PowerShell script that downloads and updates all the tools.
-
-Unzip a tool, open PowerShell in its folder, and show its options.
-
-```powershell
-.\EvtxECmd.exe -h
-```
-
-Timeline Explorer, from the same page, is a graphical viewer for the CSV files these tools create. It has no command line.
+| Artifact | Where it is on Windows | Tool | Answers |
+| --- | --- | --- | --- |
+| Event logs | `C:\Windows\System32\winevt\Logs` | EvtxECmd | Sign-ins, services, PowerShell, and other logged activity. |
+| Prefetch | `C:\Windows\Prefetch` | PECmd | Which programs ran, how often, and when. |
+| Amcache | `C:\Windows\AppCompat\Programs\Amcache.hve` | AmcacheParser | Programs that were present or ran, with SHA-1 hashes. |
+| Master File Table | `$MFT` at the root of the drive | MFTECmd | Every file on the drive and its times, including some deleted files. |
+| Shortcut files | `C:\Users\<user>\AppData\Roaming\Microsoft\Windows\Recent` | LECmd | Files and folders a user opened. |
+| Registry | `C:\Windows\System32\config` and each user's `NTUSER.DAT` | RECmd | Settings, persistence, USB devices, and user activity. |
 
 ## Common options
-
-These options work the same way in EvtxECmd, LECmd, and MFTECmd.
 
 | Option | What it does |
 | --- | --- |
 | `-f <file>` | Process one file. |
-| `-d <folder>` | Process every matching file in a folder. |
-| `--csv <folder>` | Save CSV output in this folder. |
+| `-d <folder>` | Process every matching file in a folder and its subfolders. |
+| `--csv <folder>` | Save CSV output to a folder. |
 | `--csvf <name>` | Choose the CSV file name. |
-| `--json <folder>` | Save JSON output in this folder. |
-| `-h` | Show help. |
-| `--version` | Show the version. |
+| `-q` | Print less on screen. Faster with `--csv`. (PECmd and LECmd) |
 
-## Export an event log to CSV
-
-Use a saved training event log. Replace the path with your own file.
+## Event logs
 
 ```powershell
-New-Item -ItemType Directory -Force .\output | Out-Null
-.\EvtxECmd.exe -f .\samples\training.evtx --csv .\output --csvf events.csv
+EvtxECmd.exe -d C:\Cases\evtx --csv C:\Cases\out --csvf evtx.csv
 ```
 
-Expected result: `output\events.csv` with one row per event. Start with these columns:
-
-| Column | Meaning |
-| --- | --- |
-| `TimeCreated` | When the event was recorded. |
-| `EventId` | The event ID. |
-| `Provider` and `Channel` | Which part of Windows wrote the event, and to which log. |
-| `Computer` | The computer name. |
-| `MapDescription` | A short description, when a map for that event exists. |
-| `PayloadData1` to `PayloadData6` | Key details pulled from the event. |
-
-Open the CSV in Timeline Explorer to sort and filter it.
-
-## Read a shortcut file
-
-Windows creates shortcut files (`.lnk`) when people open files. This example creates a sample text file and a shortcut to it in your temporary folder, then reads the shortcut with LECmd.
+Process only some event IDs:
 
 ```powershell
-$folder = New-Item -ItemType Directory -Path (Join-Path ([System.IO.Path]::GetTempPath()) ([guid]::NewGuid()))
-$target = Join-Path $folder 'sample.txt'
-Set-Content -Path $target -Value 'training'
-$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $folder 'sample.lnk'))
-$shortcut.TargetPath = $target
-$shortcut.Save()
-.\LECmd.exe -f (Join-Path $folder 'sample.lnk')
+EvtxECmd.exe -d C:\Cases\evtx --csv C:\Cases\out --csvf logons.csv --inc 4624,4625
 ```
 
-Expected result: details about the shortcut, including the path of `sample.txt` and the target file's timestamps. Compare them with the file you created. On a real computer, a shortcut can show that a file existed and when it was opened, even if the file is gone.
+In Timeline Explorer, start with the `TimeCreated`, `EventId`, `MapDescription`, and `PayloadData` columns.
 
-Remove the sample when you are done.
+## Programs that ran
 
 ```powershell
-Remove-Item -Path $folder -Recurse
+PECmd.exe -d C:\Cases\Prefetch --csv C:\Cases\out -q
+AmcacheParser.exe -f C:\Cases\Amcache.hve --csv C:\Cases\out -i
 ```
 
-## Limitations
+Look for programs run from user or temporary folders, unusual names, and run times near the incident.
 
-- The tools run on Windows only.
-- Results depend on the tool version and, for event logs, on the available maps.
-- Work on copies of evidence and keep the originals unchanged.
-- JSON times are in UTC. Check the time zone before comparing results with other sources.
+## Files on the drive
 
-These steps were checked against the official tool pages on December 6, 2026. They were not run.
+Use single quotes around paths that contain `$`, so PowerShell does not treat it as a variable:
 
-## Official references
+```powershell
+MFTECmd.exe -f 'C:\Cases\$MFT' --csv C:\Cases\out --csvf mft.csv
+```
+
+Filter by folder, file name, or time in Timeline Explorer.
+
+## Shortcut files
+
+```powershell
+LECmd.exe -d C:\Cases\Recent --csv C:\Cases\out -q
+```
+
+Each row shows the file a shortcut pointed to and its times, even if the file is now gone.
+
+## Registry
+
+Run the registry checks that come with RECmd:
+
+```powershell
+RECmd.exe -d C:\Cases\Registry --bn .\BatchExamples\DFIRBatch.reb --csv C:\Cases\out
+```
+
+Run it from RECmd's folder, then open the output CSV in Timeline Explorer.
+
+## Tips
+
+- Times in the output are in UTC.
+- Use `--help` with any tool to see all its options.
+- Prefetch is often turned off on servers.
+
+These commands were checked against each tool's documentation on December 6, 2026. They were not run.
+
+## References
 
 - [Eric Zimmerman Tools](https://ericzimmerman.github.io/)
 - [EvtxECmd](https://github.com/EricZimmerman/evtx)
-- [LECmd](https://github.com/EricZimmerman/LECmd)
+- [PECmd](https://github.com/EricZimmerman/PECmd)
+- [AmcacheParser](https://github.com/EricZimmerman/AmcacheParser)
 - [MFTECmd](https://github.com/EricZimmerman/MFTECmd)
+- [LECmd](https://github.com/EricZimmerman/LECmd)
+- [RECmd](https://github.com/EricZimmerman/RECmd)

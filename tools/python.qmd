@@ -1,90 +1,61 @@
-# Python 3+
+# Python
 
-Use Python to check files and summarize logs on Windows. Try both examples with the sample data below.
-
-## Get started
-
-Install a [supported release of Python](https://devguide.python.org/versions/) from [Python for Windows](https://www.python.org/downloads/windows/). Open PowerShell and check your version. Both examples require Python 3.11 or later.
-
-```powershell
-python --version
-```
-
-Both examples use Python's built-in tools. The first needs access to your Windows temporary folder.
+Python is a programming language that is handy for quick jobs that other tools do not cover: hashing files, decoding text, and pulling details out of logs. Each command below is one line you can run in PowerShell. Replace the file names with your own.
 
 ## Run Python
 
-| Syntax | When to use it |
+| Command | What it does |
 | --- | --- |
-| `python -c "<statements>"` | Run a short command. |
-| `python <script.py> [args]` | Run a saved script. |
-| `python -` | Read code piped in from PowerShell. |
+| `python --version` | Show the Python version. |
+| `python script.py` | Run a saved script. |
+| `python -c "<code>"` | Run one line of code. |
+| `python -m json.tool file.json` | Print a JSON file in a readable layout. |
 
-## Record the SHA-256 digest of a file
-
-A SHA-256 hash helps you check whether a file has changed. This example creates a small text file, prints its hash, and removes the sample.
-
-```powershell
-@'
-import hashlib
-from pathlib import Path
-from tempfile import TemporaryDirectory
-
-with TemporaryDirectory() as directory:
-    sample = Path(directory) / "sample.txt"
-    sample.write_bytes(b"hello world")
-
-    with sample.open("rb") as source:
-        digest = hashlib.file_digest(source, "sha256").hexdigest()
-
-print(digest)
-'@ | python -
-```
-
-Expected output
-
-```text
-b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9
-```
-
-Compare the hash with one from a trusted source. If the hashes differ, the files contain different bytes. Keep a separate record of where the file came from.
-
-## Summarize sign-in outcomes from CSV
-
-CSV stands for comma-separated values. The sample has three sign-in records. The script counts the values in the `outcome` column.
+## Hash a file
 
 ```powershell
-@'
-import csv
-from collections import Counter
-from io import StringIO
-
-records = StringIO("""record_id,outcome
-1,failed
-2,succeeded
-3,failed
-""")
-
-counts = Counter(row["outcome"] for row in csv.DictReader(records))
-for outcome, count in sorted(counts.items()):
-    print(outcome, count)
-'@ | python -
+python -c "import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())" suspect.exe
 ```
 
-Expected output
+Prints the SHA-256 hash. Compare it with a known-good hash or search for it in your threat intelligence tools.
 
-```text
-failed 2
-succeeded 1
+## Decode Base64
+
+Decode text from a PowerShell `-EncodedCommand`, which uses UTF-16:
+
+```powershell
+python -c "import base64,sys; print(base64.b64decode(sys.argv[1]).decode('utf-16-le'))" dwBoAG8AYQBtAGkA
 ```
 
-Use the totals to decide which records to review. If you use your own export, check that it has an `outcome` column and one row per sign-in.
+This example prints `whoami`. For ordinary Base64, change `'utf-16-le'` to `'utf-8'`.
 
-Tested on Windows with Python 3.14.3 and PowerShell 7.7.0 on December 6, 2026.
+## List the IPv4 addresses in a log
 
-## Official references
+```powershell
+python -c "import re,sys; print(*sorted(set(re.findall(r'\d{1,3}(?:\.\d{1,3}){3}', open(sys.argv[1]).read()))), sep='\n')" access.log
+```
 
-- [Using Python on Windows](https://docs.python.org/3.14/using/windows.html)
-- [Python command line and environment](https://docs.python.org/3.14/using/cmdline.html)
-- [SHA-256 and file hashing with hashlib](https://docs.python.org/3.14/library/hashlib.html#file-hashing)
-- [Reading CSV with DictReader](https://docs.python.org/3.14/library/csv.html#csv.DictReader)
+Prints each address once. Check the addresses against your list of known computers.
+
+## Count values in a CSV column
+
+```powershell
+python -c "import csv,sys,collections; print(collections.Counter(r[sys.argv[2]] for r in csv.DictReader(open(sys.argv[1]))).most_common())" events.csv EventId
+```
+
+Prints each value in the `EventId` column with how many times it appears, most common first. Change `EventId` to any column name in your file.
+
+## Tips
+
+- If a file is not plain text, add `errors='ignore'` to `open()`, such as `open(sys.argv[1], errors='ignore')`.
+- Use PowerShell for most Windows tasks. Use Python when a one-line job is easier in Python.
+
+Tested with Python 3.14.3 in Windows PowerShell 5.1 and PowerShell 7.6.10 on Windows 11 on December 6, 2026.
+
+## References
+
+- [Python on Windows](https://docs.python.org/3/using/windows.html)
+- [hashlib](https://docs.python.org/3/library/hashlib.html)
+- [base64](https://docs.python.org/3/library/base64.html)
+- [re](https://docs.python.org/3/library/re.html)
+- [csv](https://docs.python.org/3/library/csv.html)

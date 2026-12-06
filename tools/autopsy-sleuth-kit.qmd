@@ -1,36 +1,90 @@
 # Autopsy / The Sleuth Kit
 
-Examine files in a saved disk image.
+Autopsy examines disk images: it finds files (including deleted ones), web history, programs that ran, and other activity, and shows them in one window. The Sleuth Kit is the set of command-line tools underneath Autopsy.
 
-Use Autopsy 4 for the graphical workflow or The Sleuth Kit's Windows CLI programs in PowerShell. Use a copy of a training disk image.
+Always work on a copy of the disk image. Never open the original evidence.
 
-## Open a disk image
+## Autopsy
 
-In Autopsy, create a case and choose **Add Data Source > Disk Image or VM File**. Select `samples\training.dd`. After ingest, look under **Data Sources**.
+### Open a disk image
 
-To list partitions from PowerShell, use The Sleuth Kit.
+1. Select **New Case**. Enter a case name and a folder for the case files.
+2. Select **Add Data Source**, then **Disk Image or VM File**, and choose the image (such as `.E01` or `.dd`).
+3. Choose ingest modules. These analyze the image in the background. Good first choices:
+
+| Ingest module | What it finds |
+| --- | --- |
+| Recent Activity | Web history, recent documents, installed programs, and USB devices. |
+| Hash Lookup | Known-good and known-bad files, if hash sets are loaded. |
+| File Type Identification | The real type of each file, whatever its extension. |
+| Extension Mismatch Detector | Files whose extension does not match their contents. |
+| Keyword Search | Words and patterns you choose, such as names or IP addresses. |
+| Interesting Files Identifier | Files that match rules you set. |
+| Embedded File Extraction | Files inside ZIP files and documents. |
+
+Results appear while ingest runs. Large images can take hours.
+
+### Where to look
+
+| Tree section | What it holds |
+| --- | --- |
+| Data Sources | The image's folders and files, as on the original drive. |
+| File Views | Files grouped by type, size, and deleted status. |
+| Data Artifacts | Web history, recent documents, installed programs, USB devices, and more. |
+| Analysis Results | Hash matches, keyword hits, and extension mismatches. |
+| Tags | Items you tagged. |
+
+Select an item to see its contents and details in the lower pane. Right-click a file and select **Add File Tag** to mark it as evidence, and **Extract File(s)** to save a copy. Use **Timeline** on the toolbar to see activity by date.
+
+When you are done, select **Generate Report** to export your tagged items.
+
+## The Sleuth Kit
+
+Run the commands from The Sleuth Kit's `bin` folder.
+
+| Command | What it does |
+| --- | --- |
+| `img_stat <image>` | Show the image format and size. |
+| `mmls <image>` | List partitions and the sector where each one starts. |
+| `fsstat -o <start> <image>` | Show the file system type and details of one partition. |
+| `fls -r -p -o <start> <image>` | List every file with its full path. |
+| `fls -r -p -d -o <start> <image>` | List only deleted files. |
+| `icat -o <start> <image> <inode>` | Copy one file out by its number (inode). |
+| `tsk_recover -e -o <start> <image> <folder>` | Copy all files, including deleted ones, to a folder. |
+
+### List the files in a partition
+
+Find where the partition starts:
 
 ```powershell
-mmls.exe .\samples\training.dd
+mmls.exe C:\Cases\disk.dd
 ```
 
-`mmls` shows partition ranges. Note the **Start** sector for the partition you want to examine.
-
-## List files in a partition
-
-Replace `2048` with the **Start** sector shown for your partition.
+Use the **Start** sector of the partition you want, such as `2048`:
 
 ```powershell
-fls.exe -o 2048 .\samples\training.dd
+fls.exe -r -p -o 2048 C:\Cases\disk.dd
 ```
 
-The output lists file and directory names at the root of that partition. A wrong offset may leave the file system unreadable.
+Each line shows the type (`r` for a file, `d` for a folder), the file's number (inode), and its path. A `*` marks a deleted file.
 
-Examples checked against the Autopsy 4.23 and The Sleuth Kit 4.15 documentation on December 6, 2026.
+### Copy a file out of the image
 
-## Documentation
+Run this in Command Prompt (`cmd`), so the file is copied byte for byte. Replace `1234` with the number from `fls`.
 
-- [Autopsy documentation](https://www.sleuthkit.org/autopsy/docs.php)
+```cmd
+icat.exe -o 2048 C:\Cases\disk.dd 1234 > C:\Cases\export\file.bin
+```
+
+Do not open exported files outside the analysis VM.
+
+The Autopsy steps were not tested. The Sleuth Kit commands were checked against its manual pages on December 6, 2026, and were not run.
+
+## References
+
+- [Autopsy user guide](https://sleuthkit.org/autopsy/docs/user-docs/4.21.0/)
 - [The Sleuth Kit documentation](https://www.sleuthkit.org/sleuthkit/docs.php)
 - [mmls](https://www.sleuthkit.org/sleuthkit/man/mmls.html)
 - [fls](https://www.sleuthkit.org/sleuthkit/man/fls.html)
+- [icat](https://www.sleuthkit.org/sleuthkit/man/icat.html)
+- [tsk_recover](https://www.sleuthkit.org/sleuthkit/man/tsk_recover.html)

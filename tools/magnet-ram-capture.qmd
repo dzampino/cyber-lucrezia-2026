@@ -1,72 +1,39 @@
 # Magnet RAM Capture
 
-Save a copy of a Windows computer's memory to a file for later review.
+Magnet RAM Capture saves a copy of a Windows computer's memory (RAM) to a file. Memory holds evidence that is not on disk, such as running malware, network connections, and recently typed commands. Analyze the file afterward with [MemProcFS](memprocfs.qmd).
 
-Capture memory only on a training computer or virtual machine (VM) that you are authorized to examine. A memory dump can hold passwords, keys, and other sensitive data. Keep it in the lab and never publish it.
+Capture memory only on computers you are authorized to examine. A memory file can hold passwords and other sensitive data.
 
-## Get started
+## Capture memory
 
-Magnet RAM Capture is free. Request it through the registration form on the [Magnet RAM Capture page](https://www.magnetforensics.com/resources/magnet-ram-capture/). Use is governed by Magnet's license agreement. The current version is 1.20, released in July 2019.
+1. Save to an external drive or network share with free space at least equal to the computer's RAM. Do not save to the drive you are investigating.
+2. Run Magnet RAM Capture.
+3. Choose the folder and file name for the capture.
+4. Leave the segment size off to get one file. Turn it on only when saving to a FAT32 drive and the computer has more than 4 GB of RAM.
+5. Start the capture and wait for the progress bar to finish.
 
-It is a single program with no installer. You can run it from a USB drive or the local disk.
+The result is one raw memory file about the size of the installed RAM.
 
-| Requirement | Details |
-| --- | --- |
-| Windows versions | Magnet lists Windows XP, Vista, 7, 8, and 10, and Windows Server 2003, 2008, and 2012, in 32-bit and 64-bit editions. Windows 11 and Windows Server 2016 and later are not on the list. |
-| Free space | At least as much as the computer's installed memory (RAM). |
-| FAT32 drives | FAT32 files cannot be larger than 4 GB. Turn on segments if you save to FAT32 and the computer has more than 4 GB of RAM. |
-| Administrator rights | Magnet's documentation does not say. |
+## Record the hash
 
-Magnet documents capture through the graphical interface only. No supported command line is established.
-
-## Capture memory on a training VM
-
-1. Run Magnet RAM Capture on the training VM.
-2. Choose the folder and filename for the memory dump.
-3. Leave the segment size off to get one file. Turn it on only for a FAT32 destination when the VM has more than 4 GB of RAM.
-4. Start the capture and watch the progress bar.
-5. When it finishes, write down the filename.
-
-Expected result: one raw file (`.dmp`, `.raw`, or `.bin`) about the same size as the installed RAM. Magnet's walkthrough gives about 3 minutes for 8 GB as an example.
-
-These steps follow Magnet's documentation and were not tested in a lab.
-
-## Confirm a copied image is unchanged
-
-Record a SHA-256 hash right after a capture and again after each copy. Matching hashes show that the copy has the same bytes. This example uses a small stand-in file instead of a real memory dump.
+Record the file's hash right after the capture, and again after each copy. Matching hashes show the copy is identical.
 
 ```powershell
-$folder = New-Item -ItemType Directory -Path (Join-Path ([System.IO.Path]::GetTempPath()) ([guid]::NewGuid()))
-$original = Join-Path $folder 'training.dmp'
-$copy = Join-Path $folder 'training-copy.dmp'
-Set-Content -Path $original -Value 'stand-in for a memory dump' -NoNewline
-Copy-Item -Path $original -Destination $copy
-$before = (Get-FileHash -Path $original -Algorithm SHA256).Hash
-$after = (Get-FileHash -Path $copy -Algorithm SHA256).Hash
-$before
-$before -eq $after
-Remove-Item -Path $folder -Recurse
+Get-FileHash E:\memory.raw
 ```
 
-Expected output
+Write the hash, the time, and the computer name in your notes.
 
-```text
-D9122FFD65C8FFC3215438ABE9C5C6DB5A356E1D00662EDBABFB05F0D822EEBE
-True
-```
+## Tips
 
-`True` means the copy matches the original. `False` means the bytes differ: make a new copy from the original and check again. For a real dump, run `Get-FileHash -Path <file> -Algorithm SHA256` and save the hash with your notes.
+- Capture memory first, before you shut down or change the computer. Memory is lost when the power goes off.
+- Running any tool changes memory a little. Note what you ran and when.
+- Magnet RAM Capture has no command line.
+- The last release, 1.20, came out in 2019. Magnet does not list Windows 11 as supported.
 
-## Limitations
+These steps were checked against Magnet's documentation on December 6, 2026. They were not tested.
 
-- Magnet documents no supported command line.
-- The last release was in 2019. Windows 11 and Windows Server 2016 and later are not on Magnet's support list.
-- Running any tool on a live computer changes its memory a little.
-- Memory dumps are large and sensitive.
-
-The capture steps were checked against Magnet RAM Capture 1.20 documentation on December 6, 2026, and were not tested. The hash example was tested on Windows with PowerShell 7.6.10 on December 6, 2026.
-
-## Official references
+## References
 
 - [Magnet RAM Capture](https://www.magnetforensics.com/resources/magnet-ram-capture/)
 - [Acquiring memory with Magnet RAM Capture](https://www.magnetforensics.com/blog/acquiring-memory-with-magnet-ram-capture/)
