@@ -1,33 +1,75 @@
 # MemProcFS
 
-Browse a saved Windows memory image in File Explorer or PowerShell.
+Browse a saved Windows memory image as files and folders in File Explorer or PowerShell. MemProcFS reads memory images; it does not capture them. [Magnet RAM Capture](magnet-ram-capture.qmd) is one way to make a training image.
 
-Install MemProcFS 5 and Dokany 2 on Windows. Use an offline training image and an unused drive letter. Start the mount in one PowerShell window and browse it in another.
+## Get started
 
-## Open a memory image and find process IDs
+Download MemProcFS for Windows from the [official releases page](https://github.com/ufrisk/MemProcFS/releases/latest). On December 6, 2026, the latest version was 5.19. Mounting an image as a drive needs [Dokany version 2](https://github.com/dokan-dev/dokany/releases/latest). Dokany installs a file system driver, so installing it needs administrator rights and your organization's approval.
+
+You also need:
+
+- A saved memory image you are authorized to examine, such as a raw dump (`.raw`) or a Microsoft full crash dump.
+- An unused drive letter. MemProcFS uses `M:` by default.
+- Two PowerShell windows: one keeps MemProcFS running, and you work in the other.
+
+MemProcFS is licensed under AGPL-3.0.
+
+## MemProcFS syntax
+
+| Syntax | When to use it |
+| --- | --- |
+| `memprocfs.exe -device <image>` | Mount the image at `M:`. |
+| `memprocfs.exe -device <image> -mount <letter>` | Mount at another drive letter. |
+| `memprocfs.exe -device <image> -v` | Show more status messages. Use `-vv` for even more. |
+
+## Open a memory image and list processes by ID
+
+In the first PowerShell window, from the MemProcFS folder, mount the image. Replace the path with your own training image.
 
 ```powershell
-MemProcFS.exe -device .\samples\training.raw -mount M
+.\memprocfs.exe -device .\samples\training.raw
 ```
+
+In the second window, list the process folders.
 
 ```powershell
 Get-ChildItem M:\pid
 ```
 
-Each folder is a process ID found in the image.
+Expected result: one folder for each process MemProcFS found in the image, named with its process ID (PID). Each folder holds small text files about that process, such as:
 
-## Find processes by name
+| File | Contents |
+| --- | --- |
+| `name-long.txt` | The full process name. |
+| `ppid.txt` | The parent process ID. |
+| `win-cmdline.txt` | The command line used to start the process. |
+| `win-path.txt` | The path of the program file. |
+| `time-create.txt` | When the process started. |
+
+## Read a process's command line
+
+Replace `<PID>` with a folder name from the previous step.
 
 ```powershell
-Get-ChildItem M:\name
+Get-Content M:\pid\<PID>\win-cmdline.txt
+Get-Content M:\pid\<PID>\ppid.txt
 ```
 
-Use the names to find the process you want to review. The list reflects the state recorded in the image.
+Expected result: the command line that started the process, then its parent's PID. Check whether the parent and command line make sense for that program. The same processes are also listed by name under `M:\name`.
 
-Examples checked against the MemProcFS 5.19 documentation on December 6, 2026.
+## Limitations
 
-## Documentation
+- An image shows memory at one moment.
+- Damaged images or missing page files give incomplete results.
+- MemProcFS has a forensic mode (`-forensic`) that is not covered here.
+- Memory images hold sensitive data. Keep them in the lab.
 
-- [MemProcFS and Windows setup](https://github.com/ufrisk/MemProcFS)
+These steps were checked against the MemProcFS 5.19 documentation on December 6, 2026. They were not run.
+
+## Official references
+
+- [MemProcFS on GitHub](https://github.com/ufrisk/MemProcFS)
+- [MemProcFS releases](https://github.com/ufrisk/MemProcFS/releases)
 - [Command-line options](https://github.com/ufrisk/MemProcFS/wiki/_CommandLine)
 - [Process folders](https://github.com/ufrisk/MemProcFS/wiki/FS_Process)
+- [Dokany releases](https://github.com/dokan-dev/dokany/releases)
