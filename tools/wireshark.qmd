@@ -1,28 +1,119 @@
 # Wireshark
 
-Read a saved capture to see which protocols and requests it contains.
+Wireshark reads network captures and decodes the protocols in them. TShark is its command-line version. This cheat sheet works with saved capture files only.
 
-Install Wireshark for Windows and make `tshark.exe` available in PowerShell. Use a training capture saved as `samples\training.pcap`.
+## Get started
 
-## List DNS requests
+Download Wireshark for Windows from the [official download page](https://www.wireshark.org/download.html). On December 6, 2026, the stable release was 5.0.0 and the old stable release was 4.6.10. Wireshark supports 64-bit Windows 11, Windows 10, and Windows Server 2016 and later. The installer includes Npcap, which you need only for live capture.
+
+The installer puts `tshark.exe` and its helper tools in `C:\Program Files\Wireshark`. Add that folder to the path for your PowerShell session and check the version.
 
 ```powershell
-tshark -r .\samples\training.pcap -Y 'dns.flags.response == 0' -T fields -e frame.number -e dns.qry.name
+$env:Path += ';C:\Program Files\Wireshark'
+tshark --version
 ```
 
-Each matching line contains a frame number and the name queried. In Wireshark, open the same file and use `dns.flags.response == 0` in the display filter bar.
+## Create a sample capture
+
+This builds a small capture with two DNS queries, from a hex dump of the DNS messages. `text2pcap` adds dummy Ethernet, IPv4, and UDP headers. The addresses come from `192.0.2.0/24`, a range reserved for documentation.
+
+```powershell
+$capture = Join-Path $env:TEMP 'dns-sample.pcap'
+$hexdump = Join-Path $env:TEMP 'dns-sample.txt'
+@'
+000000 12 34 01 00 00 01 00 00 00 00 00 00 07 65 78 61
+000010 6d 70 6c 65 03 63 6f 6d 00 00 01 00 01
+000000 12 35 01 00 00 01 00 00 00 00 00 00 07 65 78 61
+000010 6d 70 6c 65 03 6f 72 67 00 00 01 00 01
+'@ | Set-Content -Path $hexdump -Encoding ascii
+text2pcap -q -4 192.0.2.10,192.0.2.53 -u 50000,53 $hexdump $capture
+```
+
+`text2pcap` prints a line of dashes when it finishes. The examples below use `$capture`. To use your own file, set `$capture` to its path.
+
+## TShark syntax
+
+| Syntax | What it does |
+| --- | --- |
+| `tshark -r <file>` | Read packets from a saved capture. |
+| `-Y "<display filter>"` | Show only packets that match the filter. |
+| `-T fields -e <field>` | Print only the listed fields. Repeat `-e` for each field. |
+| `-q -z io,phs` | Print protocol hierarchy statistics instead of packets. |
+| `tshark --version` | Print version information. |
+| `capinfos <file>` | Summarize a capture file. |
+
+Wrap display filters in double quotes in PowerShell.
+
+## List DNS queries
+
+```powershell
+tshark -r $capture -Y "dns.flags.response == 0" -T fields -e frame.number -e ip.src -e dns.qry.name
+```
+
+Expected output
+
+```text
+1	192.0.2.10	example.com
+2	192.0.2.10	example.org
+```
+
+Each line shows the frame number, the computer that sent the query, and the name it asked for. Look for names you do not expect, such as unfamiliar domains or very long random-looking names.
 
 ## Count packets by protocol
 
 ```powershell
-tshark -r .\samples\training.pcap -q -z io,phs
+tshark -r $capture -q -z io,phs
 ```
 
-The protocol hierarchy shows packet and byte counts. It describes only the traffic saved in the capture.
+Expected output
 
-Both commands ran with TShark 4.6.4 on Windows on December 6, 2026 using a synthetic capture.
+```text
+===================================================================
+Protocol Hierarchy Statistics
+Filter:
 
-## Documentation
+frame                                    frames:2 bytes:142
+  eth                                    frames:2 bytes:142
+    ip                                   frames:2 bytes:142
+      udp                                frames:2 bytes:142
+        dns                              frames:2 bytes:142
+===================================================================
+```
 
-- [Wireshark documentation](https://www.wireshark.org/docs/)
-- [TShark command reference](https://www.wireshark.org/docs/man-pages/tshark.html)
+Each indented line is a protocol carried inside the one above it. `frames` is the number of packets and `bytes` is their total size. Use the summary to see what kinds of traffic a capture contains before you look at single packets.
+
+## Do the same in the Wireshark window
+
+1. Select **File > Open** and choose the capture.
+2. Type `dns.flags.response == 0` in the display filter toolbar and press Enter.
+3. Open the **Statistics** menu and select **Protocol Hierarchy**.
+
+A display filter changes only what you see. All packets stay in the file. These steps follow the Wireshark User's Guide and were not tested.
+
+## Clean up
+
+```powershell
+Remove-Item -Path $capture, $hexdump
+```
+
+## Limitations
+
+- A capture holds only the traffic recorded at that time and place.
+- Encrypted payloads, such as HTTPS content, cannot be read without keys.
+- Display filters and capture filters use different syntax.
+- Field names and statistics layouts can change between versions.
+- Wireshark decodes untrusted data. Keep it updated and open unknown captures with care.
+
+Tested on Windows with TShark 4.6.4 and PowerShell 7.6.10 on December 6, 2026. The Wireshark window steps were not tested.
+
+## Official references
+
+- [Download Wireshark](https://www.wireshark.org/download.html)
+- [Supported platforms](https://www.wireshark.org/docs/wsug_html_chunked/ChIntroPlatforms.html)
+- [TShark manual](https://www.wireshark.org/docs/man-pages/tshark.html)
+- [text2pcap manual](https://www.wireshark.org/docs/man-pages/text2pcap.html)
+- [capinfos manual](https://www.wireshark.org/docs/man-pages/capinfos.html)
+- [DNS display filter fields](https://www.wireshark.org/docs/dfref/d/dns.html)
+- [Opening capture files](https://www.wireshark.org/docs/wsug_html_chunked/ChIOOpenSection.html)
+- [Display filters](https://www.wireshark.org/docs/wsug_html_chunked/ChWorkDisplayFilterSection.html)
+- [Protocol Hierarchy](https://www.wireshark.org/docs/wsug_html_chunked/ChStatHierarchy.html)
