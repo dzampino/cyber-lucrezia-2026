@@ -1,33 +1,90 @@
 # Python 3+
 
-Parsing, automation and evidence hashing.
+Use Python to check files and summarize logs on Windows. Try both examples with the sample data below.
 
-::: {.callout-note}
-Starter draft — examples have not been executed in a Windows lab. Confirm the installed release, prerequisites and switches before use.
-:::
+## Get started
 
-## Installation and prerequisites
-
-See [official documentation](https://docs.python.org/3/using/cmdline.html). Record the installed version and any runtime, elevation or driver requirements in the final chapter. Executables must be on PATH unless a relative path is shown.
-
-## Command-line usage
+Install a [supported release of Python](https://devguide.python.org/versions/) from [Python for Windows](https://www.python.org/downloads/windows/). Open PowerShell and check your version. Both examples require Python 3.11 or later.
 
 ```powershell
 python --version
 ```
 
-## Example — starter workflow
+Both examples use Python's built-in tools. The first needs access to your Windows temporary folder.
 
-Calculates SHA-256 of a local capture; requires Python 3.11 or later.
+## Run Python
+
+| Syntax | When to use it |
+| --- | --- |
+| `python -c "<statements>"` | Run a short command. |
+| `python <script.py> [args]` | Run a saved script. |
+| `python -` | Read code piped in from PowerShell. |
+
+## Record the SHA-256 digest of a file
+
+A SHA-256 hash helps you check whether a file has changed. This example creates a small text file, prints its hash, and removes the sample.
 
 ```powershell
-python -c "import hashlib, pathlib; print(hashlib.file_digest(pathlib.Path(r'samples/capture.pcapng').open('rb'), 'sha256').hexdigest())"
+@'
+import hashlib
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+with TemporaryDirectory() as directory:
+    sample = Path(directory) / "sample.txt"
+    sample.write_bytes(b"hello world")
+
+    with sample.open("rb") as source:
+        digest = hashlib.file_digest(source, "sha256").hexdigest()
+
+print(digest)
+'@ | python -
 ```
 
-## Interpretation and limitations
+Expected output
 
-Document expected output, errors, evidence-handling implications and additional tested examples in the associated GitHub issue.
+```text
+b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9
+```
 
-## References
+Compare the hash with one from a trusted source. If the hashes differ, the files contain different bytes. Keep a separate record of where the file came from.
 
-- [Official documentation](https://docs.python.org/3/using/cmdline.html)
+## Summarize sign-in outcomes from CSV
+
+CSV stands for comma-separated values. The sample has three sign-in records. The script counts the values in the `outcome` column.
+
+```powershell
+@'
+import csv
+from collections import Counter
+from io import StringIO
+
+records = StringIO("""record_id,outcome
+1,failed
+2,succeeded
+3,failed
+""")
+
+counts = Counter(row["outcome"] for row in csv.DictReader(records))
+for outcome, count in sorted(counts.items()):
+    print(outcome, count)
+'@ | python -
+```
+
+Expected output
+
+```text
+failed 2
+succeeded 1
+```
+
+Use the totals to decide which records to review. If you use your own export, check that it has an `outcome` column and one row per sign-in.
+
+Tested on Windows with Python 3.14.3 and PowerShell 7.7.0 on December 6, 2026.
+
+## Official references
+
+- [Using Python on Windows](https://docs.python.org/3.14/using/windows.html)
+- [Python command line and environment](https://docs.python.org/3.14/using/cmdline.html)
+- [SHA-256 and file hashing with hashlib](https://docs.python.org/3.14/library/hashlib.html#file-hashing)
+- [Reading CSV with DictReader](https://docs.python.org/3.14/library/csv.html#csv.DictReader)
