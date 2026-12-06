@@ -1,0 +1,19 @@
+# Blue team tools — Windows
+
+Each tool has its own reference chapter. Examples use PowerShell unless stated otherwise. Files in `samples`, `evidence`, `projects` and `output` are illustrative local paths; no evidence is bundled. Use benign lab samples only.
+
+| Tool | Purpose |
+|---|---|
+| [Wireshark](wireshark.qmd) | Packet capture and protocol analysis. |
+| [Sysinternals](sysinternals.qmd) | Windows system inspection and diagnostics. |
+| [PowerShell 7+](powershell.qmd) | Windows administration and incident-response automation. |
+| [Python 3+](python.qmd) | Parsing, automation and evidence hashing. |
+| [CyberChef](cyberchef.qmd) | Data decoding and transformation. |
+| [Chainsaw](chainsaw.qmd) | Windows event log triage. |
+| [Magnet RAM Capture](magnet-ram-capture.qmd) | Windows volatile memory acquisition. |
+| [MemProcFS](memprocfs.qmd) | Memory image analysis through a virtual filesystem. |
+| [Ghidra](ghidra.qmd) | Static binary analysis and reverse engineering. |
+| [Autopsy / The Sleuth Kit](autopsy-sleuth-kit.qmd) | Filesystem and disk image examination. |
+| [Plaso / log2timeline](plaso.qmd) | Timeline extraction and analysis. |
+| [Eric Zimmerman Tools](eric-zimmerman.qmd) | Windows forensic artifact parsing. |
+| [Nmap](nmap.qmd) | Authorized network inventory and service discovery. |

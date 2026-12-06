@@ -1,0 +1,47 @@
+project:
+  type: book
+  output-dir: _book
+book:
+  title: "Cyber Lucrezia 2026"
+  subtitle: "Military Cyber Defense Reference"
+  repo-url: https://github.com/dzampino/cyber-lucrezia-2026
+  repo-branch: main
+  repo-actions: [source, issue]
+  search: true
+  sidebar:
+    style: docked
+  chapters:
+    - index.qmd
+    - part: "Military reference"
+      chapters:
+        - military/ranks.qmd
+        - military/acronyms.qmd
+    - part: "Blue team tools — Windows"
+      chapters:
+        - tools/index.qmd
+        - tools/wireshark.qmd
+        - tools/sysinternals.qmd
+        - tools/powershell.qmd
+        - tools/python.qmd
+        - tools/cyberchef.qmd
+        - tools/chainsaw.qmd
+        - tools/magnet-ram-capture.qmd
+        - tools/memprocfs.qmd
+        - tools/ghidra.qmd
+        - tools/autopsy-sleuth-kit.qmd
+        - tools/plaso.qmd
+        - tools/eric-zimmerman.qmd
+        - tools/nmap.qmd
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    respect-user-color-scheme: true
+    code-copy: true
+    code-overflow: wrap
+    toc: true
+    number-sections: false
+    css: styles.css
+execute:
+  enabled: false

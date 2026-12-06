@@ -1,0 +1,33 @@
+# Sysinternals
+
+Windows system inspection and diagnostics.
+
+::: {.callout-note}
+Starter draft — examples have not been executed in a Windows lab. Confirm the installed release, prerequisites and switches before use.
+:::
+
+## Installation and prerequisites
+
+See [official documentation](https://learn.microsoft.com/en-us/sysinternals/). Record the installed version and any runtime, elevation or driver requirements in the final chapter. Executables must be on PATH unless a relative path is shown.
+
+## Command-line usage
+
+```powershell
+handle.exe -?
+```
+
+## Example — starter workflow
+
+Displays file hashes and signature information; accepting the EULA changes local settings.
+
+```powershell
+sigcheck.exe -accepteula -h -i C:\Windows\System32\notepad.exe
+```
+
+## Interpretation and limitations
+
+Document expected output, errors, evidence-handling implications and additional tested examples in the associated GitHub issue.
+
+## References
+
+- [Official documentation](https://learn.microsoft.com/en-us/sysinternals/)

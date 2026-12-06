@@ -1,0 +1,127 @@
+[
+  {
+    "title": "Review Army rank insignia and licenses",
+    "body": "Review military/ranks.qmd against army.mil; check each image mapping and license (especially E-9), replace remote links with approved local assets and attribution. Verify dark/light and accessibility.",
+    "labels": [
+      "content"
+    ]
+  },
+  {
+    "title": "Populate military acronym glossary",
+    "body": "Wait for the owner-provided acronym list. Add expansions, plain-language meanings, relevant context and sources. Do not guess.",
+    "labels": [
+      "content"
+    ]
+  },
+  {
+    "title": "Validate book rendering and deployment",
+    "body": "Render book, test search, dark mode, copy buttons, mobile layout, Pages deployment and internal links. Review Actions pinning and branch protection.",
+    "labels": [
+      "infrastructure"
+    ]
+  },
+  {
+    "title": "Complete and test Wireshark chapter",
+    "body": "Own tools/wireshark.qmd. Verify official documentation, installation and versions; add at least two tested examples and expected results. For GUI-only products use honest GUI/CLI distinction. Report any untested steps.",
+    "labels": [
+      "content",
+      "tools"
+    ]
+  },
+  {
+    "title": "Complete and test Sysinternals chapter",
+    "body": "Own tools/sysinternals.qmd. Verify official documentation, installation and versions; add at least two tested examples and expected results. For GUI-only products use honest GUI/CLI distinction. Report any untested steps.",
+    "labels": [
+      "content",
+      "tools"
+    ]
+  },
+  {
+    "title": "Complete and test PowerShell 7+ chapter",
+    "body": "Own tools/powershell.qmd. Verify official documentation, installation and versions; add at least two tested examples and expected results. For GUI-only products use honest GUI/CLI distinction. Report any untested steps.",
+    "labels": [
+      "content",
+      "tools"
+    ]
+  },
+  {
+    "title": "Complete and test Python 3+ chapter",
+    "body": "Own tools/python.qmd. Verify official documentation, installation and versions; add at least two tested examples and expected results. For GUI-only products use honest GUI/CLI distinction. Report any untested steps.",
+    "labels": [
+      "content",
+      "tools"
+    ]
+  },
+  {
+    "title": "Complete and test CyberChef chapter",
+    "body": "Own tools/cyberchef.qmd. Verify official documentation, installation and versions; add at least two tested examples and expected results. For GUI-only products use honest GUI/CLI distinction. Report any untested steps.",
+    "labels": [
+      "content",
+      "tools"
+    ]
+  },
+  {
+    "title": "Complete and test Chainsaw chapter",
+    "body": "Own tools/chainsaw.qmd. Verify official documentation, installation and versions; add at least two tested examples and expected results. For GUI-only products use honest GUI/CLI distinction. Report any untested steps.",
+    "labels": [
+      "content",
+      "tools"
+    ]
+  },
+  {
+    "title": "Complete and test Magnet RAM Capture chapter",
+    "body": "Own tools/magnet-ram-capture.qmd. Verify official documentation, installation and versions; add at least two tested examples and expected results. For GUI-only products use honest GUI/CLI distinction. Report any untested steps.",
+    "labels": [
+      "content",
+      "tools"
+    ]
+  },
+  {
+    "title": "Complete and test MemProcFS chapter",
+    "body": "Own tools/memprocfs.qmd. Verify official documentation, installation and versions; add at least two tested examples and expected results. For GUI-only products use honest GUI/CLI distinction. Report any untested steps.",
+    "labels": [
+      "content",
+      "tools"
+    ]
+  },
+  {
+    "title": "Complete and test Ghidra chapter",
+    "body": "Own tools/ghidra.qmd. Verify official documentation, installation and versions; add at least two tested examples and expected results. For GUI-only products use honest GUI/CLI distinction. Report any untested steps.",
+    "labels": [
+      "content",
+      "tools"
+    ]
+  },
+  {
+    "title": "Complete and test Autopsy / The Sleuth Kit chapter",
+    "body": "Own tools/autopsy-sleuth-kit.qmd. Verify official documentation, installation and versions; add at least two tested examples and expected results. For GUI-only products use honest GUI/CLI distinction. Report any untested steps.",
+    "labels": [
+      "content",
+      "tools"
+    ]
+  },
+  {
+    "title": "Complete and test Plaso / log2timeline chapter",
+    "body": "Own tools/plaso.qmd. Verify official documentation, installation and versions; add at least two tested examples and expected results. For GUI-only products use honest GUI/CLI distinction. Report any untested steps.",
+    "labels": [
+      "content",
+      "tools"
+    ]
+  },
+  {
+    "title": "Complete and test Eric Zimmerman Tools chapter",
+    "body": "Own tools/eric-zimmerman.qmd. Verify official documentation, installation and versions; add at least two tested examples and expected results. For GUI-only products use honest GUI/CLI distinction. Report any untested steps.",
+    "labels": [
+      "content",
+      "tools"
+    ]
+  },
+  {
+    "title": "Complete and test Nmap chapter",
+    "body": "Own tools/nmap.qmd. Verify official documentation, installation and versions; add at least two tested examples and expected results. For GUI-only products use honest GUI/CLI distinction. Report any untested steps.",
+    "labels": [
+      "content",
+      "tools"
+    ]
+  }
+]

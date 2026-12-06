@@ -1,0 +1,22 @@
+name: Reference content
+description: Add or revise a book chapter
+title: "Content: "
+labels: [content]
+body:
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and files
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: Official sources, examples, tested version, expected output
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context and references (public information only)

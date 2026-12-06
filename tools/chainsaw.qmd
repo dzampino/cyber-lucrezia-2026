@@ -1,0 +1,33 @@
+# Chainsaw
+
+Windows event log triage.
+
+::: {.callout-note}
+Starter draft — examples have not been executed in a Windows lab. Confirm the installed release, prerequisites and switches before use.
+:::
+
+## Installation and prerequisites
+
+See [official documentation](https://github.com/WithSecureLabs/chainsaw). Record the installed version and any runtime, elevation or driver requirements in the final chapter. Executables must be on PATH unless a relative path is shown.
+
+## Command-line usage
+
+```powershell
+chainsaw.exe --help
+```
+
+## Example — starter workflow
+
+Searches offline EVTX files for the text powershell.
+
+```powershell
+chainsaw.exe search "powershell" .\samples\evtx
+```
+
+## Interpretation and limitations
+
+Document expected output, errors, evidence-handling implications and additional tested examples in the associated GitHub issue.
+
+## References
+
+- [Official documentation](https://github.com/WithSecureLabs/chainsaw)

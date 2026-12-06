@@ -1,0 +1,33 @@
+# Plaso / log2timeline
+
+Timeline extraction and analysis.
+
+::: {.callout-note}
+Starter draft — examples have not been executed in a Windows lab. Confirm the installed release, prerequisites and switches before use.
+:::
+
+## Installation and prerequisites
+
+See [official documentation](https://plaso.readthedocs.io/). Record the installed version and any runtime, elevation or driver requirements in the final chapter. Executables must be on PATH unless a relative path is shown.
+
+## Command-line usage
+
+```powershell
+wsl log2timeline.py --help
+```
+
+## Example — starter workflow
+
+Uses a WSL Linux environment with Plaso installed; creates a storage file from an offline image.
+
+```powershell
+wsl log2timeline.py --storage-file /mnt/c/Lab/output/timeline.plaso /mnt/c/Lab/evidence/disk.dd
+```
+
+## Interpretation and limitations
+
+Document expected output, errors, evidence-handling implications and additional tested examples in the associated GitHub issue.
+
+## References
+
+- [Official documentation](https://plaso.readthedocs.io/)
