@@ -1,29 +1,121 @@
 # Nmap
 
-Check which ports respond on a computer you are authorized to test.
+Nmap finds devices and services on networks you are authorized to check. This cheat sheet covers two tasks that send no packets: confirming your target list and reading a saved scan report.
 
-Install Nmap for Windows. Both commands below use `127.0.0.1`, the computer on which you run the command.
+Get written permission before you scan anything other than your own computer. Scanning without authorization may be illegal.
 
-## Check the target list
+## Get started
+
+Download the Windows self-installer from the [Nmap download page](https://nmap.org/download.html). On December 6, 2026, the latest stable release was 7.993 (`nmap-7.993-setup.exe`). Nmap supports Windows 7 and newer and Windows Server 2008 R2 and newer. The installer offers to install Npcap, which some Nmap features need.
+
+Open PowerShell and check your version.
+
+```powershell
+nmap -V
+```
+
+The second example uses only PowerShell, so you can try it without installing Nmap.
+
+## Nmap syntax
+
+| Syntax | What it does |
+| --- | --- |
+| `nmap [scan type] [options] <targets>` | General form of a command. |
+| `-sL` | List scan. Lists each target without sending packets to it. |
+| `-n` | Never do DNS resolution. |
+| `-oN <file>` | Save normal output to a file. |
+| `-oX <file>` | Save XML output to a file. Use `-oX -` to send XML to the screen. |
+| `-V` | Print the version number. |
+
+## Check the target list before you scan
+
+A list scan shows exactly which addresses a command would cover. Use it to confirm that your target range matches your authorization.
 
 ```powershell
 nmap -sL -n 127.0.0.1
 ```
 
-The report lists one address. `-sL` lists the targets and `-n` skips name lookups. This is a scope check.
+Expected result: one report line for `127.0.0.1`, then a summary of the total number of IP addresses. A list scan sends no packets to the targets, so it does not show whether a host is up. Without `-n`, Nmap still does reverse-DNS lookups on each address.
 
-## Check two ports on your own computer
+## Read a saved XML report
+
+Save scan results with `-oX` so you can review them later. This example writes a small, synthetic report to your temporary folder, lists each port, and then deletes the file. The addresses come from `192.0.2.0/24`, a range reserved for documentation.
 
 ```powershell
-nmap -sT -n -p 80,443 127.0.0.1
+$report = Join-Path $env:TEMP 'nmap-sample.xml'
+@'
+<?xml version="1.0"?>
+<nmaprun scanner="nmap" version="7.993" xmloutputversion="1.05">
+  <host>
+    <status state="up" reason="syn-ack" reason_ttl="0"/>
+    <address addr="192.0.2.10" addrtype="ipv4"/>
+    <ports>
+      <port protocol="tcp" portid="22">
+        <state state="open" reason="syn-ack" reason_ttl="0"/>
+        <service name="ssh" method="table" conf="3"/>
+      </port>
+      <port protocol="tcp" portid="80">
+        <state state="closed" reason="reset" reason_ttl="0"/>
+        <service name="http" method="table" conf="3"/>
+      </port>
+    </ports>
+  </host>
+  <host>
+    <status state="up" reason="syn-ack" reason_ttl="0"/>
+    <address addr="192.0.2.20" addrtype="ipv4"/>
+    <ports>
+      <port protocol="tcp" portid="443">
+        <state state="open" reason="syn-ack" reason_ttl="0"/>
+        <service name="https" method="table" conf="3"/>
+      </port>
+    </ports>
+  </host>
+</nmaprun>
+'@ | Set-Content -Path $report -Encoding utf8
+
+[xml]$scan = Get-Content -Path $report -Raw
+$rows = foreach ($node in $scan.nmaprun.host) {
+    foreach ($port in $node.ports.port) {
+        [pscustomobject]@{
+            Address  = $node.address.addr
+            Port     = $port.portid
+            Protocol = $port.protocol
+            State    = $port.state.state
+            Service  = $port.service.name
+        }
+    }
+}
+$rows | Format-Table -AutoSize
+Remove-Item -Path $report
 ```
 
-`open` means a service accepted a connection. `closed` means the connection was refused. The result reflects your computer at the time of the check.
+Expected output
 
-The list-only command ran with Nmap 7.91 on Windows on December 6, 2026. The TCP check was reviewed against the manual.
+```text
+Address    Port Protocol State  Service
+-------    ---- -------- -----  -------
+192.0.2.10 22   tcp      open   ssh
+192.0.2.10 80   tcp      closed http
+192.0.2.20 443  tcp      open   https
+```
 
-## Documentation
+Compare the open ports with the list of services you expect on each host. Investigate any port that is open but not on your list. The report shows only what Nmap saw at scan time. Nmap documents six port states: `open`, `closed`, `filtered`, `unfiltered`, `open|filtered`, and `closed|filtered`.
 
-- [Nmap reference guide](https://nmap.org/book/man.html)
-- [List scans](https://nmap.org/book/man-host-discovery.html)
-- [TCP connect scans](https://nmap.org/book/scan-methods-connect-scan.html)
+## Limitations
+
+- Results describe one moment. Services and firewalls change.
+- Firewalls and filters affect what Nmap can report.
+- Some scan types need Npcap and administrator rights.
+- Some antivirus products flag Nmap.
+
+The list scan was checked against the Nmap reference guide on December 6, 2026. It was not run. The XML example was tested in PowerShell 7.6.10 on Windows on December 6, 2026. Its sample report is synthetic and abbreviated.
+
+## Official references
+
+- [Nmap download page](https://nmap.org/download.html)
+- [Installing Nmap on Windows](https://nmap.org/book/inst-windows.html)
+- [Options summary](https://nmap.org/book/man-briefoptions.html)
+- [Host discovery and list scan](https://nmap.org/book/man-host-discovery.html)
+- [Output options](https://nmap.org/book/man-output.html)
+- [XML output format](https://nmap.org/book/output-formats-xml-output.html)
+- [Port states](https://nmap.org/book/man-port-scanning-basics.html)
