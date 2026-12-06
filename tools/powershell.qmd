@@ -1,29 +1,88 @@
 # PowerShell 7+
 
-Use PowerShell to inspect Windows and repeat common tasks.
+PowerShell is Microsoft's command shell and scripting language. Use it to inspect Windows and repeat routine tasks. Try both examples with the sample data below.
 
-Open PowerShell 7. Run `$PSVersionTable.PSVersion` to check which version you opened.
+## Get started
 
-## See which processes have used the most CPU time
-
-```powershell
-Get-Process | Sort-Object CPU -Descending | Select-Object -First 5 Id, ProcessName, CPU
-```
-
-`CPU` is the total processor time in seconds since the process started. Use Task Manager for current CPU usage.
-
-## Hash a file
+On December 6, 2026, Microsoft's [support lifecycle page](https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle) listed PowerShell 7.6 as the current Long Term Support (LTS) release. Install it with WinGet, or download the MSI from [Installing PowerShell on Windows](https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell-on-windows).
 
 ```powershell
-Get-FileHash -Algorithm SHA256 "$env:WINDIR\System32\notepad.exe"
+winget install --id Microsoft.PowerShell --source winget
 ```
 
-The result shows the algorithm, a 64-character hash, and the file path. Expect a different hash when the file bytes change.
+PowerShell 7 does not replace Windows PowerShell 5.1. The two run side by side: start PowerShell 7 with `pwsh` and Windows PowerShell 5.1 with `powershell`. Check which version you are running.
 
-Both commands ran on Windows with PowerShell 7.7.0 on December 6, 2026.
+```powershell
+$PSVersionTable.PSVersion
+```
 
-## Documentation
+## Run PowerShell
+
+| Syntax | When to use it |
+| --- | --- |
+| `pwsh -Command "<commands>"` | Run a short command. It must be the last parameter. |
+| `pwsh -File <script.ps1> [args]` | Run a saved script. It must be the last parameter. |
+| `pwsh -NoProfile ...` | Start without loading your profile scripts. |
+| `pwsh -Version` | Print the PowerShell version. |
+
+## Record the SHA-256 hash of a file
+
+A SHA-256 hash helps you check whether a file has changed. This example creates a small text file, prints its hash, and removes the sample.
+
+```powershell
+$folder = New-Item -ItemType Directory -Path (Join-Path ([System.IO.Path]::GetTempPath()) ([guid]::NewGuid()))
+$sample = Join-Path $folder 'sample.txt'
+Set-Content -Path $sample -Value 'hello world' -NoNewline
+(Get-FileHash -Path $sample -Algorithm SHA256).Hash
+Remove-Item -Path $folder -Recurse
+```
+
+Expected output
+
+```text
+B94D27B9934D3E08A52E52D7DA7DABFAC484EFE37A5380EE9088F7ACE2EFCDE9
+```
+
+Compare the hash with one from a trusted source. Letter case does not matter. If the hashes differ, the files contain different bytes.
+
+## Summarize sign-in outcomes from CSV
+
+CSV stands for comma-separated values. The sample has three sign-in records. The commands count the values in the `outcome` column.
+
+```powershell
+@'
+record_id,outcome
+1,failed
+2,succeeded
+3,failed
+'@ | ConvertFrom-Csv | Group-Object -Property outcome -NoElement | Sort-Object -Property Name
+```
+
+Expected output
+
+```text
+Count Name
+----- ----
+    2 failed
+    1 succeeded
+```
+
+Use the totals to decide which records to review. For your own export, replace the first two lines with `Import-Csv -Path <file>` and check that the file has an `outcome` column.
+
+## Limitations
+
+- The execution policy can stop saved `.ps1` scripts from running. See [about_Execution_Policies](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies).
+- Some older Windows modules work only in Windows PowerShell 5.1.
+- Reading some logs and settings needs an elevated PowerShell window.
+
+Tested on Windows with PowerShell 7.6.10 on December 6, 2026.
+
+## Official references
 
 - [PowerShell documentation](https://learn.microsoft.com/en-us/powershell/)
-- [Get-Process](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/get-process)
+- [Installing PowerShell on Windows](https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell-on-windows)
+- [PowerShell support lifecycle](https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle)
+- [about_Pwsh](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pwsh)
 - [Get-FileHash](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash)
+- [ConvertFrom-Csv](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/convertfrom-csv)
+- [Group-Object](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/group-object)
