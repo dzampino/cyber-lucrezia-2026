@@ -2,24 +2,58 @@
 
 Decode and convert data in a browser.
 
-Open CyberChef in a current browser. The following examples use its web interface. For automation, use the documented Node.js API.
+## Get started
+
+Open the [CyberChef web app](https://gchq.github.io/CyberChef/) in a current version of Chrome or Firefox. On December 6, 2026, the latest release was 11.6.0. CyberChef runs entirely in your browser: according to its documentation, your input and recipes are not sent to the CyberChef web server.
+
+For sensitive data, or when you have no internet access, select **Download CyberChef** in the top left corner of the app to save a full copy. Open the saved copy in your browser. Follow your organization's data-handling rules either way.
+
+| Area | What it holds |
+| --- | --- |
+| **Operations** (far left) | Every operation, in categories or by search. |
+| **Recipe** (middle) | The operations you chose, in order, with their settings. |
+| **Input** (top right) | The text or file to work on. |
+| **Output** (bottom right) | The result. |
+
+Drag an operation from **Operations** into **Recipe**. CyberChef applies the recipe to the input as you work.
+
+CyberChef has no supported command-line tool. Its [Node.js API](https://github.com/gchq/CyberChef/wiki/Node-API) is a JavaScript library for automation. It is not covered here.
 
 ## Decode Base64
 
 Paste `SGVsbG8=` into **Input**. Add **From Base64** to the recipe and leave its defaults in place.
 
-**Output** shows `Hello`. Base64 changes how bytes are written and can be decoded directly.
+Expected output
+
+```text
+Hello
+```
+
+Base64 changes how bytes are written and can be decoded directly. If the output looks garbled, the input may not be Base64 or may use a different alphabet.
 
 ## Decode text from a URL
 
 Start with an empty recipe. Paste `blue%20team` into **Input** and add **URL Decode**.
 
-**Output** shows `blue team`. `%20` represents a space.
+Expected output
 
-Examples checked against the CyberChef 11.6.0 documentation on December 6, 2026.
+```text
+blue team
+```
 
-## Documentation
+`%20` represents a space. **URL Decode** also treats `+` as a space unless you turn that setting off.
+
+## Limitations
+
+- CyberChef does what the recipe says. Choosing the wrong operation gives wrong output, not an error.
+- Very large inputs are limited by your browser's memory.
+- The web app loads from the internet. Use a saved copy when your network or data requires it.
+
+These steps were checked against the CyberChef 11.6.0 documentation and source code on December 6, 2026. They were not run in a browser.
+
+## Official references
 
 - [CyberChef web app](https://gchq.github.io/CyberChef/)
-- [CyberChef documentation](https://github.com/gchq/CyberChef)
+- [CyberChef on GitHub](https://github.com/gchq/CyberChef)
+- [CyberChef releases](https://github.com/gchq/CyberChef/releases)
 - [Node.js API](https://github.com/gchq/CyberChef/wiki/Node-API)
