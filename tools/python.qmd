@@ -1,37 +1,28 @@
 # Python 3+
 
-Use Python to automate repeatable defensive tasks such as recording a file's SHA-256 digest and summarizing exported logs. Both examples use synthetic data and the Python standard library.
+Use Python to check files and summarize logs on Windows. Try both examples with the sample data below.
 
-## Installation and prerequisites
+## Get started
 
-Use a supported CPython release on Windows. The examples require Python 3.11 or later because `hashlib.file_digest` was added in 3.11. See the [CPython support schedule](https://devguide.python.org/versions/) for release status.
-
-Install the Python install manager from [python.org](https://www.python.org/downloads/windows/) or the Microsoft Store if you need a runtime. Open a new PowerShell window and check the active interpreter.
+Install a [supported release of Python](https://devguide.python.org/versions/) from [Python for Windows](https://www.python.org/downloads/windows/). Open PowerShell and check your version. Both examples require Python 3.11 or later.
 
 ```powershell
 python --version
 ```
 
-If you used the install manager and need to install a specific runtime, the following installs Python 3.14. Run `python --version` again afterward.
+Both examples use Python's built-in tools. The first needs access to your Windows temporary folder.
 
-```powershell
-pymanager install 3.14
-```
-
-The examples require PowerShell, an available `python` command, and a writable temporary directory for the hash example. They run without elevation or third-party packages.
-
-## Command-line syntax
+## Run Python
 
 | Syntax | When to use it |
 | --- | --- |
-| `python --version` | Identify the interpreter version selected by the shell. |
-| `python -c "<statements>"` | Run a short Python command. |
-| `python <script.py> [args]` | Run a saved script and pass any arguments it expects. |
-| `python -` | Read Python code from standard input, as in the PowerShell examples below. |
+| `python -c "<statements>"` | Run a short command. |
+| `python <script.py> [args]` | Run a saved script. |
+| `python -` | Read code piped in from PowerShell. |
 
 ## Record the SHA-256 digest of a file
 
-Create a disposable sample containing exactly the bytes `hello world` with no trailing newline. Open it in binary mode so the digest covers the original bytes. Python removes the temporary directory and sample after the hash is computed.
+A SHA-256 hash helps you check whether a file has changed. This example creates a small text file, prints its hash, and removes the sample.
 
 ```powershell
 @'
@@ -56,11 +47,11 @@ Expected output
 b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9
 ```
 
-Compare a file's digest with a trusted baseline for the same bytes. A mismatch indicates different bytes. A matching digest alone cannot establish who created the file or how it was handled.
+Compare the hash with one from a trusted source. If the hashes differ, the files contain different bytes. Keep a separate record of where the file came from.
 
 ## Summarize sign-in outcomes from CSV
 
-Read three synthetic sign-in records and count each value in the `outcome` column. Sort the outcomes so the output is consistent across runs.
+CSV stands for comma-separated values. The sample has three sign-in records. The script counts the values in the `outcome` column.
 
 ```powershell
 @'
@@ -87,11 +78,9 @@ failed 2
 succeeded 1
 ```
 
-The sample has two failed sign-ins and one successful sign-in. Use counts to decide what to review in the underlying records. For an authorized export, confirm the delimiter, encoding, column names, and any missing or duplicate records before using the totals. This example assumes a comma-delimited export with an `outcome` header.
+Use the totals to decide which records to review. If you use your own export, check that it has an `outcome` column and one row per sign-in.
 
-## Validation
-
-Both examples were run on December 6, 2026, with CPython 3.14.3 and PowerShell 7.7.0 on Windows build 26300. The examples used an existing installation. The install-manager command and other runtime versions were checked against documentation.
+Tested on Windows with Python 3.14.3 and PowerShell 7.7.0 on December 6, 2026.
 
 ## Official references
 
