@@ -1,19 +1,17 @@
-# Blue team tools — Windows
+# Windows tools
 
-Each tool has its own reference chapter. Examples use PowerShell unless stated otherwise. Files in `samples`, `evidence`, `projects` and `output` are illustrative local paths; no evidence is bundled. Use benign lab samples only.
-
-| Tool | Purpose |
-|---|---|
-| [Wireshark](wireshark.qmd) | Packet capture and protocol analysis. |
-| [Sysinternals](sysinternals.qmd) | Windows system inspection and diagnostics. |
-| [PowerShell 7+](powershell.qmd) | Windows administration and incident-response automation. |
-| [Python 3+](python.qmd) | Parsing, automation and evidence hashing. |
-| [CyberChef](cyberchef.qmd) | Data decoding and transformation. |
-| [Chainsaw](chainsaw.qmd) | Windows event log triage. |
-| [Magnet RAM Capture](magnet-ram-capture.qmd) | Windows volatile memory acquisition. |
-| [MemProcFS](memprocfs.qmd) | Memory image analysis through a virtual filesystem. |
-| [Ghidra](ghidra.qmd) | Static binary analysis and reverse engineering. |
-| [Autopsy / The Sleuth Kit](autopsy-sleuth-kit.qmd) | Filesystem and disk image examination. |
-| [Plaso / log2timeline](plaso.qmd) | Timeline extraction and analysis. |
-| [Eric Zimmerman Tools](eric-zimmerman.qmd) | Windows forensic artifact parsing. |
-| [Nmap](nmap.qmd) | Authorized network inventory and service discovery. |
+| Tool | What it does |
+| --- | --- |
+| [Wireshark](wireshark.qmd) | Capture and examine network traffic. |
+| [Sysinternals](sysinternals.qmd) | See what is running on Windows and troubleshoot problems. |
+| [PowerShell 7+](powershell.qmd) | Manage Windows and automate routine tasks. |
+| [Python 3+](python.qmd) | Check files and summarize logs. |
+| [CyberChef](cyberchef.qmd) | Decode and convert data in a browser. |
+| [Chainsaw](chainsaw.qmd) | Search Windows event logs. |
+| [Magnet RAM Capture](magnet-ram-capture.qmd) | Save a copy of what is in a Windows computer's memory. |
+| [MemProcFS](memprocfs.qmd) | Browse a saved memory image as files and folders. |
+| [Ghidra](ghidra.qmd) | Examine how compiled programs work. |
+| [Autopsy / The Sleuth Kit](autopsy-sleuth-kit.qmd) | Examine files and disk images. |
+| [Plaso / log2timeline](plaso.qmd) | Build a timeline from logs and other files. |
+| [Eric Zimmerman Tools](eric-zimmerman.qmd) | Read Windows records such as event logs. |
+| [Nmap](nmap.qmd) | Find devices and services on a network you are authorized to check. |

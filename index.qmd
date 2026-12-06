@@ -4,12 +4,10 @@ A Windows-oriented field reference for military and civilian cyber defenders.
 
 - [Army and Army National Guard ranks](military/ranks.qmd)
 - [Military acronyms](military/acronyms.qmd)
-- [Blue team tools](tools/index.qmd)
+- [Windows tools](tools/index.qmd)
 
-::: {.callout-important}
 ## Training and authorized use
 
-Use commands only on systems and evidence you are authorized to examine. Preserve original evidence, document acquisition and verify hashes. Do not publish sensitive operational information, personal data, credentials or real incident evidence. This is an independent reference, not official military guidance.
-:::
+Use tools only on systems and evidence you are authorized to examine. Keep original evidence intact.
 
-This is a starter edition. Tool examples require version-specific validation before operational use.
+This is an independent reference.

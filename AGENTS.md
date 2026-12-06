@@ -9,6 +9,8 @@ Build an independent, public, unclassified Windows-oriented cyber-defense refere
 - Fetch origin; start new work from origin/main. Do not switch branches in another agent's checkout. Do not edit another agent's files or shared configuration without coordination.
 
 ## Content rules
+- Use the owner's wording when supplied. Write for readers new to the topic. Start with what the tool does and how to get started. Add detail when it helps the reader complete a task.
+- Keep prompts, agent instructions, and editorial notes in contributor files or issues. Review the rendered pages from the reader's point of view.
 - Use concise American English and Markdown/QMD. Keep one chapter per tool; keep navigation in _quarto.yml. No prompts in copyable commands; use fenced powershell, cmd or bash blocks and label the shell. Avoid executing examples during rendering.
 - For each tool: purpose, supported versions and prerequisites, CLI syntax, at least two task-oriented examples, expected output and interpretation, limitations, official sources, tested version/date. GUI-only tools: state that no supported CLI is established; provide GUI steps and clearly labeled alternatives. Never invent switches or claim testing not performed.
 - Use synthetic/benign samples, localhost or authorized lab targets. No real credentials, personal data, operational details or incident evidence. Do not download/execute unknown binaries or run live scans, memory acquisition or destructive commands without human authorization.

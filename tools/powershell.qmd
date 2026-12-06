@@ -1,33 +1,5 @@
 # PowerShell 7+
 
-Windows administration and incident-response automation.
+Manage Windows and automate routine tasks.
 
-::: {.callout-note}
-Starter draft — examples have not been executed in a Windows lab. Confirm the installed release, prerequisites and switches before use.
-:::
-
-## Installation and prerequisites
-
-See [official documentation](https://learn.microsoft.com/en-us/powershell/). Record the installed version and any runtime, elevation or driver requirements in the final chapter. Executables must be on PATH unless a relative path is shown.
-
-## Command-line usage
-
-```powershell
-pwsh --version
-```
-
-## Example — starter workflow
-
-Lists up to 20 recent System errors.
-
-```powershell
-Get-WinEvent -FilterHashtable @{LogName="System"; Level=2; StartTime=(Get-Date).AddDays(-1)} -MaxEvents 20 | Select-Object TimeCreated, Id, ProviderName, Message
-```
-
-## Interpretation and limitations
-
-Document expected output, errors, evidence-handling implications and additional tested examples in the associated GitHub issue.
-
-## References
-
-- [Official documentation](https://learn.microsoft.com/en-us/powershell/)
+[PowerShell documentation](https://learn.microsoft.com/en-us/powershell/)

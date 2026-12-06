@@ -1,8 +1,3 @@
 # Military acronyms
 
-A plain-language glossary for readers without military experience. Entries will be added from the project owner's supplied list; no acronyms have been assumed.
-
-| Acronym | Full term | Plain-language meaning | Context / source |
-|---|---|---|---|
-
-When an acronym has several meanings, list the relevant alternatives and distinguish Army, Army National Guard and joint usage. Do not guess an expansion without context.
+This glossary is in preparation.

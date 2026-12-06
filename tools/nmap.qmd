@@ -1,33 +1,5 @@
 # Nmap
 
-Authorized network inventory and service discovery.
+Find devices and services on a network you are authorized to check.
 
-::: {.callout-note}
-Starter draft — examples have not been executed in a Windows lab. Confirm the installed release, prerequisites and switches before use.
-:::
-
-## Installation and prerequisites
-
-See [official documentation](https://nmap.org/book/man.html). Record the installed version and any runtime, elevation or driver requirements in the final chapter. Executables must be on PATH unless a relative path is shown.
-
-## Command-line usage
-
-```powershell
-nmap --version
-```
-
-## Example — starter workflow
-
-Checks TCP ports 80 and 443 on the local machine only.
-
-```powershell
-nmap -sT -p 80,443 127.0.0.1
-```
-
-## Interpretation and limitations
-
-Document expected output, errors, evidence-handling implications and additional tested examples in the associated GitHub issue.
-
-## References
-
-- [Official documentation](https://nmap.org/book/man.html)
+[Nmap reference guide](https://nmap.org/book/man.html)

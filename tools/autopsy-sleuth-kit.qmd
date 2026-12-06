@@ -1,33 +1,5 @@
 # Autopsy / The Sleuth Kit
 
-Filesystem and disk image examination.
+Examine files and disk images.
 
-::: {.callout-note}
-Starter draft — examples have not been executed in a Windows lab. Confirm the installed release, prerequisites and switches before use.
-:::
-
-## Installation and prerequisites
-
-See [official documentation](https://www.sleuthkit.org/sleuthkit/docs.php). Record the installed version and any runtime, elevation or driver requirements in the final chapter. Executables must be on PATH unless a relative path is shown.
-
-## Command-line usage
-
-```powershell
-mmls.exe -V
-```
-
-## Example — starter workflow
-
-Lists partitions in an offline image using Sleuth Kit, not Autopsy GUI.
-
-```powershell
-mmls.exe .\evidence\disk.dd
-```
-
-## Interpretation and limitations
-
-Document expected output, errors, evidence-handling implications and additional tested examples in the associated GitHub issue.
-
-## References
-
-- [Official documentation](https://www.sleuthkit.org/sleuthkit/docs.php)
+[The Sleuth Kit documentation](https://www.sleuthkit.org/sleuthkit/docs.php)

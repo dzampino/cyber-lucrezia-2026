@@ -1,33 +1,6 @@
 # Wireshark
 
-Packet capture and protocol analysis.
+Capture and examine network traffic.
 
-::: {.callout-note}
-Starter draft — examples have not been executed in a Windows lab. Confirm the installed release, prerequisites and switches before use.
-:::
-
-## Installation and prerequisites
-
-See [official documentation](https://www.wireshark.org/docs/man-pages/tshark.html). Record the installed version and any runtime, elevation or driver requirements in the final chapter. Executables must be on PATH unless a relative path is shown.
-
-## Command-line usage
-
-```powershell
-tshark --version
-```
-
-## Example — starter workflow
-
-Reads a saved capture and lists DNS queries; no live capture.
-
-```powershell
-tshark -r .\samples\capture.pcapng -Y "dns" -T fields -e frame.time -e ip.src -e dns.qry.name
-```
-
-## Interpretation and limitations
-
-Document expected output, errors, evidence-handling implications and additional tested examples in the associated GitHub issue.
-
-## References
-
-- [Official documentation](https://www.wireshark.org/docs/man-pages/tshark.html)
+- [Wireshark documentation](https://www.wireshark.org/docs/)
+- [TShark command reference](https://www.wireshark.org/docs/man-pages/tshark.html)
