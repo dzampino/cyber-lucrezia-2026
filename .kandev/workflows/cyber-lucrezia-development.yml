@@ -1,0 +1,143 @@
+version: 3
+type: kandev_workflow
+workflows:
+    - name: Cyber Lucrezia - Development
+      description: Manual issue-to-PR delivery with human plan and merge approval.
+      prompt: Follow the repository AGENTS.md. GitHub Issues and GitHub Projects record project state. Work only in the assigned worktree and issue scope. Ask the human coordinator before advancing approval stages. Keep public content unclassified. Prepare draft pull requests for human review. Merging and deployment are human actions.
+      steps:
+        - name: Backlog
+          position: 0
+          color: ""
+          prompt: Record proposed work in GitHub Issues. The human coordinator owns prioritization.
+          events: {}
+          is_start_step: true
+          show_in_command_panel: true
+          allow_manual_move: true
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: false
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: false
+          stage_type: custom
+        - name: Ready
+          position: 1
+          color: ""
+          prompt: The coordinator confirms scope, dependencies, assignment, and acceptance criteria.
+          events: {}
+          is_start_step: false
+          show_in_command_panel: true
+          allow_manual_move: true
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: false
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: false
+          stage_type: custom
+        - name: Planning
+          position: 2
+          color: ""
+          prompt: Read the assigned GitHub issue and AGENTS.md. Inspect the existing implementation. Identify dependencies, affected files, acceptance criteria, tests, risks, and open questions. Save a persistent plan and stop for human approval before implementation.
+          events: {}
+          is_start_step: false
+          show_in_command_panel: true
+          allow_manual_move: true
+          agent_profile:
+            agent_name: Claude
+            profile_name: Claude - Architect
+            model: default
+            mode: default
+            config_options: {}
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: false
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: false
+          stage_type: custom
+        - name: Plan Review
+          position: 3
+          color: ""
+          prompt: 'Human coordinator: review the saved plan and record approval or return it to Planning. Do not start implementation before approval.'
+          events: {}
+          is_start_step: false
+          show_in_command_panel: true
+          allow_manual_move: true
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: false
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: false
+          stage_type: custom
+        - name: Implementation
+          position: 4
+          color: ""
+          prompt: Read the approved plan and AGENTS.md. Work only in the assigned scope and worktree. Run relevant checks and record changes, limitations, and deviations. Prepare a draft pull request and stop before merging.
+          events: {}
+          is_start_step: false
+          show_in_command_panel: true
+          allow_manual_move: true
+          agent_profile:
+            agent_name: Codex
+            profile_name: Codex - Developer
+            model: gpt-6.2-sol
+            mode: agent
+            config_options: {}
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: false
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: false
+          stage_type: custom
+        - name: Validation
+          position: 5
+          color: ""
+          prompt: Independently read the issue, plan, AGENTS.md, and diff. Check acceptance criteria, technical accuracy, relevant tests, and unintended or security-impacting changes. Report findings with file references and a review recommendation. Do not edit the implementation.
+          events: {}
+          is_start_step: false
+          show_in_command_panel: true
+          allow_manual_move: true
+          agent_profile:
+            agent_name: Antigravity
+            profile_name: Antigravity - Researcher
+            config_options: {}
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: false
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: false
+          stage_type: custom
+        - name: Human Review
+          position: 6
+          color: ""
+          prompt: The owner reviews the diff, independent findings, and CI. Only the owner authorizes merge and deployment. Return unresolved findings to Implementation.
+          events: {}
+          is_start_step: false
+          show_in_command_panel: true
+          allow_manual_move: true
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: false
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: false
+          stage_type: custom
+        - name: Done
+          position: 7
+          color: ""
+          prompt: The human confirms acceptance criteria, checks, resolved review findings, merge if applicable, GitHub issue state, and deployment when applicable.
+          events: {}
+          is_start_step: false
+          show_in_command_panel: true
+          allow_manual_move: true
+          profile_session_start_policy: reuse
+          profile_session_end_policy: park
+          disable_unclassified_fallback: false
+          auto_advance_requires_signal: false
+          cancel_triggers_turn_complete: false
+          complete_task_on_enter: false
+          stage_type: custom
