@@ -1,63 +1,69 @@
 # Chainsaw
 
-Search saved Windows event logs (`.evtx`) from the command line. Chainsaw has no graphical interface.
+Chainsaw searches Windows event logs (`.evtx`) quickly from the command line. Use `hunt` to run detection rules, such as Sigma rules, across many logs at once, and `search` to find a word or event ID.
 
-## Get started
+Run Chainsaw from its folder. The examples assume that folder holds `sigma`, `mappings`, and `rules` subfolders, and that collected logs are in `C:\Cases\evtx`. Replace the paths with your own.
 
-Download the Windows release from the [Chainsaw releases page](https://github.com/WithSecureOpenSource/chainsaw/releases) and unzip it to a folder you control. On December 6, 2026, the latest release was 2.18.1. Open PowerShell in that folder and check the version and options.
+## Quick reference
 
-```powershell
-.\chainsaw.exe --version
-.\chainsaw.exe search --help
-```
-
-Chainsaw reads saved log files, not the live logs on a running computer. Put exported training logs in a folder such as `samples\evtx`.
-
-Some antivirus and EDR products flag Chainsaw. The project says this is usually caused by the example logs and detection rules that come with it, which contain the names of malicious tools.
-
-## Search syntax
-
-| Syntax | What it does |
+| Command or option | What it does |
 | --- | --- |
-| `chainsaw search [options] <pattern> <path>` | Search logs for a word or phrase. |
-| `-i`, `--ignore-case` | Ignore upper and lower case. |
-| `-e`, `--regex <pattern>` | Search with a regular expression. |
-| `-t`, `--tau <expression>` | Search by field, such as an event ID. |
-| `--json` | Print results as JSON. |
-| `-o`, `--output <file>` | Save results to a file. |
-| `--from <time>` / `--to <time>` | Keep only events in a time range. |
-| `--skip-errors` | Keep searching when a file cannot be read. |
-| `-q` | Hide informational messages. |
+| `chainsaw hunt <logs> -s <sigma rules> --mapping <mapping file>` | Run Sigma rules against logs. |
+| `-r <rules>` | Also run Chainsaw's own rules. |
+| `chainsaw search <word> <logs>` | Find events that contain a word. |
+| `-i` | Ignore upper and lower case (search). |
+| `-t 'Event.System.EventID: =4625'` | Find events by field value (search). |
+| `-e <regex>` | Search with a regular expression. |
+| `--from <time>` / `--to <time>` | Only events in a time range, such as `2026-12-01T08:00:00`. |
+| `--csv` / `--json` | Write CSV or JSON instead of a table. |
+| `-o <path>` | Save results. With `hunt --csv`, this is a folder. |
+| `--skip-errors` | Keep going when a file cannot be read. |
 
-## Find a word in several logs
-
-```powershell
-.\chainsaw.exe search -i 'training' .\samples\evtx
-```
-
-Chainsaw prints every event that contains `training`, in any letter case. A match is a place to start reading the event, not a finding by itself. Check the event ID, time, and computer name next.
-
-## Find events by ID
-
-Event ID 4104 records PowerShell script blocks.
+## Hunt with Sigma rules
 
 ```powershell
-.\chainsaw.exe search -t 'Event.System.EventID: =4104' .\samples\evtx --json -o .\results-4104.json
+.\chainsaw.exe hunt C:\Cases\evtx -s .\sigma\ --mapping .\mappings\sigma-event-logs-all.yml -r .\rules\
 ```
 
-The JSON file holds one entry per matching event, with the event's fields: its ID, computer name, and time, plus the script text for 4104 events. Read the script text to see what ran. An empty result can mean that script block logging was off or that the events fall outside the exported logs.
+Chainsaw prints the matching events in tables, with the time, the computer, and the event details. Save the results as CSV files in a folder instead:
 
-## Limitations
+```powershell
+.\chainsaw.exe hunt C:\Cases\evtx -s .\sigma\ --mapping .\mappings\sigma-event-logs-all.yml -r .\rules\ --csv -o .\results
+```
 
-- Chainsaw reads saved `.evtx` files only.
-- Results depend on what the logs recorded. Missing logging means missing events.
-- Field names in `-t` expressions follow the event's structure and can differ between logs.
-- Large folders can take time to search.
+Start with the highest-level detections. Each one is a lead to check in the original event, not proof of an attack.
 
-These commands were checked against the Chainsaw 2.18.1 README on December 6, 2026. They were not run, so no sample output is shown.
+## Search for a word
 
-## Official references
+```powershell
+.\chainsaw.exe search -i mimikatz C:\Cases\evtx
+```
+
+## Search for an event ID
+
+Find PowerShell script blocks (event 4104) and save them as JSON:
+
+```powershell
+.\chainsaw.exe search -t 'Event.System.EventID: =4104' C:\Cases\evtx --json -o .\4104.json
+```
+
+Find failed sign-ins (event 4625) in a time window:
+
+```powershell
+.\chainsaw.exe search -t 'Event.System.EventID: =4625' C:\Cases\evtx --from 2026-12-01T08:00:00 --to 2026-12-01T12:00:00
+```
+
+See [PowerShell](powershell.qmd#event-logs) for a list of common event IDs.
+
+## Tips
+
+- Chainsaw finds only what was logged. If auditing or PowerShell logging was off, those events do not exist.
+- Some antivirus products flag Chainsaw because its rule files name attack tools.
+- Run it on copies of logs. To export a log from a computer, run `wevtutil epl Security C:\Cases\evtx\Security.evtx` as administrator.
+
+These commands were checked against the Chainsaw README on December 6, 2026. They were not run.
+
+## References
 
 - [Chainsaw on GitHub](https://github.com/WithSecureOpenSource/chainsaw)
-- [Searching with Chainsaw](https://github.com/WithSecureOpenSource/chainsaw#searching)
-- [Chainsaw releases](https://github.com/WithSecureOpenSource/chainsaw/releases)
+- [Sigma rules](https://github.com/SigmaHQ/sigma)

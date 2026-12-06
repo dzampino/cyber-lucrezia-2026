@@ -20,6 +20,7 @@ book:
       chapters:
         - tools/index.qmd
         - tools/wireshark.qmd
+        - tools/pktmon.qmd
         - tools/sysinternals.qmd
         - tools/powershell.qmd
         - tools/python.qmd

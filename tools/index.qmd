@@ -1,19 +1,22 @@
 # Windows tools
 
-Open a cheat sheet for common ways to use each tool. Replace the sample paths with paths to your own training files.
+Quick references for SOC analysts and incident responders. Every tool here is already installed on the blue team VMs. Each page lists the commands you will use most and what to look for in the results.
 
-| Tool | What it does |
+| Tool | Use it to |
 | --- | --- |
-| [Wireshark](wireshark.qmd) | Capture and examine network traffic. |
-| [Sysinternals](sysinternals.qmd) | See what is running on Windows and troubleshoot problems. |
-| [PowerShell 7+](powershell.qmd) | Manage Windows and automate routine tasks. |
-| [Python 3+](python.qmd) | Check files and summarize logs. |
-| [CyberChef](cyberchef.qmd) | Decode and convert data in a browser. |
-| [Chainsaw](chainsaw.qmd) | Search Windows event logs. |
-| [Magnet RAM Capture](magnet-ram-capture.qmd) | Save a copy of what is in a Windows computer's memory. |
-| [MemProcFS](memprocfs.qmd) | Browse a saved memory image as files and folders. |
-| [Ghidra](ghidra.qmd) | Examine how compiled programs work. |
-| [Autopsy / The Sleuth Kit](autopsy-sleuth-kit.qmd) | Examine files and disk images. |
-| [Plaso / log2timeline](plaso.qmd) | Build a timeline from logs and other files. |
-| [Eric Zimmerman Tools](eric-zimmerman.qmd) | Read Windows records such as event logs. |
-| [Nmap](nmap.qmd) | Find devices and services on a network you are authorized to check. |
+| [Wireshark](wireshark.qmd) | Examine network captures. |
+| [Pktmon](pktmon.qmd) | Capture network traffic with the tool built into Windows. |
+| [Sysinternals](sysinternals.qmd) | Find suspicious processes, persistence, and connections on a running computer. |
+| [PowerShell](powershell.qmd) | Check processes, connections, accounts, and event logs. |
+| [Python](python.qmd) | Hash files, decode text, and pull details from logs. |
+| [CyberChef](cyberchef.qmd) | Decode obfuscated text and extract indicators. |
+| [Chainsaw](chainsaw.qmd) | Hunt through event logs with detection rules. |
+| [Magnet RAM Capture](magnet-ram-capture.qmd) | Capture a computer's memory. |
+| [MemProcFS](memprocfs.qmd) | Examine a memory capture as files and folders. |
+| [Ghidra](ghidra.qmd) | See what a program can do without running it. |
+| [Autopsy / The Sleuth Kit](autopsy-sleuth-kit.qmd) | Examine disk images, including deleted files. |
+| [Plaso / log2timeline](plaso.qmd) | Build one timeline from many sources. |
+| [Eric Zimmerman Tools](eric-zimmerman.qmd) | Turn Windows artifacts into CSV files you can filter. |
+| [Nmap](nmap.qmd) | Find computers and services on a network you are authorized to scan. |
+
+Work on copies of evidence, and open suspicious files only on the analysis VM.

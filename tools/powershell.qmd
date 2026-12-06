@@ -1,88 +1,161 @@
-# PowerShell 7+
+# PowerShell
 
-PowerShell is Microsoft's command shell and scripting language. Use it to inspect Windows and repeat routine tasks. Try both examples with the sample data below.
+PowerShell is the command shell built into Windows. Use it to check processes, network connections, persistence, accounts, and event logs on a computer, without extra tools.
 
-## Get started
+Windows includes Windows PowerShell 5.1 (`powershell`). Some computers also have PowerShell 7 (`pwsh`). Every command on this page works in both. Open PowerShell with **Run as administrator** to read the Security log and see every process.
 
-On December 6, 2026, Microsoft's [support lifecycle page](https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle) listed PowerShell 7.6 as the current Long Term Support (LTS) release. Install it with WinGet, or download the MSI from [Installing PowerShell on Windows](https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell-on-windows).
+## Basics
 
-```powershell
-winget install --id Microsoft.PowerShell --source winget
-```
-
-PowerShell 7 does not replace Windows PowerShell 5.1. The two run side by side: start PowerShell 7 with `pwsh` and Windows PowerShell 5.1 with `powershell`. Check which version you are running.
-
-```powershell
-$PSVersionTable.PSVersion
-```
-
-## Run PowerShell
-
-| Syntax | When to use it |
+| Command | What it does |
 | --- | --- |
-| `pwsh -Command "<commands>"` | Run a short command. It must be the last parameter. |
-| `pwsh -File <script.ps1> [args]` | Run a saved script. It must be the last parameter. |
-| `pwsh -NoProfile ...` | Start without loading your profile scripts. |
-| `pwsh -Version` | Print the PowerShell version. |
+| `Get-Help <command> -Examples` | Show examples for a command. |
+| `<command> \| Select-Object *` | Show every property of the results. |
+| `<command> \| Format-List` | Show results as a list instead of a table. |
+| `<command> \| Where-Object Name -like '*word*'` | Keep only matching results. |
+| `<command> \| Sort-Object TimeCreated` | Sort results. |
+| `<command> \| Export-Csv results.csv -NoTypeInformation` | Save results to a CSV file. |
+| `<command> \| Out-GridView` | Open results in a window you can filter. |
 
-## Record the SHA-256 hash of a file
+## Processes
 
-A SHA-256 hash helps you check whether a file has changed. This example creates a small text file, prints its hash, and removes the sample.
-
-```powershell
-$folder = New-Item -ItemType Directory -Path (Join-Path ([System.IO.Path]::GetTempPath()) ([guid]::NewGuid()))
-$sample = Join-Path $folder 'sample.txt'
-Set-Content -Path $sample -Value 'hello world' -NoNewline
-(Get-FileHash -Path $sample -Algorithm SHA256).Hash
-Remove-Item -Path $folder -Recurse
-```
-
-Expected output
-
-```text
-B94D27B9934D3E08A52E52D7DA7DABFAC484EFE37A5380EE9088F7ACE2EFCDE9
-```
-
-Compare the hash with one from a trusted source. Letter case does not matter. If the hashes differ, the files contain different bytes.
-
-## Summarize sign-in outcomes from CSV
-
-CSV stands for comma-separated values. The sample has three sign-in records. The commands count the values in the `outcome` column.
+List processes with their parent and full command line:
 
 ```powershell
-@'
-record_id,outcome
-1,failed
-2,succeeded
-3,failed
-'@ | ConvertFrom-Csv | Group-Object -Property outcome -NoElement | Sort-Object -Property Name
+Get-CimInstance Win32_Process | Select-Object ProcessId, ParentProcessId, Name, CommandLine
 ```
 
-Expected output
+Look for unusual parents, such as Office programs starting `powershell.exe` or `cmd.exe`, and command lines with encoded or hidden content.
 
-```text
-Count Name
------ ----
-    2 failed
-    1 succeeded
+Show where one process's program file is:
+
+```powershell
+Get-Process -Id 1234 | Select-Object Id, ProcessName, Path
 ```
 
-Use the totals to decide which records to review. For your own export, replace the first two lines with `Import-Csv -Path <file>` and check that the file has an `outcome` column.
+## Network connections
 
-## Limitations
+```powershell
+Get-NetTCPConnection -State Established | Select-Object LocalAddress, LocalPort, RemoteAddress, RemotePort, OwningProcess
+Get-NetTCPConnection -State Listen | Select-Object LocalAddress, LocalPort, OwningProcess
+```
 
-- The execution policy can stop saved `.ps1` scripts from running. See [about_Execution_Policies](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies).
-- Some older Windows modules work only in Windows PowerShell 5.1.
-- Reading some logs and settings needs an elevated PowerShell window.
+`OwningProcess` is the PID. Look it up with `Get-Process -Id <PID>`.
 
-Tested on Windows with PowerShell 7.6.10 on December 6, 2026.
+Show names the computer recently looked up:
 
-## Official references
+```powershell
+Get-DnsClientCache | Select-Object Entry, Data
+```
+
+## Persistence
+
+Programs that start when a user signs in:
+
+```powershell
+Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run'
+Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+```
+
+Scheduled tasks that are turned on:
+
+```powershell
+Get-ScheduledTask | Where-Object State -ne 'Disabled' | Select-Object TaskPath, TaskName, State
+```
+
+Services and the program each one runs:
+
+```powershell
+Get-CimInstance Win32_Service | Select-Object Name, State, StartMode, PathName
+```
+
+Look for programs in user, temporary, or `ProgramData` folders, and names that imitate Windows.
+
+## Accounts
+
+```powershell
+Get-LocalUser | Select-Object Name, Enabled, LastLogon
+Get-LocalGroupMember -Group 'Administrators'
+```
+
+## Event logs
+
+Read the newest events of one type from a log on this computer:
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 20 | Format-List TimeCreated, Id, Message
+```
+
+Read a saved `.evtx` file instead:
+
+```powershell
+Get-WinEvent -FilterHashtable @{Path='.\Security.evtx'; Id=4624,4625} | Select-Object TimeCreated, Id, Message
+```
+
+Common event IDs:
+
+| Log | ID | Meaning |
+| --- | --- | --- |
+| Security | 4624 | Successful sign-in |
+| Security | 4625 | Failed sign-in |
+| Security | 4688 | New process (when process auditing is on) |
+| Security | 4720 | User account created |
+| Security | 4732 | User added to a local group |
+| Security | 4698 | Scheduled task created |
+| Security | 1102 | Security log cleared |
+| System | 7045 | Service installed |
+| Microsoft-Windows-PowerShell/Operational | 4104 | PowerShell script block (when logging is on) |
+
+## Files
+
+Get a file's SHA-256 hash and check its signature:
+
+```powershell
+Get-FileHash .\suspect.exe
+Get-AuthenticodeSignature .\suspect.exe
+```
+
+Find files changed in the last day:
+
+```powershell
+Get-ChildItem C:\Users -Recurse -File -ErrorAction SilentlyContinue | Where-Object LastWriteTime -gt (Get-Date).AddDays(-1) | Select-Object LastWriteTime, FullName
+```
+
+Search text files for a word or address:
+
+```powershell
+Select-String -Path .\logs\*.log -Pattern '10.0.0.5'
+```
+
+Show hidden data streams. A `Zone.Identifier` stream means the file was downloaded:
+
+```powershell
+Get-Item .\suspect.exe -Stream *
+```
+
+## Decode an encoded command
+
+Attackers often run `powershell -EncodedCommand <text>`. The text is Base64 of UTF-16 text. Decode it without running it:
+
+```powershell
+[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('dwBoAG8AYQBtAGkA'))
+```
+
+This example prints `whoami`.
+
+## Tips
+
+- `Get-WinEvent` can be slow on large logs. Always filter with `-FilterHashtable`.
+- Times are shown in the analysis computer's time zone. Use `.ToUniversalTime()` on a time to convert it, such as `(Get-Date).ToUniversalTime()`.
+- Run commands on a copy of evidence, not the original, when you can.
+
+Tested in Windows PowerShell 5.1 and PowerShell 7.6.10 on Windows 11 on December 6, 2026. Reading the Security log was not tested because it needs an administrator window.
+
+## References
 
 - [PowerShell documentation](https://learn.microsoft.com/en-us/powershell/)
-- [Installing PowerShell on Windows](https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell-on-windows)
-- [PowerShell support lifecycle](https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle)
-- [about_Pwsh](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pwsh)
+- [Get-WinEvent](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent)
+- [Get-CimInstance](https://learn.microsoft.com/en-us/powershell/module/cimcmdlets/get-ciminstance)
+- [Get-NetTCPConnection](https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection)
+- [Get-ScheduledTask](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/get-scheduledtask)
 - [Get-FileHash](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash)
-- [ConvertFrom-Csv](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/convertfrom-csv)
-- [Group-Object](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/group-object)
+- [Windows security audit events](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/security-auditing-overview)

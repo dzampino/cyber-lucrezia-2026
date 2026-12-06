@@ -1,77 +1,119 @@
 # Sysinternals
 
-Sysinternals is a set of free Microsoft tools for troubleshooting Windows. This cheat sheet covers two of them: Sigcheck checks a file's signature and hashes, and PsList lists running processes.
+Sysinternals is a set of free Microsoft tools for looking inside a running Windows computer. Use them to find suspicious processes, programs that start automatically, unsigned files, and network connections.
 
-## Get started
-
-Download each tool as a ZIP file from its Microsoft page, or download the whole [Sysinternals Suite](https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite). Extract the ZIP, then run the tools from that folder or add the folder to your path.
-
-| Tool | Runs on |
+| Tool | Use it to |
 | --- | --- |
-| [Sigcheck](https://learn.microsoft.com/en-us/sysinternals/downloads/sigcheck) | Windows 11 and later, Windows Server 2019 and later |
-| [PsList](https://learn.microsoft.com/en-us/sysinternals/downloads/pslist) | Windows 8.1 and later, Windows Server 2012 and later |
+| Process Explorer | See running processes, what started them, and whether they are signed. |
+| Autoruns / Autorunsc | Find programs set to start automatically (persistence). |
+| Sigcheck | Check a file's signature and hashes. |
+| TCPView / Tcpvcon | See network connections and the process that owns each one. |
+| Process Monitor | Record file, registry, and process activity as it happens. |
+| PsList, ListDLLs, Streams | List processes, loaded DLLs, and hidden file streams from the command line. |
 
-The first time you run a tool, it asks you to accept its license. Sigcheck's `-accepteula` switch accepts it without a prompt. Use the 64-bit version (for example, `sigcheck64.exe`) on 64-bit Windows.
+On 64-bit Windows, use the 64-bit command-line versions, such as `sigcheck64`. If a license prompt appears the first time you run a tool, accept it.
 
-## Sigcheck syntax
+The command-line tools write Unicode text. To save their output to a file, run them in Command Prompt (`cmd`), as shown below. Redirecting their output in PowerShell can garble it.
 
-| Syntax | What it does |
+## Process Explorer
+
+Run Process Explorer as administrator to see every process.
+
+| Task | Steps |
 | --- | --- |
-| `sigcheck [options] <file or directory>` | Check one file or every file in a folder. |
+| Check signatures | **Options > Verify Image Signatures**. Then add the **Verified Signer** column with **View > Select Columns**. |
+| See what started a process | Processes are shown as a tree. The parent is the process above it. |
+| See the full command line | Double-click a process and open the **Image** tab. |
+| See the DLLs or files a process has open | **View > Show Lower Pane**, then **View > Lower Pane View > DLLs** or **Handles**. |
+| Find which process has a file open | **Find > Find Handle or DLL**. |
+
+Look for processes with no verified signer, programs running from user or temporary folders, and unusual parents, such as Word starting PowerShell.
+
+## Autorunsc
+
+List every automatic start location, with hashes and signature checks, and hide entries signed by Microsoft:
+
+```cmd
+autorunsc64 -a * -c -h -s -m > autoruns.csv
+```
+
+Open `autoruns.csv` in Timeline Explorer or Excel. Review entries with no signer, files in user folders, and scheduled tasks or services you do not recognize.
+
+| Option | What it does |
+| --- | --- |
+| `-a *` | Check all start locations. Use letters to choose some, such as `-a st` for services and scheduled tasks. |
+| `-c` | Write CSV. |
 | `-h` | Show file hashes. |
-| `-i` | Show the catalog name and signing chain. |
-| `-a` | Show extended version information. |
-| `-e` | Scan executable files only, whatever their extension. |
-| `-c` / `-ct` | Write CSV output, separated by commas or tabs. |
-| `-u` | Show only unsigned files (or files VirusTotal flags, if you use `-vt`). |
-| `-nobanner` | Do not show the startup banner. |
-| `-accepteula` | Accept the license without a prompt. |
+| `-s` | Verify signatures. |
+| `-m` | Hide Microsoft entries. |
 
-## Check a file's signature and hash
+The Autoruns window shows the same information. Entries highlighted in pink have no publisher or failed signature checks, and entries in yellow point to a file that no longer exists.
 
-```powershell
-sigcheck64.exe -accepteula -nobanner -h -i "$env:WINDIR\System32\notepad.exe"
+## Sigcheck
+
+Check one file's signature and hashes:
+
+```cmd
+sigcheck64 -h -i C:\Users\Public\suspect.exe
 ```
 
-Expected result: the file path, followed by whether the signature is verified, who signed the file, the signing chain, and its hashes. A Windows system file should show a verified Microsoft signature.
+Find unsigned programs in a folder and its subfolders:
 
-A valid signature tells you who published a file and that it has not changed since it was signed. It does not prove the file is safe. To confirm you have a specific file, compare its hash with one from a trusted source.
+```cmd
+sigcheck64 -u -e -s C:\Users
+```
 
-## PsList syntax
-
-| Syntax | What it does |
+| Option | What it does |
 | --- | --- |
-| `pslist [options] [name or PID]` | List processes. A name matches processes that begin with it. |
-| `-e` | Match the process name exactly. |
-| `-t` | Show the process tree. |
-| `-d` | Show thread detail. |
-| `-m` | Show memory detail. |
-| `-x` | Show processes, memory, and threads. |
-| `-s [seconds]` | Refresh like Task Manager. Press Escape to stop. |
-| `-r <seconds>` | Set the refresh rate for `-s`. The default is 1 second. |
+| `-h` | Show hashes. |
+| `-i` | Show the signer and signing chain. |
+| `-u` | Show only unsigned files. |
+| `-e` | Check only programs, whatever their file extension. |
+| `-s` | Include subfolders. |
+| `-c` | Write CSV. |
 
-## Find a process by name
+A valid signature shows who published a file. It does not prove the file is safe.
 
-Start Notepad, then run:
+## Tcpvcon
 
-```powershell
-pslist64.exe -e notepad
+List all connections and listening ports, without looking up names, as CSV:
+
+```cmd
+tcpvcon64 -a -c -n > connections.csv
 ```
 
-Expected result: one line for each Notepad process, with its process ID (PID) and statistics. Common columns include `Pri` (priority), `Thd` (threads), `Hnd` (handles), and `Priv` (private memory, in KB). Use the PID to pick out one process when several share a name.
+Each row shows the process, its PID, the state, and the local and remote addresses. Look for connections from processes that should not use the network.
 
-## Limitations
+## Process Monitor
 
-- Both tools show one moment. Run them again to see changes.
-- Some details about other users' processes may need an elevated PowerShell window.
-- PsList can query remote computers. That is not covered here and needs authorization.
-- Output layout can change between versions.
+1. Start Process Monitor. It begins recording right away.
+2. Select **Filter > Filter**, set **Process Name** **is** the program you are investigating, and select **Add**.
+3. Reproduce the activity, then press Ctrl+E to stop recording.
+4. Select **Tools > Process Tree** to see every process that started while recording.
 
-These steps were checked against Microsoft's Sigcheck and PsList pages on December 6, 2026. They were not run. Microsoft's pages do not state current version numbers.
+Process Monitor records thousands of events per second. Record for as short a time as you can.
 
-## Official references
+## Other command-line tools
+
+```cmd
+pslist64 -t
+listdlls64 -u notepad
+streams64 -s C:\Users\Public
+```
+
+- `pslist64 -t` shows processes as a tree.
+- `listdlls64 -u <name or PID>` lists unsigned DLLs loaded by a process.
+- `streams64 -s <folder>` finds files with hidden alternate data streams. A `Zone.Identifier` stream marks a file downloaded from the internet.
+
+The command-line examples were tested in Command Prompt on Windows 11 on December 6, 2026. The Process Explorer, Autoruns window, and Process Monitor steps were not tested.
+
+## References
 
 - [Sysinternals](https://learn.microsoft.com/en-us/sysinternals/)
-- [Sysinternals Suite](https://learn.microsoft.com/en-us/sysinternals/downloads/sysinternals-suite)
+- [Process Explorer](https://learn.microsoft.com/en-us/sysinternals/downloads/process-explorer)
+- [Autoruns](https://learn.microsoft.com/en-us/sysinternals/downloads/autoruns)
 - [Sigcheck](https://learn.microsoft.com/en-us/sysinternals/downloads/sigcheck)
-- [PsList](https://learn.microsoft.com/en-us/sysinternals/downloads/pslist)
+- [TCPView and Tcpvcon](https://learn.microsoft.com/en-us/sysinternals/downloads/tcpview)
+- [Process Monitor](https://learn.microsoft.com/en-us/sysinternals/downloads/procmon)
+- [ListDLLs](https://learn.microsoft.com/en-us/sysinternals/downloads/listdlls)
+- [Streams](https://learn.microsoft.com/en-us/sysinternals/downloads/streams)

@@ -22,6 +22,16 @@
   align-items: center;
 }
 
+/* The docked sidebar is only as tall as the page content, so its panel and
+   border stopped partway down the screen. On wide screens, let it share the
+   page background instead. The mobile overlay keeps its own background. */
+@media (min-width: 992px) {
+  nav#quarto-sidebar.sidebar-navigation:not(.rollup) {
+    background-color: transparent;
+    border-right: none !important;
+  }
+}
+
 /* Match Quarto's breakpoint for the sidebar overlay and breadcrumb toolbar. */
 @media (max-width: 991.98px) {
   #quarto-sidebar.collapse-horizontal.show {

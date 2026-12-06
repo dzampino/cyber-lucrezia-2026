@@ -1,0 +1,81 @@
+# Pktmon
+
+Packet Monitor (`pktmon`) records network traffic on Windows with nothing extra to install. It is built into Windows 10 version 1809 and later, Windows 11, and Windows Server 2019 and later. Pktmon saves an `.etl` file. Convert it with `pktmon etl2pcap` and open the result in [Wireshark](wireshark.qmd).
+
+Run Pktmon in a PowerShell window opened with **Run as administrator**. Capture only on computers you are authorized to monitor.
+
+## Quick reference
+
+| Command | What it does |
+| --- | --- |
+| `pktmon start --capture --comp nics --pkt-size 0` | Start capturing whole packets on the network adapters. |
+| `pktmon stop` | Stop capturing and save the log. It prints where the file is. |
+| `pktmon etl2pcap PktMon.etl --out capture.pcapng` | Convert the log so Wireshark can open it. |
+| `pktmon etl2txt PktMon.etl --out capture.txt` | Convert the log to text. |
+| `pktmon filter add -p 53` | Capture only traffic on one port. |
+| `pktmon filter add -i 10.0.0.5` | Capture only traffic to or from one address. Use CIDR, such as `10.0.0.0/24`, for a subnet. |
+| `pktmon filter list` | Show the active filters. |
+| `pktmon filter remove` | Remove all filters. |
+| `pktmon status` | Show whether a capture is running. |
+| `pktmon help` | Show help. Add `help` after any command for details, such as `pktmon etl2pcap help`. |
+
+## Capture all traffic and open it in Wireshark
+
+```powershell
+pktmon start --capture --comp nics --pkt-size 0
+```
+
+Reproduce the activity you want to record, then stop and convert:
+
+```powershell
+pktmon stop
+pktmon etl2pcap PktMon.etl --out capture.pcapng
+```
+
+Open `capture.pcapng` in Wireshark.
+
+- `--comp nics` captures only on the network adapters. Without it, Pktmon logs each packet at every step inside Windows, so the same packet appears several times.
+- `--pkt-size 0` saves whole packets. The default saves only the first 128 bytes of each one.
+- The log is a circular file of 512 MB by default, so the oldest packets are overwritten in a long capture. Use `--file-size` to set another size in MB.
+
+## Capture traffic for one computer or port
+
+Add filters before you start. A packet is kept if it matches every condition in at least one filter.
+
+```powershell
+pktmon filter add -i 10.0.0.5
+pktmon filter add -p 445
+pktmon start --capture --comp nics --pkt-size 0
+```
+
+When you are done:
+
+```powershell
+pktmon stop
+pktmon etl2pcap PktMon.etl --out capture.pcapng
+pktmon filter remove
+```
+
+Filters stay in place until you remove them. Run `pktmon filter list` before your next capture.
+
+## Watch traffic live
+
+```powershell
+pktmon start --capture --comp nics -m real-time
+```
+
+Packets print on screen and no file is saved. Press Ctrl+C to stop.
+
+## Tips
+
+- Run `pktmon stop` even if something goes wrong. Otherwise the capture keeps running.
+- A pcapng file made by Pktmon does not show dropped packets. Use `pktmon etl2pcap PktMon.etl --drop-only --out drops.pcapng` to see only the dropped ones.
+- Captures can hold passwords and personal data. Keep them on the analysis VM.
+
+These commands were checked against the built-in Pktmon help on Windows 11 on December 6, 2026. No capture was run.
+
+## References
+
+- [Packet Monitor overview](https://learn.microsoft.com/en-us/windows-server/networking/technologies/pktmon/pktmon)
+- [Pktmon command syntax](https://learn.microsoft.com/en-us/windows-server/networking/technologies/pktmon/pktmon-syntax)
+- [Pktmon pcapng support](https://learn.microsoft.com/en-us/windows-server/networking/technologies/pktmon/pktmon-pcapng-support)

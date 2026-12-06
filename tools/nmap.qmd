@@ -1,121 +1,75 @@
 # Nmap
 
-Nmap finds devices and services on networks you are authorized to check. This cheat sheet covers two tasks that send no packets: confirming your target list and reading a saved scan report.
+Nmap finds computers on a network and the services they offer. Defenders use it to build an inventory, find services nobody expected, and confirm that firewall rules work.
 
-Get written permission before you scan anything other than your own computer. Scanning without authorization may be illegal.
+Scan only networks and computers you are authorized to scan. Scanning other networks may be illegal. Run PowerShell as administrator so Nmap can use its faster scan types.
 
-## Get started
+## Quick reference
 
-Download the Windows self-installer from the [Nmap download page](https://nmap.org/download.html). On December 6, 2026, the latest stable release was 7.993 (`nmap-7.993-setup.exe`). Nmap supports Windows 7 and newer and Windows Server 2008 R2 and newer. The installer offers to install Npcap, which some Nmap features need.
-
-Open PowerShell and check your version.
-
-```powershell
-nmap -V
-```
-
-The second example uses only PowerShell, so you can try it without installing Nmap.
-
-## Nmap syntax
-
-| Syntax | What it does |
+| Option | What it does |
 | --- | --- |
-| `nmap [scan type] [options] <targets>` | General form of a command. |
-| `-sL` | List scan. Lists each target without sending packets to it. |
-| `-n` | Never do DNS resolution. |
-| `-oN <file>` | Save normal output to a file. |
-| `-oX <file>` | Save XML output to a file. Use `-oX -` to send XML to the screen. |
-| `-V` | Print the version number. |
+| `-sn` | Find which computers are up. No port scan. |
+| `-p 22,80,443` | Scan these ports. `-p-` scans all 65,535 TCP ports. |
+| `--top-ports 100` | Scan the 100 most common ports. Without `-p`, Nmap scans the top 1,000. |
+| `-sV` | Identify the program and version behind each open port. |
+| `-sU` | Scan UDP ports. Slow; combine with `--top-ports`. |
+| `-Pn` | Scan even if the computer does not answer pings. |
+| `-n` | Do not look up DNS names. Faster. |
+| `--open` | Show only open ports. |
+| `-iL <file>` | Read targets from a file, one per line. |
+| `--exclude <targets>` | Skip these targets. |
+| `-sL` | List the targets without scanning them. Use it to check your range. |
+| `-oA <name>` | Save results in normal, XML, and grepable formats. |
 
-## Check the target list before you scan
-
-A list scan shows exactly which addresses a command would cover. Use it to confirm that your target range matches your authorization.
-
-```powershell
-nmap -sL -n 127.0.0.1
-```
-
-Expected result: one report line for `127.0.0.1`, then a summary of the total number of IP addresses. A list scan sends no packets to the targets, so it does not show whether a host is up. Without `-n`, Nmap still does reverse-DNS lookups on each address.
-
-## Read a saved XML report
-
-Save scan results with `-oX` so you can review them later. This example writes a small, synthetic report to your temporary folder, lists each port, and then deletes the file. The addresses come from `192.0.2.0/24`, a range reserved for documentation.
+## Check your target list
 
 ```powershell
-$report = Join-Path $env:TEMP 'nmap-sample.xml'
-@'
-<?xml version="1.0"?>
-<nmaprun scanner="nmap" version="7.993" xmloutputversion="1.05">
-  <host>
-    <status state="up" reason="syn-ack" reason_ttl="0"/>
-    <address addr="192.0.2.10" addrtype="ipv4"/>
-    <ports>
-      <port protocol="tcp" portid="22">
-        <state state="open" reason="syn-ack" reason_ttl="0"/>
-        <service name="ssh" method="table" conf="3"/>
-      </port>
-      <port protocol="tcp" portid="80">
-        <state state="closed" reason="reset" reason_ttl="0"/>
-        <service name="http" method="table" conf="3"/>
-      </port>
-    </ports>
-  </host>
-  <host>
-    <status state="up" reason="syn-ack" reason_ttl="0"/>
-    <address addr="192.0.2.20" addrtype="ipv4"/>
-    <ports>
-      <port protocol="tcp" portid="443">
-        <state state="open" reason="syn-ack" reason_ttl="0"/>
-        <service name="https" method="table" conf="3"/>
-      </port>
-    </ports>
-  </host>
-</nmaprun>
-'@ | Set-Content -Path $report -Encoding utf8
-
-[xml]$scan = Get-Content -Path $report -Raw
-$rows = foreach ($node in $scan.nmaprun.host) {
-    foreach ($port in $node.ports.port) {
-        [pscustomobject]@{
-            Address  = $node.address.addr
-            Port     = $port.portid
-            Protocol = $port.protocol
-            State    = $port.state.state
-            Service  = $port.service.name
-        }
-    }
-}
-$rows | Format-Table -AutoSize
-Remove-Item -Path $report
+nmap -sL -n 10.0.0.0/24
 ```
 
-Expected output
+This sends nothing to the targets. Confirm the list matches what you are authorized to scan.
 
-```text
-Address    Port Protocol State  Service
--------    ---- -------- -----  -------
-192.0.2.10 22   tcp      open   ssh
-192.0.2.10 80   tcp      closed http
-192.0.2.20 443  tcp      open   https
+## Find computers that are up
+
+```powershell
+nmap -sn 10.0.0.0/24 -oA hosts
 ```
 
-Compare the open ports with the list of services you expect on each host. Investigate any port that is open but not on your list. The report shows only what Nmap saw at scan time. Nmap documents six port states: `open`, `closed`, `filtered`, `unfiltered`, `open|filtered`, and `closed|filtered`.
+Compare the result with your inventory. Investigate computers you did not expect.
 
-## Limitations
+## Find open ports and services
 
-- Results describe one moment. Services and firewalls change.
-- Firewalls and filters affect what Nmap can report.
-- Some scan types need Npcap and administrator rights.
-- Some antivirus products flag Nmap.
+```powershell
+nmap -sV --open 10.0.0.5 -oA services
+```
 
-The list scan was checked against the Nmap reference guide on December 6, 2026. It was not run. The XML example was tested in PowerShell 7.6.10 on Windows on December 6, 2026. Its sample report is synthetic and abbreviated.
+Each line shows a port, its state, the service, and its version. Look for remote access, file sharing, or databases on computers that should not have them, and for old versions.
 
-## Official references
+Scan every TCP port on one computer:
 
-- [Nmap download page](https://nmap.org/download.html)
-- [Installing Nmap on Windows](https://nmap.org/book/inst-windows.html)
+```powershell
+nmap -p- -Pn 10.0.0.5 -oA allports
+```
+
+## Port states
+
+| State | Meaning |
+| --- | --- |
+| `open` | A program is accepting connections on the port. |
+| `closed` | The computer answered, but nothing is listening. |
+| `filtered` | No answer, usually because a firewall blocked it. |
+
+## Tips
+
+- Scans can set off alerts and slow fragile devices. Tell the network owners before you scan.
+- Results show one moment. Save them with `-oA` so you can compare later scans.
+- `-sV` connects to each service, so it is slower and more visible than a port scan alone.
+
+These options were checked against the Nmap reference guide on December 6, 2026. No scans were run.
+
+## References
+
+- [Nmap reference guide](https://nmap.org/book/man.html)
 - [Options summary](https://nmap.org/book/man-briefoptions.html)
-- [Host discovery and list scan](https://nmap.org/book/man-host-discovery.html)
-- [Output options](https://nmap.org/book/man-output.html)
-- [XML output format](https://nmap.org/book/output-formats-xml-output.html)
-- [Port states](https://nmap.org/book/man-port-scanning-basics.html)
+- [Host discovery](https://nmap.org/book/man-host-discovery.html)
+- [Port scanning basics](https://nmap.org/book/man-port-scanning-basics.html)
