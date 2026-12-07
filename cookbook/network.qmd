@@ -1,0 +1,71 @@
+# Network
+
+## This computer's addresses, gateway, and DNS servers
+
+```cmd
+ipconfig /all
+```
+
+## Established connections with process names
+
+```powershell
+Get-NetTCPConnection -State Established | Select-Object RemoteAddress, RemotePort, OwningProcess, @{n='Process';e={(Get-Process -Id $_.OwningProcess).Name}}
+```
+
+## Listening ports with process names
+
+```powershell
+Get-NetTCPConnection -State Listen | Select-Object LocalAddress, LocalPort, OwningProcess, @{n='Process';e={(Get-Process -Id $_.OwningProcess).Name}}
+```
+
+Ports listening on `0.0.0.0` or `::` accept connections from other computers.
+
+## Names this computer recently looked up
+
+```powershell
+Get-DnsClientCache | Select-Object Entry, Data
+```
+
+## Nearby computers
+
+Computers this one recently talked to on the local network:
+
+```powershell
+Get-NetNeighbor -AddressFamily IPv4 -State Reachable,Stale | Select-Object IPAddress, LinkLayerAddress
+```
+
+## Hosts file
+
+Entries here override DNS. Attackers sometimes add entries to redirect traffic:
+
+```powershell
+Get-Content C:\Windows\System32\drivers\etc\hosts
+```
+
+## Shared folders
+
+```powershell
+Get-SmbShare | Select-Object Name, Path
+```
+
+`ADMIN$`, `C$`, and `IPC$` are normal. Look for other shares nobody expected.
+
+## Who is connected to this computer's shares
+
+```powershell
+Get-SmbSession | Select-Object ClientComputerName, ClientUserName
+```
+
+## Firewall rules that allow incoming connections
+
+```powershell
+Get-NetFirewallRule -Enabled True -Direction Inbound -Action Allow | Select-Object DisplayName, Profile
+```
+
+## Test whether a port is reachable
+
+```powershell
+Test-NetConnection 10.0.0.10 -Port 445
+```
+
+To map the whole network, see [Build a network map](../runbooks/network-map.qmd).

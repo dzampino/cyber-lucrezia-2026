@@ -1,0 +1,132 @@
+# Events to look for
+
+These are the Windows events that most often matter in an investigation. Each table lists the log, the event ID, what it means, and why it matters. A single event is rarely proof of an attack; look at what happened just before and after it.
+
+Events marked *audit* are recorded only when the matching audit setting is on. See [Reading Windows event logs](index.qmd).
+
+## Sign-ins
+
+| Log | ID | Meaning | Look for |
+| --- | --- | --- | --- |
+| Security | 4624 | Successful sign-in | Unusual accounts, times, logon types, or source addresses. |
+| Security | 4625 | Failed sign-in | Many failures for one account (password guessing) or many accounts from one address (password spraying). |
+| Security | 4648 | Sign-in with explicitly entered credentials | `runas` or a program using another account's password. |
+| Security | 4672 | Administrator-level rights assigned at sign-in | Accounts that should not have administrator rights. |
+| Security | 4634, 4647 | Sign-out | Use with 4624 to see how long a session lasted. |
+| Security | 4740 | Account locked out | Password guessing. Recorded on the domain controller for domain accounts. |
+| Security | 4768, 4769 | Kerberos ticket requested (domain controller) | Sign-ins from unusual computers; many 4769 events with RC4 encryption (`0x17`) can mean Kerberoasting. |
+| Security | 4776 | NTLM credentials checked | Sign-ins that use NTLM instead of Kerberos. |
+
+### Logon types
+
+Event 4624 and 4625 include a **Logon Type**:
+
+| Type | Meaning |
+| --- | --- |
+| 2 | At the keyboard |
+| 3 | Over the network, such as a file share or remote tool |
+| 4 | Scheduled task |
+| 5 | Service |
+| 7 | Unlocking the screen |
+| 8 | Network sign-in with a password sent in clear text |
+| 9 | `runas /netonly` |
+| 10 | Remote Desktop |
+| 11 | Cached domain credentials, when no domain controller was reachable |
+
+### Failed sign-in reasons
+
+Event 4625 includes a **Sub Status** code:
+
+| Code | Meaning |
+| --- | --- |
+| 0xC0000064 | The account does not exist |
+| 0xC000006A | Wrong password |
+| 0xC0000234 | Account locked out |
+| 0xC0000072 | Account disabled |
+| 0xC000006F | Sign-in outside allowed hours |
+| 0xC0000071 | Password expired |
+
+Many 0xC0000064 failures mean someone is guessing account names.
+
+## Accounts and groups
+
+| Log | ID | Meaning | Look for |
+| --- | --- | --- | --- |
+| Security | 4720 | Account created | Accounts nobody expected. |
+| Security | 4722 | Account enabled | Disabled accounts brought back into use. |
+| Security | 4724 | Password reset by another account | Resets nobody asked for. |
+| Security | 4726 | Account deleted | Attackers removing their tracks. |
+| Security | 4738 | Account changed | Changes such as "password never expires". |
+| Security | 4728 | Added to a domain global group | Additions to groups such as Domain Admins. |
+| Security | 4732 | Added to a local group | Additions to the local Administrators group. |
+| Security | 4756 | Added to a universal group | Additions to groups such as Enterprise Admins. |
+
+## Programs and PowerShell
+
+| Log | ID | Meaning | Look for |
+| --- | --- | --- | --- |
+| Security | 4688 | New process (*audit*) | Unusual parent processes and command lines. Command lines appear only when that setting is also on. |
+| Microsoft-Windows-PowerShell/Operational | 4104 | PowerShell script block | Encoded commands, downloads (`Invoke-WebRequest`, `DownloadString`), and `Invoke-Expression`. Suspicious blocks are logged as warnings even when logging is off. |
+| Microsoft-Windows-PowerShell/Operational | 4103 | PowerShell command and parameters (*when module logging is on*) | Same as 4104. |
+| Windows PowerShell | 400 | PowerShell started | The **HostApplication** line shows the full command line. |
+
+## Persistence
+
+| Log | ID | Meaning | Look for |
+| --- | --- | --- | --- |
+| System | 7045 | Service installed | Services running from user or temporary folders, or running `cmd.exe` or `powershell.exe`. |
+| Security | 4697 | Service installed (*audit*) | Same as 7045. |
+| System | 7040 | Service start type changed | Security services set to disabled. |
+| Security | 4698 | Scheduled task created (*audit*) | The task XML in the message shows the command it runs. |
+| Security | 4702 | Scheduled task changed (*audit*) | Existing tasks changed to run something new. |
+| Microsoft-Windows-TaskScheduler/Operational | 106 | Scheduled task registered | Same as 4698, but recorded when the Task Scheduler log is on. |
+| Microsoft-Windows-TaskScheduler/Operational | 141 | Scheduled task deleted | Tasks removed after use. |
+| Microsoft-Windows-WMI-Activity/Operational | 5861 | Permanent WMI event subscription | Rare and often malicious. |
+
+## Remote access
+
+| Log | ID | Meaning | Look for |
+| --- | --- | --- | --- |
+| Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational | 1149 | Remote Desktop connection authenticated | The source address and account. |
+| Microsoft-Windows-TerminalServices-LocalSessionManager/Operational | 21, 22 | Remote Desktop session started | The source address. |
+| Microsoft-Windows-TerminalServices-LocalSessionManager/Operational | 24, 25 | Remote Desktop session disconnected, reconnected | Session timeline. |
+| Security | 5140 | Network share accessed (*audit*) | Access to `ADMIN$` or `C$`, which remote tools such as PsExec use. |
+| Security | 5145 | Network share file accessed (*audit*) | Files copied to or read from shares. |
+
+## Defense evasion and log tampering
+
+| Log | ID | Meaning | Look for |
+| --- | --- | --- | --- |
+| Security | 1102 | Security log cleared | Almost always worth investigating. |
+| System | 104 | Another log cleared | Same as 1102. |
+| Security | 4719 | Audit policy changed | Auditing turned off. |
+| System | 6005, 6006 | Event Log service started, stopped | Startups and shutdowns. A stop without a normal shutdown may mean tampering. |
+| Microsoft-Windows-Windows Defender/Operational | 1116, 1117 | Malware detected, action taken | Detection names and file paths. |
+| Microsoft-Windows-Windows Defender/Operational | 5001 | Real-time protection turned off | Attackers disabling Defender. |
+| Microsoft-Windows-Windows Defender/Operational | 5007 | Defender settings changed | New exclusions for folders or file types. |
+
+## Sysmon
+
+If Sysmon is installed, its log (`Microsoft-Windows-Sysmon/Operational`) is often the most detailed source:
+
+| ID | Meaning |
+| --- | --- |
+| 1 | Process created, with command line, hashes, and parent |
+| 3 | Network connection |
+| 7 | DLL loaded |
+| 8 | Remote thread created, often code injection |
+| 10 | Process accessed, such as tools reading `lsass.exe` memory |
+| 11 | File created |
+| 13 | Registry value set |
+| 22 | DNS query |
+
+## References
+
+- [Security auditing events](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/security-auditing-overview)
+- [Event 4624](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624)
+- [Event 4625](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4625)
+- [Events to monitor](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/appendix-l--events-to-monitor)
+- [Microsoft Defender Antivirus event IDs](https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus)
+- [Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon)
+
+Written on December 7, 2026. The event IDs come from Microsoft documentation and common practice; they were not tested in a lab.

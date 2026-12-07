@@ -1,0 +1,61 @@
+# Investigate a suspicious account
+
+Use this runbook when an account was created unexpectedly, was added to an administrator group, or signed in from somewhere unusual. The goal is to find out what the account is, who changed it, where it signed in, and what it did.
+
+Run these steps on the computer where the account lives: the domain controller for a domain account, or the computer itself for a local account. Open PowerShell with **Run as administrator**.
+
+## 1. Describe the account
+
+For a local account:
+
+```powershell
+Get-LocalUser -Name jsmith | Select-Object *
+```
+
+For a domain account (needs the Active Directory module):
+
+```powershell
+Get-ADUser jsmith -Properties * | Select-Object Name, Enabled, whenCreated, whenChanged, PasswordLastSet, LastLogonDate, MemberOf
+```
+
+Note when it was created, when its password was last set, and which groups it belongs to.
+
+## 2. Find who created or changed it
+
+Look for these Security events. The message shows the account that made the change (**Subject**) and the account that was changed (**Target**):
+
+| ID | Meaning |
+| --- | --- |
+| 4720 | Account created |
+| 4722 | Account enabled |
+| 4724 | Password reset |
+| 4738 | Account changed |
+| 4728, 4732, 4756 | Added to a global, local, or universal group |
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4720,4722,4724,4738,4728,4732,4756} | Where-Object Message -like '*jsmith*' | Format-List TimeCreated, Id, Message
+```
+
+Then investigate the **Subject** account the same way.
+
+## 3. Find where it signed in
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624,4625} | Where-Object Message -like '*jsmith*' | Format-List TimeCreated, Id, Message
+```
+
+In each event, note the **Logon Type**, **Workstation Name**, and **Source Network Address**. Type 10 is Remote Desktop and type 3 is a network sign-in, such as a file share. The [logon types table](../event-logs/events-to-look-for.qmd#logon-types) explains the rest.
+
+On a domain, sign-ins are recorded on the computer the person signed in to, and also on the domain controller as 4768, 4769, and 4776 events. Check the computers named in the events.
+
+## 4. Find what it did
+
+On each computer where the account signed in, look for:
+
+- New processes (4688) and PowerShell script blocks (4104) around the sign-in time.
+- New services (7045) or scheduled tasks (4698).
+- Files the account created in its profile folder. See [Files and system](../cookbook/files-system.qmd).
+
+## 5. Report and decide
+
+Tell your team lead what you found. Containment options include disabling the account and resetting its password. Do not delete the account; that removes evidence.

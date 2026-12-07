@@ -1,0 +1,85 @@
+# Processes and persistence
+
+## Running processes with parent and command line
+
+```powershell
+Get-CimInstance Win32_Process | Select-Object ProcessId, ParentProcessId, Name, CommandLine
+```
+
+## Processes started in the last hour
+
+```powershell
+Get-Process | Where-Object StartTime -gt (Get-Date).AddHours(-1) | Select-Object Id, ProcessName, StartTime, Path
+```
+
+## Processes started from the event log
+
+Needs process auditing (4688). Shows processes that already ended:
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4688; StartTime=(Get-Date).AddHours(-4)} | Format-List TimeCreated, Message
+```
+
+## PowerShell script blocks that download or decode
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-PowerShell/Operational'; Id=4104} | Where-Object Message -match 'DownloadString|Invoke-WebRequest|FromBase64String|Invoke-Expression|IEX' | Format-List TimeCreated, Message
+```
+
+## Run keys
+
+```powershell
+Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+```
+
+`HKCU` shows only the current user's keys.
+
+## Startup folders
+
+```powershell
+Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup", 'C:\ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp'
+```
+
+## Services installed in the last 30 days
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='System'; Id=7045; StartTime=(Get-Date).AddDays(-30)} | Format-List TimeCreated, Message
+```
+
+## Services and the programs they run
+
+```powershell
+Get-CimInstance Win32_Service | Select-Object Name, State, StartMode, PathName
+```
+
+Look for paths in user, temporary, or `ProgramData` folders, and services that run `cmd.exe` or `powershell.exe`.
+
+## Scheduled tasks created in the last 30 days
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4698; StartTime=(Get-Date).AddDays(-30)} | Format-List TimeCreated, Message
+```
+
+If that auditing is off, try the Task Scheduler log:
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-TaskScheduler/Operational'; Id=106; StartTime=(Get-Date).AddDays(-30)} | Format-List TimeCreated, Message
+```
+
+## Scheduled tasks and what they run
+
+```powershell
+Get-ScheduledTask | Where-Object State -ne 'Disabled' | Select-Object TaskPath, TaskName, @{n='Runs';e={$_.Actions.Execute}}
+```
+
+Tasks outside `\Microsoft\` deserve a closer look.
+
+## WMI event subscriptions
+
+```powershell
+Get-CimInstance -Namespace root\subscription -ClassName __EventConsumer
+```
+
+Most computers have none or only a few known ones. Anything that runs a command or script is suspicious.
+
+For a complete list of automatic start locations, use Autoruns in [Sysinternals](../tools/sysinternals.qmd).

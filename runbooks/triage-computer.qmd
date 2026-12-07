@@ -1,0 +1,69 @@
+# Triage a suspicious computer
+
+Use this runbook when an alert or a user report points to one computer. The goal is to decide quickly whether it is compromised, and to save evidence before it changes. Do not restart or shut down the computer unless your team lead tells you to; that erases memory and network connections.
+
+Open PowerShell with **Run as administrator**. Save output to an evidence folder, not the user's folders.
+
+## 1. Write down the basics
+
+Record the computer name, who uses it, why it is suspicious, the time, and the time zone:
+
+```cmd
+hostname
+```
+
+```powershell
+Get-Date
+(Get-CimInstance Win32_OperatingSystem).LastBootUpTime
+```
+
+## 2. Capture memory, if your team needs it
+
+Capture memory before you run many other tools, because each tool changes memory. See [Magnet RAM Capture](../tools/magnet-ram-capture.qmd). Ask your team lead first.
+
+## 3. Check processes
+
+```powershell
+Get-CimInstance Win32_Process | Select-Object ProcessId, ParentProcessId, Name, CommandLine | Export-Csv C:\Evidence\processes.csv -NoTypeInformation
+```
+
+Look for:
+
+- Office programs, browsers, or PDF readers starting `powershell.exe`, `cmd.exe`, `wscript.exe`, or `mshta.exe`.
+- Programs running from `AppData`, `Temp`, `ProgramData`, `Downloads`, or `C:\Users\Public`.
+- Long, encoded, or hidden command lines, such as `-EncodedCommand` or `-WindowStyle Hidden`.
+- Names that imitate Windows programs, such as `svch0st.exe` or `lsass.exe` outside `C:\Windows\System32`.
+
+Process Explorer in [Sysinternals](../tools/sysinternals.qmd) shows the same information as a tree, with signatures.
+
+## 4. Check network connections
+
+```powershell
+Get-NetTCPConnection -State Established | Select-Object RemoteAddress, RemotePort, OwningProcess, @{n='Process';e={(Get-Process -Id $_.OwningProcess).Name}}
+```
+
+Look for connections to unknown outside addresses, unusual ports, and programs that should not use the network. Compare addresses with your [network map](network-map.qmd).
+
+## 5. Check persistence
+
+Attackers make their programs start again after a restart. Check the most common places:
+
+- Run keys, scheduled tasks, services, and startup folders. See [Processes and persistence](../cookbook/processes-persistence.qmd).
+- Autoruns in [Sysinternals](../tools/sysinternals.qmd) checks every location at once.
+
+## 6. Check accounts and sign-ins
+
+- Local administrators and recently created accounts. See [Accounts](../cookbook/accounts.qmd).
+- Recent sign-ins, especially Remote Desktop and network sign-ins from other computers. See [Sign-ins](../cookbook/sign-ins.qmd).
+
+## 7. Check event logs
+
+Look at the last 24 to 48 hours for the events in [Events to look for](../event-logs/events-to-look-for.qmd). Pay attention to cleared logs (1102 or 104), new services (7045), new scheduled tasks (4698), and PowerShell script blocks (4104).
+
+## 8. Save the logs
+
+Copy the event logs before they roll over. See [Collect and preserve event logs](collect-logs.qmd).
+
+## 9. Report and decide
+
+Tell your team lead what you found, with times and evidence. Together, decide whether to contain the computer, for example by disconnecting it from the network. If one computer is compromised, check others for the same files, accounts, and connections.

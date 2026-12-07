@@ -1,0 +1,91 @@
+# Accounts
+
+## Local accounts created in the last 30 days
+
+Run on the computer itself. Event 4720 shows who created each account:
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4720; StartTime=(Get-Date).AddDays(-30)} | Format-List TimeCreated, Message
+```
+
+On a domain controller, the same command lists new domain accounts.
+
+## Domain accounts created in the last 30 days
+
+```powershell
+Get-ADUser -Filter * -Properties whenCreated | Where-Object whenCreated -gt (Get-Date).AddDays(-30) | Select-Object Name, SamAccountName, whenCreated
+```
+
+## Domain accounts changed in the last 7 days
+
+```powershell
+Get-ADUser -Filter * -Properties whenChanged | Where-Object whenChanged -gt (Get-Date).AddDays(-7) | Select-Object Name, SamAccountName, whenChanged
+```
+
+## All local accounts
+
+```powershell
+Get-LocalUser | Select-Object Name, Enabled, LastLogon, PasswordLastSet
+```
+
+Look for enabled accounts you do not recognize and recently set passwords.
+
+## Local administrators
+
+```powershell
+Get-LocalGroupMember -Group 'Administrators'
+```
+
+## Domain administrators
+
+```powershell
+Get-ADGroupMember 'Domain Admins' -Recursive | Select-Object Name, SamAccountName
+```
+
+Also check `Enterprise Admins`, `Schema Admins`, and `Administrators`.
+
+## Accounts added to groups in the last 30 days
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4728,4732,4756; StartTime=(Get-Date).AddDays(-30)} | Format-List TimeCreated, Id, Message
+```
+
+## Passwords reset, accounts enabled, or accounts deleted in the last 7 days
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4722,4724,4726; StartTime=(Get-Date).AddDays(-7)} | Format-List TimeCreated, Id, Message
+```
+
+## Locked-out accounts
+
+```powershell
+Search-ADAccount -LockedOut | Select-Object Name, SamAccountName
+```
+
+Find where the lockouts came from. Run on a domain controller:
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4740} | Format-List TimeCreated, Message
+```
+
+The **Caller Computer Name** in each event is the computer that sent the bad passwords.
+
+## Accounts whose passwords never expire
+
+```powershell
+Search-ADAccount -PasswordNeverExpires -UsersOnly | Select-Object Name, SamAccountName
+```
+
+## Accounts not used in 90 days
+
+```powershell
+Search-ADAccount -AccountInactive -TimeSpan 90.00:00:00 -UsersOnly | Select-Object Name, SamAccountName, LastLogonDate
+```
+
+Unused accounts that suddenly sign in may be compromised.
+
+## References
+
+- [Get-LocalUser](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.localaccounts/get-localuser)
+- [Get-ADUser](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-aduser)
+- [Search-ADAccount](https://learn.microsoft.com/en-us/powershell/module/activedirectory/search-adaccount)
