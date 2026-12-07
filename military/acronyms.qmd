@@ -1,3 +1,18 @@
 # Military acronyms
 
-This glossary is in preparation.
+Acronyms you may hear during the exercise, in alphabetical order.
+
+| Acronym | Stands for | Meaning |
+| --- | --- | --- |
+| AAR | After action review | A meeting after an event or exercise to discuss what was supposed to happen, what happened, why, and what to do differently. The written result is sometimes called an after action report. |
+| ADVON | Advanced echelon | A small team that arrives before the main group to set up equipment, workspace, and support. |
+| INTSUM | Intelligence summary | A regular report that sums up the latest intelligence, such as threat activity, for a set period. |
+| MSEL | Master scenario events list | The exercise planners' schedule of scripted events, called injects, and when to deliver them to the players. |
+| OPFOR | Opposing force | The team that plays the adversary during an exercise. In cyber exercises, often the red team. |
+| ROE | Rules of engagement | The rules that set what each team may and may not do, and against which systems. |
+| UE | User emulation | Simulated user activity on exercise networks, such as browsing, email, and file use, so the network looks realistic. |
+
+## References
+
+- [DOD Dictionary of Military and Associated Terms](https://www.jcs.mil/Portals/36/Documents/Doctrine/pubs/dictionary.pdf)
+- [Homeland Security Exercise and Evaluation Program (HSEEP)](https://www.fema.gov/emergency-managers/national-preparedness/exercises/hseep)
