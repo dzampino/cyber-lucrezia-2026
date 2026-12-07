@@ -17,7 +17,46 @@ Ready-to-use PowerShell commands for common incident response questions, such as
 - To change the time range, change the number in `AddDays(-30)`. Use `AddHours(-4)` for hours.
 - To save results, add `| Export-Csv C:\Evidence\results.csv -NoTypeInformation` to the end of a command.
 - To read a saved `.evtx` file instead of the live log, replace `LogName='Security'` with `Path='C:\Evidence\Security.evtx'`.
-- Commands that start with `Get-AD` need the Active Directory module. Run them on a domain controller or a computer with the Remote Server Administration Tools.
+- Commands that start with `Get-AD` or `Search-AD` need the Active Directory module. Domain controllers already have it. On other computers, [install RSAT](#install-the-active-directory-module-rsat).
 - If a command shows `No events were found that match the specified selection criteria`, nothing matched. Check that the matching audit setting is on; see [Reading Windows event logs](../event-logs/index.qmd).
 
 See [Events to look for](../event-logs/events-to-look-for.qmd) for what each event ID means.
+
+## Install the Active Directory module (RSAT)
+
+The Active Directory module is part of the Remote Server Administration Tools (RSAT). It is free and included with Windows, but not turned on by default. The computer must be joined to the domain, or you must be able to sign in to the domain, for the commands to return results.
+
+Check whether it is already installed:
+
+```powershell
+Get-Module -ListAvailable ActiveDirectory
+```
+
+If nothing is listed, install it. Open PowerShell with **Run as administrator**.
+
+On Windows 10 or Windows 11:
+
+```powershell
+Add-WindowsCapability -Online -Name Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0
+```
+
+On Windows Server, in Windows PowerShell 5.1 (`powershell`):
+
+```powershell
+Install-WindowsFeature -Name RSAT-AD-Tools -IncludeAllSubFeature
+```
+
+The install downloads files from Windows Update or your organization's update server, so it needs network access to one of them. It can take several minutes. Then close and reopen PowerShell.
+
+To install it without the command line on Windows 11, select **Start**, type `Optional features`, and select **Add an optional feature**. Select **View features**, search for `RSAT: Active Directory`, select **RSAT: Active Directory Domain Services and Lightweight Directory Services Tools**, then select **Next** and **Install**.
+
+Confirm it works:
+
+```powershell
+Get-ADDomain
+```
+
+The RSAT steps were checked against Microsoft documentation on December 7, 2026. The install was not run because it needs administrator rights.
+
+- [Remote Server Administration Tools](https://learn.microsoft.com/en-us/windows-server/remote/remote-server-administration-tools)
+- [Add-WindowsCapability](https://learn.microsoft.com/en-us/powershell/module/dism/add-windowscapability)

@@ -36,7 +36,7 @@ Get-NetNeighbor -AddressFamily IPv4 -State Reachable,Stale | Select-Object IPAdd
 
 ## 3. List computers from Active Directory
 
-If the network has a domain, ask the domain for its computer list. This needs the Active Directory module, which is on domain controllers and computers with the Remote Server Administration Tools:
+If the network has a domain, ask the domain for its computer list. This needs the Active Directory module, which is on domain controllers. On other computers, [install RSAT](../cookbook/index.qmd#install-the-active-directory-module-rsat) first:
 
 ```powershell
 Get-ADComputer -Filter * -Properties IPv4Address, OperatingSystem, LastLogonDate | Select-Object Name, IPv4Address, OperatingSystem, LastLogonDate

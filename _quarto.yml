@@ -65,5 +65,8 @@ format:
     toc: true
     number-sections: false
     css: styles.css
+filters:
+  - path: filters/code-labels.lua
+    at: pre-ast
 execute:
   enabled: false
