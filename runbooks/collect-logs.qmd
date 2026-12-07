@@ -1,0 +1,68 @@
+# Collect and preserve event logs
+
+Event logs overwrite their oldest events when they fill up, and attackers sometimes clear them. Copy them early, then examine the copies with [Chainsaw](../tools/chainsaw.qmd), [Eric Zimmerman Tools](../tools/eric-zimmerman.qmd), or `Get-WinEvent`.
+
+Open PowerShell or Command Prompt with **Run as administrator**.
+
+## 1. Make an evidence folder
+
+```powershell
+New-Item -ItemType Directory C:\Evidence
+```
+
+Use a USB drive or network share instead if you must not write to the computer's disk.
+
+## 2. Export the main logs
+
+`wevtutil epl` exports a log to an `.evtx` file. It works in both PowerShell and Command Prompt:
+
+```powershell
+wevtutil epl Security C:\Evidence\Security.evtx
+wevtutil epl System C:\Evidence\System.evtx
+wevtutil epl Application C:\Evidence\Application.evtx
+wevtutil epl Microsoft-Windows-PowerShell/Operational C:\Evidence\PowerShell-Operational.evtx
+wevtutil epl Microsoft-Windows-TaskScheduler/Operational C:\Evidence\TaskScheduler-Operational.evtx
+wevtutil epl Microsoft-Windows-TerminalServices-LocalSessionManager/Operational C:\Evidence\RDP-LocalSessionManager.evtx
+wevtutil epl "Microsoft-Windows-Windows Defender/Operational" C:\Evidence\Defender-Operational.evtx
+```
+
+If Sysmon is installed, also export `Microsoft-Windows-Sysmon/Operational`.
+
+## 3. Or copy every log
+
+All logs are stored as files in `C:\Windows\System32\winevt\Logs`. Copy the whole folder:
+
+```cmd
+robocopy C:\Windows\System32\winevt\Logs C:\Evidence\Logs *.evtx
+```
+
+## 4. Hash the copies
+
+Record a hash of each file so you can show later that it did not change:
+
+```powershell
+Get-ChildItem C:\Evidence -Recurse -File | Get-FileHash | Export-Csv C:\Evidence\hashes.csv -NoTypeInformation
+```
+
+## 5. Record what you collected
+
+Write down the computer name, the time you collected the logs, who collected them, and where the copies are stored.
+
+## 6. Check how far back the logs go
+
+A log that starts recently may have been cleared or may be too small:
+
+```powershell
+Get-WinEvent -Path C:\Evidence\Security.evtx -Oldest -MaxEvents 1 | Select-Object TimeCreated
+```
+
+## Tips
+
+- Exporting a log does not change or clear it.
+- Logs from other computers can be read over the network with `wevtutil epl Security C:\Evidence\PC01-Security.evtx /r:PC01`, if remote event log management is allowed.
+- Some events are recorded only when the matching audit setting is on. See [Reading Windows event logs](../event-logs/index.qmd).
+
+## References
+
+- [wevtutil](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wevtutil)
+- [robocopy](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy)

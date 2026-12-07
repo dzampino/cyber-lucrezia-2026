@@ -1,0 +1,69 @@
+# Sign-ins
+
+The `Properties[n]` numbers below pick one field from each event, such as the account name or logon type. See [Logon types](../event-logs/events-to-look-for.qmd#logon-types) for what each type means.
+
+## Who is signed in now
+
+```cmd
+quser
+```
+
+## Failed sign-ins in the last 24 hours, by account
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625; StartTime=(Get-Date).AddDays(-1)} | Group-Object { $_.Properties[5].Value } | Sort-Object Count -Descending | Select-Object Count, Name
+```
+
+Many failures for one account suggest password guessing.
+
+## Failed sign-ins in the last 24 hours, by source address
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625; StartTime=(Get-Date).AddDays(-1)} | Group-Object { $_.Properties[19].Value } | Sort-Object Count -Descending | Select-Object Count, Name
+```
+
+One address failing against many accounts suggests password spraying.
+
+## Remote Desktop sign-ins in the last 7 days
+
+Logon type 10 is Remote Desktop:
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624; StartTime=(Get-Date).AddDays(-7)} | Where-Object { $_.Properties[8].Value -eq 10 } | Select-Object TimeCreated, @{n='Account';e={$_.Properties[5].Value}}, @{n='Source';e={$_.Properties[18].Value}}
+```
+
+The Remote Desktop session log also records sessions and their source addresses:
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-TerminalServices-LocalSessionManager/Operational'; Id=21,24,25} | Format-List TimeCreated, Id, Message
+```
+
+## Network sign-ins in the last 24 hours
+
+Logon type 3 includes file shares and remote tools such as PsExec:
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624; StartTime=(Get-Date).AddDays(-1)} | Where-Object { $_.Properties[8].Value -eq 3 } | Select-Object TimeCreated, @{n='Account';e={$_.Properties[5].Value}}, @{n='Source';e={$_.Properties[18].Value}}
+```
+
+Computer accounts, which end in `$`, sign in over the network all the time. Focus on user accounts.
+
+## All sign-ins for one account
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624,4625} | Where-Object { $_.Properties[5].Value -eq 'jsmith' } | Format-List TimeCreated, Id, Message
+```
+
+## Sign-ins with explicitly entered credentials
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4648; StartTime=(Get-Date).AddDays(-7)} | Format-List TimeCreated, Message
+```
+
+## Sign-ins with administrator rights
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4672; StartTime=(Get-Date).AddDays(-1)} | Group-Object { $_.Properties[1].Value } | Select-Object Count, Name
+```
+
+`SYSTEM` and service accounts appear often. Look for user accounts that should not be administrators.

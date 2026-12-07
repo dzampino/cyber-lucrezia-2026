@@ -16,6 +16,25 @@ book:
       chapters:
         - military/ranks.qmd
         - military/acronyms.qmd
+    - part: "DFIR runbooks"
+      chapters:
+        - runbooks/index.qmd
+        - runbooks/network-map.qmd
+        - runbooks/triage-computer.qmd
+        - runbooks/suspicious-account.qmd
+        - runbooks/collect-logs.qmd
+    - part: "Windows event logs"
+      chapters:
+        - event-logs/index.qmd
+        - event-logs/events-to-look-for.qmd
+    - part: "DFIR cookbook"
+      chapters:
+        - cookbook/index.qmd
+        - cookbook/accounts.qmd
+        - cookbook/sign-ins.qmd
+        - cookbook/processes-persistence.qmd
+        - cookbook/network.qmd
+        - cookbook/files-system.qmd
     - part: "Blue team tools — Windows"
       chapters:
         - tools/index.qmd
@@ -23,12 +42,10 @@ book:
         - tools/pktmon.qmd
         - tools/sysinternals.qmd
         - tools/powershell.qmd
-        - tools/python.qmd
         - tools/cyberchef.qmd
         - tools/chainsaw.qmd
         - tools/magnet-ram-capture.qmd
         - tools/memprocfs.qmd
-        - tools/ghidra.qmd
         - tools/autopsy-sleuth-kit.qmd
         - tools/plaso.qmd
         - tools/eric-zimmerman.qmd

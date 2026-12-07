@@ -1,0 +1,94 @@
+# Build a network map
+
+A network map lists the computers on a network, their addresses, what they do, and how they connect. You need it to spot devices that do not belong, to know which computers matter most, and to plan containment. Build it at the start of the exercise and update it as you learn more.
+
+Scan only networks you are authorized to scan. Tell the network owners before you scan.
+
+## 1. Start a table
+
+Create a spreadsheet with one row per computer:
+
+| IP address | Name | Operating system | Role | Open ports and services | Owner or contact | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10.0.0.10 | DC01 | Windows Server 2022 | Domain controller | 53, 88, 389, 445 | IT team | Most important |
+
+Ask the network owners for existing diagrams, address ranges, and asset lists first. Your scans confirm and fill in that information.
+
+## 2. Record your own computer's view
+
+Show your address, subnet, default gateway, and DNS servers:
+
+```cmd
+ipconfig /all
+```
+
+Show the routes your computer knows. Other networks listed here may also need mapping:
+
+```powershell
+Get-NetRoute -AddressFamily IPv4 | Select-Object DestinationPrefix, NextHop, InterfaceAlias
+```
+
+Show computers your computer has recently talked to on the local network:
+
+```powershell
+Get-NetNeighbor -AddressFamily IPv4 -State Reachable,Stale | Select-Object IPAddress, LinkLayerAddress
+```
+
+## 3. List computers from Active Directory
+
+If the network has a domain, ask the domain for its computer list. This needs the Active Directory module, which is on domain controllers and computers with the Remote Server Administration Tools:
+
+```powershell
+Get-ADComputer -Filter * -Properties IPv4Address, OperatingSystem, LastLogonDate | Select-Object Name, IPv4Address, OperatingSystem, LastLogonDate
+```
+
+Computers with an old `LastLogonDate` may be turned off or gone.
+
+## 4. Find live computers
+
+Find which addresses answer in each authorized range. Use the ranges from step 1 or step 2:
+
+```powershell
+nmap -sn 10.0.0.0/24 -oA hosts
+```
+
+Add each address that answers to your table. Some computers block pings and do not show up; compare with the Active Directory list.
+
+## 5. Find services
+
+Scan the live computers for common ports and identify the services:
+
+```powershell
+nmap -sV --top-ports 100 --open 10.0.0.0/24 -oA services
+```
+
+Record the open ports for each computer. They tell you its role:
+
+| Ports | Likely role |
+| --- | --- |
+| 53, 88, 389, 445, 636 | Domain controller |
+| 80, 443 | Web server |
+| 445 | File server, or any Windows computer |
+| 1433, 3306, 5432 | Database server |
+| 3389 | Remote Desktop is turned on |
+| 5985, 5986 | PowerShell remoting (WinRM) |
+| 22 | SSH, often Linux or network devices |
+| 502, 102, 20000, 44818 | Industrial control system protocols |
+
+See the [Nmap chapter](../tools/nmap.qmd) for more scan options.
+
+## 6. Draw the map
+
+Group computers by subnet, and draw the routers and firewalls between subnets. Mark the most important computers, such as domain controllers, and anything that connects to the internet or to industrial control systems. A whiteboard or a simple drawing tool is enough.
+
+## 7. Keep it current
+
+- Rescan at set times and compare with earlier results. New computers and new open ports need explaining.
+- Note any computer that no one claims. Ask the network owners about it before you act.
+- Save the dated scan files (`-oA`) with your notes.
+
+## References
+
+- [Nmap reference guide](https://nmap.org/book/man.html)
+- [Get-NetNeighbor](https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-netneighbor)
+- [Get-ADComputer](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adcomputer)

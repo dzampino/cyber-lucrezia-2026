@@ -4,7 +4,7 @@
 ::: {.event-summary}
 Cyber Lucrezia is a regional exercise where military and civilian teams practice responding to cyber incidents. The National Guard and Wisconsin Cyber Response Team work with government, industry, and academic partners to strengthen the region's critical infrastructure.
 
-This independent field reference covers Windows tools and military terms you may encounter during the exercise.
+This independent field reference covers incident response runbooks, Windows event logs, common commands, Windows tools, and military terms you may encounter during the exercise.
 
 [Cyber Lucrezia 2026 exercise information](https://web.cvent.com/event/308242a5-18ab-48af-b47a-4f87d22711b4/summary)
 :::
@@ -12,6 +12,9 @@ This independent field reference covers Windows tools and military terms you may
 
 ## Find a reference
 
+- [DFIR runbooks](runbooks/index.qmd)
+- [Windows event logs](event-logs/index.qmd)
+- [DFIR cookbook](cookbook/index.qmd)
 - [Windows tool cheat sheets](tools/index.qmd)
 - [Army and Army National Guard ranks](military/ranks.qmd)
 - [Military acronyms](military/acronyms.qmd)

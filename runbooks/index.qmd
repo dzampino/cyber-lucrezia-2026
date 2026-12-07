@@ -1,0 +1,20 @@
+# DFIR runbooks
+
+A runbook is a short checklist for a common incident response task. Follow the steps in order, and write down what you did, when, and what you found.
+
+| Runbook | Use it to |
+| --- | --- |
+| [Build a network map](network-map.qmd) | Learn what computers, addresses, and services are on the network you defend. |
+| [Triage a suspicious computer](triage-computer.qmd) | Decide quickly whether a computer is compromised, and save evidence before it changes. |
+| [Investigate a suspicious account](suspicious-account.qmd) | Find out who created or changed an account, where it signed in, and what it can reach. |
+| [Collect and preserve event logs](collect-logs.qmd) | Copy event logs from a computer so you can examine them safely. |
+
+## Before you start
+
+- Make sure you are authorized to examine the computers and networks involved.
+- Keep an activity log: the time (with time zone), the computer, what you ran, and what you saw.
+- Work on copies of evidence when you can. Save output to a separate folder, such as `C:\Evidence`, or to a USB drive.
+- Tell your team lead before you take an action that changes a computer, such as disabling an account or disconnecting a network cable.
+- Collect volatile data first. Memory, running processes, and network connections disappear when a computer restarts.
+
+The commands for each step are in the [DFIR cookbook](../cookbook/index.qmd). The events to look for are in [Windows event logs](../event-logs/index.qmd).

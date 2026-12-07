@@ -8,12 +8,10 @@ Quick references for SOC analysts and incident responders. Every tool here is al
 | [Pktmon](pktmon.qmd) | Capture network traffic with the tool built into Windows. |
 | [Sysinternals](sysinternals.qmd) | Find suspicious processes, persistence, and connections on a running computer. |
 | [PowerShell](powershell.qmd) | Check processes, connections, accounts, and event logs. |
-| [Python](python.qmd) | Hash files, decode text, and pull details from logs. |
 | [CyberChef](cyberchef.qmd) | Decode obfuscated text and extract indicators. |
 | [Chainsaw](chainsaw.qmd) | Hunt through event logs with detection rules. |
 | [Magnet RAM Capture](magnet-ram-capture.qmd) | Capture a computer's memory. |
 | [MemProcFS](memprocfs.qmd) | Examine a memory capture as files and folders. |
-| [Ghidra](ghidra.qmd) | See what a program can do without running it. |
 | [Autopsy / The Sleuth Kit](autopsy-sleuth-kit.qmd) | Examine disk images, including deleted files. |
 | [Plaso / log2timeline](plaso.qmd) | Build one timeline from many sources. |
 | [Eric Zimmerman Tools](eric-zimmerman.qmd) | Turn Windows artifacts into CSV files you can filter. |

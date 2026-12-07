@@ -1,0 +1,99 @@
+# Files and system
+
+## Files changed in user folders in the last day
+
+```powershell
+Get-ChildItem C:\Users -Recurse -File -ErrorAction SilentlyContinue | Where-Object LastWriteTime -gt (Get-Date).AddDays(-1) | Select-Object LastWriteTime, FullName
+```
+
+## Programs and scripts added in the last 7 days
+
+Checks user folders, including `AppData`, `Downloads`, and `Public`, and `ProgramData`, where attackers often hide files:
+
+```powershell
+Get-ChildItem C:\Users, C:\ProgramData -Recurse -Include *.exe, *.dll, *.ps1, *.bat -ErrorAction SilentlyContinue | Where-Object LastWriteTime -gt (Get-Date).AddDays(-7) | Select-Object LastWriteTime, FullName
+```
+
+## Hash every file in a folder
+
+```powershell
+Get-ChildItem C:\Evidence\Suspect -File | Get-FileHash | Select-Object Hash, Path
+```
+
+## Check a file's signature
+
+```powershell
+Get-AuthenticodeSignature .\suspect.exe
+```
+
+`NotSigned` or `HashMismatch` deserves a closer look.
+
+## Files downloaded from the internet
+
+Windows marks downloaded files with a `Zone.Identifier` stream:
+
+```powershell
+Get-ChildItem C:\Users\*\Downloads\* -File | Get-Item -Stream Zone.Identifier -ErrorAction SilentlyContinue | Select-Object FileName
+```
+
+Show where one file came from:
+
+```powershell
+Get-Content .\suspect.exe -Stream Zone.Identifier
+```
+
+`HostUrl` is the download address, when Windows recorded it.
+
+## Last startup time
+
+```powershell
+(Get-CimInstance Win32_OperatingSystem).LastBootUpTime
+```
+
+## Installed programs
+
+```powershell
+Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object DisplayName | Select-Object DisplayName, DisplayVersion, InstallDate
+```
+
+Look for remote access tools and programs installed during the incident.
+
+## Installed updates
+
+```powershell
+Get-HotFix | Select-Object HotFixID, InstalledOn
+```
+
+## Defender detections
+
+```powershell
+Get-MpThreatDetection | Select-Object InitialDetectionTime, ThreatID, Resources
+```
+
+Show detection names:
+
+```powershell
+Get-MpThreat | Select-Object ThreatName, SeverityID
+```
+
+## Defender status and exclusions
+
+```powershell
+Get-MpComputerStatus | Select-Object RealTimeProtectionEnabled, AntivirusSignatureLastUpdated
+Get-MpPreference | Select-Object ExclusionPath, ExclusionProcess, ExclusionExtension
+```
+
+Exclusions for user or temporary folders are a common attacker trick.
+
+## Cleared event logs
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=1102} | Format-List TimeCreated, Message
+Get-WinEvent -FilterHashtable @{LogName='System'; Id=104} | Format-List TimeCreated, Message
+```
+
+## Logs that have events, largest first
+
+```powershell
+Get-WinEvent -ListLog * -ErrorAction SilentlyContinue | Where-Object RecordCount -gt 0 | Sort-Object RecordCount -Descending | Select-Object LogName, RecordCount
+```

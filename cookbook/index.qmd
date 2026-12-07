@@ -1,0 +1,23 @@
+# DFIR cookbook
+
+Ready-to-use PowerShell commands for common incident response questions, such as "Which accounts were created in the last 30 days?" Copy a command, change the name, date, or address, and run it.
+
+| Page | Questions it answers |
+| --- | --- |
+| [Accounts](accounts.qmd) | Which accounts are new, changed, privileged, locked, or unused? |
+| [Sign-ins](sign-ins.qmd) | Who signed in, from where, and who failed? |
+| [Processes and persistence](processes-persistence.qmd) | What is running, and what starts automatically? |
+| [Network](network.qmd) | What is this computer connected to, and what does it share? |
+| [Files and system](files-system.qmd) | What changed on disk, what is installed, and what did Defender find? |
+
+## How to use these commands
+
+- Open PowerShell with **Run as administrator**. Reading the Security log and seeing every process needs it.
+- Every command works in Windows PowerShell 5.1 and PowerShell 7, unless the recipe says otherwise.
+- To change the time range, change the number in `AddDays(-30)`. Use `AddHours(-4)` for hours.
+- To save results, add `| Export-Csv C:\Evidence\results.csv -NoTypeInformation` to the end of a command.
+- To read a saved `.evtx` file instead of the live log, replace `LogName='Security'` with `Path='C:\Evidence\Security.evtx'`.
+- Commands that start with `Get-AD` need the Active Directory module. Run them on a domain controller or a computer with the Remote Server Administration Tools.
+- If a command shows `No events were found that match the specified selection criteria`, nothing matched. Check that the matching audit setting is on; see [Reading Windows event logs](../event-logs/index.qmd).
+
+See [Events to look for](../event-logs/events-to-look-for.qmd) for what each event ID means.

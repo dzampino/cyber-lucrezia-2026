@@ -45,14 +45,6 @@
     ]
   },
   {
-    "title": "Complete and test Python 3+ chapter",
-    "body": "Own tools/python.qmd. Verify official documentation, installation and versions; add at least two tested examples and expected results. For GUI-only products use honest GUI/CLI distinction. Report any untested steps.",
-    "labels": [
-      "content",
-      "tools"
-    ]
-  },
-  {
     "title": "Complete and test CyberChef chapter",
     "body": "Own tools/cyberchef.qmd. Verify official documentation, installation and versions; add at least two tested examples and expected results. For GUI-only products use honest GUI/CLI distinction. Report any untested steps.",
     "labels": [
@@ -79,14 +71,6 @@
   {
     "title": "Complete and test MemProcFS chapter",
     "body": "Own tools/memprocfs.qmd. Verify official documentation, installation and versions; add at least two tested examples and expected results. For GUI-only products use honest GUI/CLI distinction. Report any untested steps.",
-    "labels": [
-      "content",
-      "tools"
-    ]
-  },
-  {
-    "title": "Complete and test Ghidra chapter",
-    "body": "Own tools/ghidra.qmd. Verify official documentation, installation and versions; add at least two tested examples and expected results. For GUI-only products use honest GUI/CLI distinction. Report any untested steps.",
     "labels": [
       "content",
       "tools"
