@@ -4,6 +4,7 @@ project:
 book:
   title: "Cyber Lucrezia 2026"
   subtitle: "Military Cyber Defense Reference"
+  favicon: assets/favicon.png
   repo-url: https://github.com/dzampino/cyber-lucrezia-2026
   repo-branch: main
   repo-actions: [source, issue]
