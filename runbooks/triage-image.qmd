@@ -1,0 +1,43 @@
+# Collect a triage image
+
+A triage image is a copy of the most useful forensic files from a computer: event logs, registry hives, evidence of program execution, file system metadata, and more. It takes minutes instead of the hours a full disk image needs, and is usually enough to tell what happened.
+
+Our standard collection is the `SANS_Triage` and `BasicCollection` target lists, plus Autoruns.
+
+## 1. Choose the tool
+
+| Situation | Use |
+| --- | --- |
+| You are at the computer, or can sign in to it remotely | [KAPE](../tools/kape.qmd) |
+| The computer has a Velociraptor client | [Velociraptor](../tools/velociraptor.qmd), collecting from the client |
+| Many computers, or computers you cannot reach directly | [Velociraptor](../tools/velociraptor.qmd), with a hunt or an offline collector |
+
+## 2. Prepare
+
+- Get approval from your team lead.
+- Decide whether you also need memory. If so, capture it first with [Magnet RAM Capture](../tools/magnet-ram-capture.qmd); a triage image does not include memory.
+- Have a USB drive or network share ready, with several gigabytes free per computer.
+- Start an entry in your activity log: computer name, time and time zone, and your name.
+
+## 3. Collect
+
+Follow the steps on the [KAPE](../tools/kape.qmd) or [Velociraptor](../tools/velociraptor.qmd) page. Select `!SANS_Triage` and `!BasicCollection` in KAPE, or `_SANS_Triage` and `_BasicCollection` in Velociraptor, plus Autoruns.
+
+## 4. Check and preserve
+
+1. Check the tool's log for errors, such as files that could not be copied.
+2. Hash the result (VHDX or zip file):
+
+```powershell
+Get-FileHash E:\Triage\PC01\*.vhdx
+```
+
+3. Record the hash, the file name, and where it is stored in your activity log.
+4. Keep the original file unchanged. Work on a copy.
+
+## 5. Examine
+
+- Review the Autoruns results first; they are quick to check for persistence.
+- Parse the event logs with [Chainsaw](../tools/chainsaw.qmd) or the [cookbook](../cookbook/index.qmd) commands, using the saved `.evtx` files.
+- Parse registry hives and execution evidence with [Eric Zimmerman Tools](../tools/eric-zimmerman.qmd).
+- Build a timeline with [Plaso](../tools/plaso.qmd) if you need to see everything in order.

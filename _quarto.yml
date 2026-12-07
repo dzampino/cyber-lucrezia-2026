@@ -23,6 +23,7 @@ book:
         - runbooks/triage-computer.qmd
         - runbooks/suspicious-account.qmd
         - runbooks/collect-logs.qmd
+        - runbooks/triage-image.qmd
     - part: "Windows event logs"
       chapters:
         - event-logs/index.qmd
@@ -49,6 +50,8 @@ book:
         - tools/autopsy-sleuth-kit.qmd
         - tools/plaso.qmd
         - tools/eric-zimmerman.qmd
+        - tools/kape.qmd
+        - tools/velociraptor.qmd
         - tools/nmap.qmd
 format:
   html:

@@ -1,0 +1,75 @@
+# KAPE
+
+KAPE (Kroll Artifact Parser and Extractor) copies the most useful forensic files from a Windows computer in a few minutes. These files include event logs, registry hives, and evidence of program execution. KAPE can also run programs, called modules, on the computer or on the copied files. Use it to make a triage image: a small, fast collection you can examine instead of a full disk image.
+
+KAPE has a command-line program (`kape.exe`) and a graphical program (`gkape.exe`) in the same folder. Both need administrator rights.
+
+## Our standard collection
+
+| Item | Type | What it collects |
+| --- | --- | --- |
+| `!SANS_Triage` | Target | A broad triage set: event logs, registry hives, evidence of execution, file system metadata, LNK files and jump lists, scheduled tasks, antivirus logs, browser and remote access tool artifacts, and more. |
+| `!BasicCollection` | Target | A smaller core set: event logs, registry hives, evidence of execution, file system metadata, PowerShell history, SRUM, USB device logs, and more. |
+| `SysInternals_Autoruns` | Module | Runs Autoruns on the live computer and saves every automatic start entry, with hashes and signatures, to a CSV file. |
+
+The two targets overlap. KAPE copies each file only once.
+
+## Before you start
+
+- Save output to a USB drive or network share, not to the computer you are collecting from. Writing to its own disk can overwrite deleted evidence.
+- Make sure the destination has enough free space. A triage collection is usually a few gigabytes, but can be much larger on busy servers.
+- Write down the computer name, the time, and who is collecting.
+
+## Collect with gkape
+
+1. Right-click `gkape.exe` in the KAPE folder and choose **Run as administrator**.
+2. Select **Use Target options**.
+3. Set **Target source** to `C:`.
+4. Set **Target destination** to a folder on your USB drive or share, such as `E:\Triage\%m\Targets`. `%m` becomes the computer name.
+5. In the **Targets** list, select `!SANS_Triage` and `!BasicCollection`. Type in the filter row at the top of the list to find them.
+6. Optional: under the container options, choose **VHDX** and enter the computer name as the base name. KAPE packs the copied files into one virtual disk file that you can mount read-only later.
+7. Select **Use Module options**.
+8. Set **Module destination** to a separate folder, such as `E:\Triage\%m\Modules`. Leave **Module source** empty.
+9. In the **Modules** list, select `SysInternals_Autoruns`.
+10. Check the command line shown at the bottom of the window, then select **Execute!**.
+11. When KAPE finishes, press any key to close its window.
+
+## Collect from the command line
+
+Open Command Prompt with **Run as administrator** in the KAPE folder. This command matches the gkape steps above:
+
+```cmd
+kape.exe --tsource C: --tdest E:\Triage\%m\Targets --target !SANS_Triage,!BasicCollection --vhdx PC01 --mdest E:\Triage\%m\Modules --module SysInternals_Autoruns
+```
+
+Replace `E:` with your USB drive or share, and `PC01` with the computer name. Remove `--vhdx PC01` to keep the copied files as a plain folder.
+
+| Switch | What it does |
+| --- | --- |
+| `--tsource C:` | Drive to collect from. |
+| `--tdest <folder>` | Where to copy the files. Created if it does not exist. |
+| `--target <names>` | Targets to collect, separated by commas with no spaces. |
+| `--vhdx <name>` | Pack the copied files into a VHDX file. `--zip <name>` makes a zip file instead. |
+| `--vss` | Also collect from Volume Shadow Copies. Slower, but can recover older versions of files. |
+| `--mdest <folder>` | Where to save module output. |
+| `--module <names>` | Modules to run, separated by commas with no spaces. |
+
+## What to look for in the results
+
+- **Targets folder:** the copied files, arranged in the same folder structure as on the computer (for example, `C\Windows\System32\winevt\Logs`). Examine them with [Eric Zimmerman Tools](eric-zimmerman.qmd), [Chainsaw](chainsaw.qmd), or [Plaso](plaso.qmd).
+- **Copy and skip logs:** log files in the destination folder that list every file KAPE copied, with hashes, and every file it skipped. Check them for errors, such as locked files that were not copied.
+- **Modules folder:** `Autoruns.csv` in the `Persistence` folder. Open it in Timeline Explorer or Excel. Review entries with no verified signer, files in user or temporary folders, and scheduled tasks or services you do not recognize.
+
+## Tips and limitations
+
+- KAPE copies files only. It does not capture memory; use [Magnet RAM Capture](magnet-ram-capture.qmd) first if you need memory.
+- Autoruns needs `autorunsc.exe` in the KAPE `Modules\bin` folder. If `Autoruns.csv` is missing or empty, check that folder.
+- Running KAPE changes the computer slightly, as any program does. Record when you ran it.
+- After the collection, hash the VHDX or zip file and record the hash. See [Collect and preserve event logs](../runbooks/collect-logs.qmd#hash-the-copies).
+
+The target, module, and switch names were checked against the KAPE documentation and the KapeFiles repository on December 7, 2026. KAPE was not run.
+
+## References
+
+- [KAPE documentation](https://ericzimmerman.github.io/KapeDocs/)
+- [KapeFiles: targets and modules](https://github.com/EricZimmerman/KapeFiles)
