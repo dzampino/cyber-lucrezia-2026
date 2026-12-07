@@ -12,7 +12,7 @@ For a local account:
 Get-LocalUser -Name jsmith | Select-Object *
 ```
 
-For a domain account (needs the Active Directory module):
+For a domain account (needs the Active Directory module; see [Install RSAT](../cookbook/index.qmd#install-the-active-directory-module-rsat)):
 
 ```powershell
 Get-ADUser jsmith -Properties * | Select-Object Name, Enabled, whenCreated, whenChanged, PasswordLastSet, LastLogonDate, MemberOf
