@@ -15,6 +15,8 @@ Quick references for SOC analysts and incident responders. Every tool here is al
 | [Autopsy / The Sleuth Kit](autopsy-sleuth-kit.qmd) | Examine disk images, including deleted files. |
 | [Plaso / log2timeline](plaso.qmd) | Build one timeline from many sources. |
 | [Eric Zimmerman Tools](eric-zimmerman.qmd) | Turn Windows artifacts into CSV files you can filter. |
+| [KAPE](kape.qmd) | Copy the key forensic files from a computer into a triage image. |
+| [Velociraptor](velociraptor.qmd) | Collect triage images from many computers over the network. |
 | [Nmap](nmap.qmd) | Find computers and services on a network you are authorized to scan. |
 
 Work on copies of evidence, and open suspicious files only on the analysis VM.

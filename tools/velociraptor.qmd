@@ -1,0 +1,77 @@
+# Velociraptor
+
+Velociraptor collects forensic data from many Windows computers at once. A Velociraptor server sends collection requests to a small client program on each computer and gathers the results. Velociraptor can also build an *offline collector*: a single program you run on a computer that has no client, which saves the results to a zip file.
+
+Use it to collect triage images from computers across the network without visiting each one. Velociraptor is used through its web interface; the steps below use the GUI.
+
+## Our standard collection
+
+Velociraptor uses the same target lists as [KAPE](kape.qmd), through these artifacts:
+
+| Artifact | Setting | What it collects |
+| --- | --- | --- |
+| `Windows.Triage.Targets` | **HighLevelTargets**: `_SANS_Triage` and `_BasicCollection` | The same files as the KAPE `!SANS_Triage` and `!BasicCollection` targets. |
+| `Windows.Sysinternals.Autoruns` | **All** (the default) | Every automatic start entry, from Autoruns. |
+
+## Collect from a computer with a client
+
+1. Sign in to the Velociraptor web interface.
+2. Type the computer name in the search box at the top and press **Enter**. Type `all` to list every client.
+3. Select the client ID of the computer. A green dot means it is online.
+4. Select **Collected Artifacts** in the left menu, then the **+** button (**New Collection**).
+5. On **Select Artifacts**, search for and select `Windows.Triage.Targets` and `Windows.Sysinternals.Autoruns`.
+6. On **Configure Parameters**, select `Windows.Triage.Targets`. Under **HighLevelTargets**, choose `_SANS_Triage` and `_BasicCollection`. Leave `Windows.Sysinternals.Autoruns` as it is.
+7. On **Specify Resources**, raise **Max Execution Time in Seconds** and **Max MB uploaded** if large collections have stopped early before.
+8. Select **Launch**.
+9. Wait until the collection's state shows it is finished. The **Overview** tab shows progress, and the **Results** tab shows Autoruns entries.
+
+To collect from many computers at once, create a hunt instead: select **Hunt Manager** in the left menu, then the **+** button, and follow the same artifact and parameter steps.
+
+### Download the results
+
+1. Select the finished collection.
+2. On the **Overview** tab, select **Prepare Download**.
+3. When the link appears under **Available Downloads**, select it to download the zip file.
+
+## Collect with an offline collector
+
+Use an offline collector when a computer has no Velociraptor client or cannot reach the server.
+
+### Build the collector
+
+1. Select **Server Artifacts** in the left menu, then the paper airplane button (**Build offline collector**).
+2. On **Select Artifacts**, select `Windows.Triage.Targets` and `Windows.Sysinternals.Autoruns`.
+3. On **Configure Parameters**, set **HighLevelTargets** to `_SANS_Triage` and `_BasicCollection`.
+4. On **Configure Collector**, set **Target Operating System** to Windows and **Collection Type** to **Zip Archive**. Optional: choose **Encryption** and set a password to protect the zip file.
+5. Select **Launch**. When the build finishes, open the **Uploaded Files** tab of the collection and download the collector program.
+
+### Run the collector
+
+1. Copy the collector program to a USB drive with enough free space.
+2. On the computer you are collecting from, open Command Prompt with **Run as administrator** and change to the USB drive.
+3. Type the collector program's file name and press **Enter**. Do not add any arguments; with arguments, it runs as a normal Velociraptor program instead of collecting.
+4. Wait for it to finish. It writes a `Collection-...zip` file and a log file with the same name to the folder it ran from.
+
+To review the results in the web interface, collect the `Server.Utils.ImportCollection` server artifact and point it at the zip file on the server.
+
+## What to look for in the results
+
+- The zip file keeps the copied files in their original folder structure. Examine them with [Eric Zimmerman Tools](eric-zimmerman.qmd), [Chainsaw](chainsaw.qmd), or [Plaso](plaso.qmd).
+- Zip files keep only one timestamp per file. The original timestamps are in the collection's metadata; the `Windows.KapeFiles.Extract` artifact restores them when it extracts the files.
+- Review Autoruns results for entries with no verified signer, files in user or temporary folders, and tasks or services you do not recognize.
+- Check the collection log for errors, such as files that could not be read.
+
+## Tips and limitations
+
+- The collection runs with full rights on the computer. Collect only from computers you are authorized to examine.
+- Large collections from many computers at once can slow the network. Start with a few computers.
+- Velociraptor does not capture memory with these artifacts. Use [Magnet RAM Capture](magnet-ram-capture.qmd) if you need memory.
+- Hash the downloaded zip file and record the hash.
+
+The artifact, parameter, and menu names were checked against the Velociraptor documentation and source for version 0.77 on December 7, 2026. No collections were run.
+
+## References
+
+- [Velociraptor documentation](https://docs.velociraptor.app/)
+- [Offline collections](https://docs.velociraptor.app/docs/deployment/offline_collections/)
+- [Exporting collections](https://docs.velociraptor.app/docs/file_collection/exporting/)
