@@ -17,6 +17,7 @@ Quick references for SOC analysts and incident responders. Every tool here is al
 | [Eric Zimmerman Tools](eric-zimmerman.qmd) | Turn Windows artifacts into CSV files you can filter. |
 | [KAPE](kape.qmd) | Copy the key forensic files from a computer into a triage image. |
 | [Velociraptor](velociraptor.qmd) | Collect triage images from many computers over the network. |
+| [Exchange 2013 mailbox search](exchange-2013.qmd) | Search every mailbox for phishing and copy the results to a hunt mailbox. |
 | [Security Onion](security-onion.qmd) | Review alerts, hunt through network and computer logs, and add detections. |
 | [Nmap](nmap.qmd) | Find computers and services on a network you are authorized to scan. |
 

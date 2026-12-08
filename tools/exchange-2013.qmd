@@ -1,0 +1,292 @@
+# Exchange 2013 mailbox search
+
+Exchange Server 2013 stores the organization's email. During an incident you can search every mailbox for a phishing message, a suspicious sender, or an attachment name, and copy what you find into one mailbox where you can read it safely.
+
+This page sets that up from the Windows hunt box, which is not joined to the domain:
+
+1. Create a hunt mailbox to receive copies of the messages you find.
+2. Open the hunt mailbox in Outlook.
+3. Connect PowerShell to Exchange with your credentials.
+4. Search the mailboxes and copy the results to a folder in the hunt mailbox.
+
+The examples use these names. Replace them with your own:
+
+| Example | What it stands for |
+| --- | --- |
+| `mail.corp.example.com` | The Exchange server's full name. |
+| `CORP` | The domain name. |
+| `CORP\analyst` | Your Exchange administrator account. |
+| `hunt` | The account that owns the hunt mailbox. |
+| `jdoe` | A user whose mailbox you are examining. |
+
+## Quick reference
+
+| Command | What it does |
+| --- | --- |
+| `Get-Mailbox -ResultSize Unlimited` | List every mailbox. |
+| `Search-Mailbox -SearchQuery '...' -EstimateResultOnly` | Count matching messages without copying them. |
+| `Search-Mailbox -SearchQuery '...' -TargetMailbox hunt -TargetFolder '...'` | Copy matching messages to a folder in the hunt mailbox. |
+| `-LogOnly -LogLevel Full` | Send a list of matching messages to the hunt mailbox without copying them. |
+| `Get-MessageTrackingLog` | Show who sent and received a message. |
+| `Get-InboxRule -Mailbox jdoe` | List a user's inbox rules. |
+
+## Before you start
+
+Your administrator account needs permission to search mailboxes. An Exchange administrator assigns it once, in the Exchange Management Shell or the remote session described below:
+
+```powershell
+New-ManagementRoleAssignment -Role "Mailbox Search" -User analyst
+```
+
+Close and reopen your PowerShell session after the role is assigned. Until then, `Search-Mailbox` is not available.
+
+The hunt box must use the domain's DNS servers so it can find `mail.corp.example.com`.
+
+## 1. Create the hunt mailbox
+
+The hunt mailbox receives copies of the messages you find. Use a dedicated account, such as `hunt`, that already exists in Active Directory. Do not copy suspicious messages into a real person's mailbox.
+
+### In the Exchange admin center
+
+1. In a browser, open `https://mail.corp.example.com/ecp` and sign in as `CORP\analyst`.
+2. Select **recipients**, then **mailboxes**.
+3. Select the **+** (**New**) button, then **User mailbox**.
+4. Select **Existing user**, then **Browse**. Choose the `hunt` account and select **OK**.
+5. Select **Save**.
+
+### In PowerShell
+
+After you [connect PowerShell to Exchange](#connect-powershell-to-exchange):
+
+```powershell
+Enable-Mailbox -Identity CORP\hunt
+```
+
+### Open another user's mailbox (optional)
+
+To read a user's mailbox directly instead of searching it, give your account **Full Access** to it. In the Exchange admin center, select the user's mailbox, then the pencil (**Edit**) button, then **mailbox delegation**. Under **Full Access**, select **+**, add your account, select **OK**, and then **Save**. In PowerShell:
+
+```powershell
+Add-MailboxPermission -Identity jdoe -User analyst -AccessRights FullAccess
+```
+
+The mailbox appears in your Outlook folder list after Outlook restarts. Get approval before you open a user's mailbox, and record that you did.
+
+## 2. Open the hunt mailbox in Outlook
+
+1. Close Outlook.
+2. Open **Control Panel**, search for **Mail**, and open **Mail (Microsoft Outlook)**.
+3. Select **Show Profiles**, then **Add**. Name the profile `Hunt` and select **OK**.
+4. Enter the hunt account's name, email address, and password, then select **Next**. Outlook finds the server on its own.
+5. When Windows asks for credentials, enter `CORP\hunt` and the password. Select **Remember my credentials**.
+6. Select **Finish**. Under **When starting Microsoft Outlook**, select **Prompt for a profile to be used**, then **OK**.
+7. Open Outlook and choose the **Hunt** profile.
+
+If Outlook cannot find the server, check that the hunt box uses the domain's DNS servers. If Outlook shows a certificate warning, check with your team lead before you continue.
+
+You can also read the hunt mailbox in a browser at `https://mail.corp.example.com/owa`. Sign in as `CORP\hunt`.
+
+Treat every copied message as dangerous. Do not open attachments or select links. Copy indicators from the message headers and text instead.
+
+## 3. Connect PowerShell to Exchange
+
+The hunt box does not have the Exchange tools installed. Instead, you open a remote session to the Exchange server and import its commands. Use Windows PowerShell 5.1 for these steps.
+
+Allow PowerShell to load the imported commands. Run this once, in PowerShell opened with **Run as administrator**:
+
+```powershell
+Set-ExecutionPolicy RemoteSigned
+```
+
+Then, in a normal PowerShell window, enter your credentials, connect, and import the Exchange commands:
+
+```powershell
+$cred = Get-Credential CORP\analyst
+$s = New-PSSession -ConfigurationName Microsoft.Exchange -ConnectionUri http://mail.corp.example.com/PowerShell/ -Authentication Kerberos -Credential $cred
+Import-PSSession $s -DisableNameChecking
+```
+
+Check that it worked:
+
+```powershell
+Get-Mailbox -Identity hunt
+```
+
+When you finish, close the session. Exchange allows only a few sessions per account, and closing the window without this step can leave a session open:
+
+```powershell
+Remove-PSSession $s
+```
+
+If the connection fails:
+
+- Use the server's full name, not its IP address. Kerberos needs the name.
+- Enter the account as `CORP\analyst`, with the domain.
+- Check that the hunt box uses the domain's DNS servers and can reach the server on port 80.
+- Ask an Exchange administrator to check that your account is allowed to use remote PowerShell.
+
+## 4. Search and copy mail
+
+Work in three steps: estimate, copy, then read.
+
+### Estimate first
+
+Count the matches in every mailbox without copying anything. Show only the mailboxes with matches:
+
+```powershell
+Get-Mailbox -ResultSize Unlimited | Search-Mailbox -SearchQuery 'subject:"Invoice overdue"' -EstimateResultOnly | Where-Object ResultItemsCount -gt 0 | Select-Object Identity, ResultItemsCount
+```
+
+If thousands of messages match, make the query more specific before you copy.
+
+### Copy the matches to the hunt mailbox
+
+```powershell
+Get-Mailbox -ResultSize Unlimited | Search-Mailbox -SearchQuery 'subject:"Invoice overdue"' -TargetMailbox hunt -TargetFolder "Invoice phish" -LogLevel Full
+```
+
+Exchange creates the **Invoice phish** folder in the hunt mailbox, with a subfolder for each mailbox that had matches. With `-LogLevel Full`, it also saves a log message listing every match. The original messages stay where they were.
+
+To search one mailbox, use its name instead of `Get-Mailbox`:
+
+```powershell
+Search-Mailbox -Identity jdoe -SearchQuery 'from:attacker@example.com' -TargetMailbox hunt -TargetFolder "jdoe - attacker"
+```
+
+To get only the list of matches without copying the messages, add `-LogOnly -LogLevel Full`.
+
+### Read the results
+
+Open the hunt mailbox in Outlook and expand the target folder. For each message, note:
+
+- The sender, the reply-to address, and the subject.
+- The time it arrived and the mailboxes that received it.
+- Links and attachment names. Do not open them.
+- The message headers: in Outlook, open the message and select **File** > **Properties**. Look at **Internet headers** for the sending servers and IP addresses.
+
+Search for each new indicator you find, such as another sender or link, and repeat.
+
+Do not use the `-DeleteContent` switch. It permanently deletes messages from users' mailboxes and is only for an approved cleanup.
+
+## Search query cheat sheet
+
+`Search-Mailbox` does not have a `-Filter` parameter. Use `-SearchQuery` to choose which messages to find, and `Get-Mailbox -Filter` to choose which mailboxes to search.
+
+Put the whole query in single quotes and any phrase inside it in double quotes, such as `'subject:"Invoice overdue"'`.
+
+### Messages: -SearchQuery
+
+| Query | Finds messages |
+| --- | --- |
+| `'invoice'` | With the word in the subject, body, or other indexed fields. |
+| `'"wire transfer"'` | With the exact phrase. |
+| `'from:attacker@example.com'` | From a sender. |
+| `'from:example.com'` | From anyone at a domain. |
+| `'to:jdoe@corp.example.com'` | Sent to a recipient. |
+| `'cc:jdoe@corp.example.com'` | With a recipient on the Cc line. Use `bcc:` for Bcc. |
+| `'participants:jdoe@corp.example.com'` | With the address in From, To, Cc, or Bcc. |
+| `'subject:"Invoice overdue"'` | With the phrase in the subject. |
+| `'subject:invoice*'` | With a subject word that starts with `invoice`. |
+| `'attachment:invoice.zip'` | With an attachment of that name. |
+| `'hasattachment:true'` | With any attachment. |
+| `'received>=2026-12-01 AND received<=2026-12-07'` | Received between two dates. Use `sent` for the date sent. |
+| `'kind:email'` | Email only, not meetings, contacts, or tasks. |
+| `'size>10000000'` | Larger than about 10 MB. |
+| `'importance:high'` | Marked high importance. |
+| `'"bit.ly"'` | Containing a link text, such as a link shortener. |
+
+Combine terms with `AND`, `OR`, and `NOT`, in capital letters. Lowercase `and` is searched as a word.
+
+| Query | Finds messages |
+| --- | --- |
+| `'from:example.com AND hasattachment:true'` | From the domain, with an attachment. |
+| `'subject:invoice AND received>=2026-12-01'` | With the word in the subject, received on or after the date. |
+| `'from:example.com AND NOT to:hunt@corp.example.com'` | From the domain, except messages to the hunt mailbox. |
+| `'(subject:invoice OR subject:payment) AND hasattachment:true'` | With either word in the subject, with an attachment. |
+
+### Mailboxes: Get-Mailbox -Filter
+
+Put the whole filter in double quotes and the value in single quotes. Then pipe the mailboxes to `Search-Mailbox`.
+
+| Filter | Selects mailboxes |
+| --- | --- |
+| `Get-Mailbox -Filter "Name -like 'j*'"` | Whose name starts with `j`. |
+| `Get-Mailbox -Filter "DisplayName -like '*Finance*'"` | With `Finance` in the display name. |
+| `Get-Mailbox -Filter "Office -eq 'Madison'"` | With that office. |
+| `Get-Mailbox -Filter "RecipientTypeDetails -eq 'SharedMailbox'"` | That are shared mailboxes. |
+| `Get-Mailbox -Filter "WhenCreated -gt '12/1/2026'"` | Created after a date. |
+| `Get-Mailbox -OrganizationalUnit "corp.example.com/Finance"` | In an Active Directory OU. This is a parameter, not a filter. |
+
+Example: search only the finance mailboxes.
+
+```powershell
+Get-Mailbox -Filter "DisplayName -like '*Finance*'" | Search-Mailbox -SearchQuery 'from:example.com' -TargetMailbox hunt -TargetFolder "Finance - example.com"
+```
+
+## Other hunting checks
+
+These commands are read-only. Run them in the same remote session.
+
+Find who sent and received messages from a sender, across all Exchange servers:
+
+```powershell
+Get-TransportService | Get-MessageTrackingLog -Sender attacker@example.com -Start "12/1/2026" -ResultSize Unlimited | Select-Object Timestamp, EventId, Sender, Recipients, MessageSubject
+```
+
+Find messages by subject:
+
+```powershell
+Get-TransportService | Get-MessageTrackingLog -MessageSubject "Invoice overdue" -ResultSize Unlimited | Select-Object Timestamp, EventId, Sender, Recipients
+```
+
+List a user's inbox rules. Attackers create rules to forward mail or hide replies:
+
+```powershell
+Get-InboxRule -Mailbox jdoe | Select-Object Name, Enabled, ForwardTo, RedirectTo, DeleteMessage, MoveToFolder
+```
+
+List mailboxes that forward mail to another address:
+
+```powershell
+Get-Mailbox -ResultSize Unlimited | Where-Object { $_.ForwardingSmtpAddress -or $_.ForwardingAddress } | Select-Object Name, ForwardingSmtpAddress, ForwardingAddress
+```
+
+List who has access to a mailbox:
+
+```powershell
+Get-MailboxPermission -Identity jdoe | Where-Object IsInherited -eq $false
+```
+
+## What to look for in the results
+
+- The same message in many mailboxes: a phishing campaign. Check which users opened it or replied.
+- Messages sent from an internal account to many people, especially with links or attachments: the account may be compromised.
+- Sender names that look internal but come from an outside domain, or a reply-to address that differs from the sender.
+- Attachment types that run code, such as `.iso`, `.zip`, `.html`, `.js`, `.lnk`, or Office files with macros.
+- Inbox rules that forward mail outside the organization, delete messages, or move them to rarely used folders.
+- Mailbox forwarding addresses or Full Access permissions no one can explain.
+
+## Tips and limitations
+
+- Estimate before you copy. A broad search of every mailbox can copy thousands of messages and slow the server.
+- `Search-Mailbox` returns at most 10,000 messages per mailbox. Narrow the query if you reach that number.
+- It searches deleted items by default, and searches archive mailboxes unless you add `-DoNotIncludeArchive`.
+- It only finds what Exchange has indexed. Add `-IncludeUnsearchableItems` to include items it could not index, such as some encrypted messages.
+- Wildcards work only at the end of a word: `invoice*` works, `*voice` does not.
+- If a date search returns nothing, try the server's date format, such as `received>=12/01/2026`.
+- Message tracking logs are kept for 30 days by default.
+- Record each search command, the time you ran it, and the number of results in your notes or case.
+- Searching mailboxes exposes personal email. Search only for what the incident requires.
+
+The cmdlets, parameters, and examples were checked against Microsoft's Exchange PowerShell documentation on December 8, 2026. They were not tested on an Exchange 2013 server.
+
+## References
+
+- [Search-Mailbox](https://learn.microsoft.com/en-us/powershell/module/exchange/search-mailbox)
+- [Connect to Exchange servers using remote PowerShell](https://learn.microsoft.com/en-us/powershell/exchange/connect-to-exchange-servers-using-remote-powershell)
+- [Get-Mailbox](https://learn.microsoft.com/en-us/powershell/module/exchange/get-mailbox)
+- [Filterable properties for the Filter parameter](https://learn.microsoft.com/en-us/powershell/exchange/filter-properties)
+- [Get-MessageTrackingLog](https://learn.microsoft.com/en-us/powershell/module/exchange/get-messagetrackinglog)
+- [Get-InboxRule](https://learn.microsoft.com/en-us/powershell/module/exchange/get-inboxrule)
+- [Add-MailboxPermission](https://learn.microsoft.com/en-us/powershell/module/exchange/add-mailboxpermission)
+- [Enable-Mailbox](https://learn.microsoft.com/en-us/powershell/module/exchange/enable-mailbox)
