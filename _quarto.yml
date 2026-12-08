@@ -53,6 +53,7 @@ book:
         - tools/eric-zimmerman.qmd
         - tools/kape.qmd
         - tools/velociraptor.qmd
+        - tools/exchange-2013.qmd
         - tools/nmap.qmd
 format:
   html:
