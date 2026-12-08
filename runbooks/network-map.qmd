@@ -22,17 +22,39 @@ Show your address, subnet, default gateway, and DNS servers:
 ipconfig /all
 ```
 
+- `ipconfig /all`: show every network setting, including addresses, the default gateway, and DNS servers.
+
 Show the routes your computer knows. Other networks listed here may also need mapping:
 
 ```powershell
 Get-NetRoute -AddressFamily IPv4 | Select-Object DestinationPrefix, NextHop, InterfaceAlias
 ```
 
+- `Get-NetRoute`: show the routing table.
+- `-AddressFamily IPv4`: IPv4 routes only.
+- `| Select-Object DestinationPrefix, NextHop, InterfaceAlias`: show the network, the router used to reach it, and the network adapter.
+
 Show computers your computer has recently talked to on the local network:
 
 ```powershell
 Get-NetNeighbor -AddressFamily IPv4 -State Reachable,Stale | Select-Object IPAddress, LinkLayerAddress
 ```
+
+- `Get-NetNeighbor -AddressFamily IPv4`: show the neighbor (ARP) cache for IPv4.
+- `-State Reachable,Stale`: entries that answered recently or a while ago.
+- `| Select-Object IPAddress, LinkLayerAddress`: show the IP address and hardware (MAC) address.
+
+**Linux:** the same three views:
+
+```bash
+ip addr
+ip route
+ip neigh
+```
+
+- `ip addr`: show each network interface and its addresses.
+- `ip route`: show the routing table. The `default via` line is the default gateway.
+- `ip neigh`: show the neighbor (ARP) cache.
 
 ## 3. List computers from Active Directory
 
@@ -41,6 +63,10 @@ If the network has a domain, ask the domain for its computer list. This needs th
 ```powershell
 Get-ADComputer -Filter * -Properties IPv4Address, OperatingSystem, LastLogonDate | Select-Object Name, IPv4Address, OperatingSystem, LastLogonDate
 ```
+
+- `Get-ADComputer -Filter *`: get every computer account in the domain.
+- `-Properties IPv4Address, OperatingSystem, LastLogonDate`: also get the address, operating system, and last sign-in, which are not included by default.
+- `| Select-Object ...`: show those columns with the computer name.
 
 Computers with an old `LastLogonDate` may be turned off or gone.
 
@@ -52,6 +78,13 @@ Find which addresses answer in each authorized range. Use the ranges from step 1
 nmap -sn 10.0.0.0/24 -oA hosts
 ```
 
+- `nmap`: the network scanner.
+- `-sn`: find live computers only; do not scan ports.
+- `10.0.0.0/24`: the range to scan, here `10.0.0.0` to `10.0.0.255`. Change it.
+- `-oA hosts`: save the results in three formats, as files that start with `hosts`.
+
+The same command works on Linux. Start it with `sudo` there, so Nmap can use more reliable ways to find computers.
+
 Add each address that answers to your table. Some computers block pings and do not show up; compare with the Active Directory list.
 
 ## 5. Find services
@@ -61,6 +94,14 @@ Scan the live computers for common ports and identify the services:
 ```powershell
 nmap -sV --top-ports 100 --open 10.0.0.0/24 -oA services
 ```
+
+- `-sV`: identify the program and version behind each open port.
+- `--top-ports 100`: scan the 100 most common ports.
+- `--open`: show only open ports.
+- `10.0.0.0/24`: the range to scan.
+- `-oA services`: save the results as files that start with `services`.
+
+On Linux, run the same command with `sudo`.
 
 Record the open ports for each computer. They tell you its role:
 

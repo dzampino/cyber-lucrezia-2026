@@ -2,7 +2,7 @@
 
 Use this runbook when an account was created unexpectedly, was added to an administrator group, or signed in from somewhere unusual. The goal is to find out what the account is, who changed it, where it signed in, and what it did.
 
-Run these steps on the computer where the account lives: the domain controller for a domain account, or the computer itself for a local account. Open PowerShell with **Run as administrator**.
+Run these steps on the computer where the account lives: the domain controller for a domain account, or the computer itself for a local account. On Windows, open PowerShell with **Run as administrator**. On Linux, open a terminal; commands that start with `sudo` run as administrator.
 
 ## 1. Describe the account
 
@@ -12,13 +12,30 @@ For a local account:
 Get-LocalUser -Name jsmith | Select-Object *
 ```
 
+- `Get-LocalUser -Name jsmith`: get the local account `jsmith`. Change the name.
+- `| Select-Object *`: show every property of the account, not only the default few.
+
 For a domain account (needs the Active Directory module; see [Install RSAT](../cookbook/index.qmd#install-the-active-directory-module-rsat)):
 
 ```powershell
 Get-ADUser jsmith -Properties * | Select-Object Name, Enabled, whenCreated, whenChanged, PasswordLastSet, LastLogonDate, MemberOf
 ```
 
+- `Get-ADUser jsmith`: get the domain account `jsmith`.
+- `-Properties *`: get every property, not only the default few.
+- `| Select-Object ...`: show whether it is enabled, when it was created and changed, when its password was set, its last sign-in, and its groups (`MemberOf`).
+
 Note when it was created, when its password was last set, and which groups it belongs to.
+
+For a Linux account:
+
+```bash
+id jsmith
+sudo chage -l jsmith
+```
+
+- `id jsmith`: show the account's user ID and every group it belongs to.
+- `sudo chage -l jsmith`: show when its password was last changed and when it expires. `sudo` runs it as administrator.
 
 ## 2. Find who created or changed it
 
@@ -36,13 +53,39 @@ Look for these Security events. The message shows the account that made the chan
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4720,4722,4724,4738,4728,4732,4756} | Where-Object Message -like '*jsmith*' | Format-List TimeCreated, Id, Message
 ```
 
+- `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=...}`: read the Security log events with the IDs in the table.
+- `| Where-Object Message -like '*jsmith*'`: keep events whose text contains `jsmith`. The `*` on each side matches any text before and after.
+- `| Format-List TimeCreated, Id, Message`: show the time, event ID, and full text of each event.
+
 Then investigate the **Subject** account the same way.
+
+On Linux, search the authentication log for the account name:
+
+```bash
+sudo grep jsmith /var/log/auth.log
+```
+
+- `grep jsmith`: show the log lines that contain the account name, including when it was created (`useradd`), added to groups (`usermod`), signed in, and used `sudo`.
+- `/var/log/auth.log`: the authentication log. On Red Hat-based systems, use `/var/log/secure`.
 
 ## 3. Find where it signed in
 
 ```powershell
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624,4625} | Where-Object Message -like '*jsmith*' | Format-List TimeCreated, Id, Message
 ```
+
+- `Id=4624,4625`: successful and failed sign-ins.
+- The other parts work as in the previous command.
+
+On Linux:
+
+```bash
+last -i jsmith
+```
+
+- `last`: list sign-ins, newest first.
+- `-i`: show the source as an IP address.
+- `jsmith`: only this account.
 
 In each event, note the **Logon Type**, **Workstation Name**, and **Source Network Address**. Type 10 is Remote Desktop and type 3 is a network sign-in, such as a file share. The [logon types table](../event-logs/events-to-look-for.qmd#logon-types) explains the rest.
 

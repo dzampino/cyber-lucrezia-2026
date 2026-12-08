@@ -6,11 +6,44 @@
 ipconfig /all
 ```
 
+- `ipconfig`: show the network settings.
+- `/all`: show every detail, including hardware (MAC) addresses, the default gateway, the DNS servers, and DHCP.
+
+**Linux:**
+
+```bash
+ip addr
+ip route
+cat /etc/resolv.conf
+```
+
+- `ip addr`: show each network interface with its IP and hardware addresses.
+- `ip route`: show the routing table. The `default via` line is the default gateway.
+- `cat /etc/resolv.conf`: show the DNS settings. `nameserver` lines are the DNS servers. On systems that use `systemd-resolved`, this may show only `127.0.0.53`; run `resolvectl status` to see the real servers.
+
 ## Established connections with process names
 
 ```powershell
 Get-NetTCPConnection -State Established | Select-Object RemoteAddress, RemotePort, OwningProcess, @{n='Process';e={(Get-Process -Id $_.OwningProcess).Name}}
 ```
+
+- `Get-NetTCPConnection`: list TCP connections.
+- `-State Established`: only open connections.
+- `Select-Object RemoteAddress, RemotePort, OwningProcess`: show the other computer's address and port, and the ID of the local process.
+- `@{n='Process';e={(Get-Process -Id $_.OwningProcess).Name}}`: add a column named `Process` with the name of the process that owns the connection.
+
+**Linux:**
+
+```bash
+sudo ss -tnp state established
+```
+
+- `sudo`: run as administrator, needed to see every process's name.
+- `ss`: show network connections (sockets).
+- `-t`: TCP only.
+- `-n`: show numbers, not names, for addresses and ports. This is faster and avoids DNS lookups.
+- `-p`: show the process that owns each connection.
+- `state established`: only open connections.
 
 ## Listening ports with process names
 
@@ -18,13 +51,33 @@ Get-NetTCPConnection -State Established | Select-Object RemoteAddress, RemotePor
 Get-NetTCPConnection -State Listen | Select-Object LocalAddress, LocalPort, OwningProcess, @{n='Process';e={(Get-Process -Id $_.OwningProcess).Name}}
 ```
 
+- `-State Listen`: only ports waiting for incoming connections.
+- `LocalAddress, LocalPort`: the local address and port it listens on.
+- The other parts work as in the previous command.
+
 Ports listening on `0.0.0.0` or `::` accept connections from other computers.
+
+**Linux:**
+
+```bash
+sudo ss -tlnp
+```
+
+- `-l`: only listening ports.
+- `-t`, `-n`, `-p`: TCP only, numbers only, and show the process, as above. Add `-u` to include UDP.
+
+On Linux, `0.0.0.0`, `[::]`, and `*` mean every address; `127.0.0.1` means this computer only.
 
 ## Names this computer recently looked up
 
 ```powershell
 Get-DnsClientCache | Select-Object Entry, Data
 ```
+
+- `Get-DnsClientCache`: show the DNS names Windows has looked up recently and still remembers.
+- `| Select-Object Entry, Data`: show the name and the address it resolved to.
+
+Most Linux systems do not keep a DNS cache you can list. Check the DNS logs on the DNS server or in [Security Onion](../tools/security-onion.qmd) instead.
 
 ## Nearby computers
 
@@ -34,6 +87,19 @@ Computers this one recently talked to on the local network:
 Get-NetNeighbor -AddressFamily IPv4 -State Reachable,Stale | Select-Object IPAddress, LinkLayerAddress
 ```
 
+- `Get-NetNeighbor`: show the neighbor (ARP) cache, which maps IP addresses to hardware addresses.
+- `-AddressFamily IPv4`: IPv4 addresses only.
+- `-State Reachable,Stale`: entries that answered recently or a while ago. This skips placeholder entries.
+- `| Select-Object IPAddress, LinkLayerAddress`: show the IP address and hardware (MAC) address.
+
+**Linux:**
+
+```bash
+ip neigh
+```
+
+- `ip neigh`: show the neighbor (ARP) cache.
+
 ## Hosts file
 
 Entries here override DNS. Attackers sometimes add entries to redirect traffic:
@@ -42,11 +108,24 @@ Entries here override DNS. Attackers sometimes add entries to redirect traffic:
 Get-Content C:\Windows\System32\drivers\etc\hosts
 ```
 
+- `Get-Content`: show the contents of a file.
+
+**Linux:**
+
+```bash
+cat /etc/hosts
+```
+
+- `cat`: show the contents of a file.
+
 ## Shared folders
 
 ```powershell
 Get-SmbShare | Select-Object Name, Path
 ```
+
+- `Get-SmbShare`: list the folders this computer shares.
+- `| Select-Object Name, Path`: show the share name and the folder it shares.
 
 `ADMIN$`, `C$`, and `IPC$` are normal. Look for other shares nobody expected.
 
@@ -56,11 +135,37 @@ Get-SmbShare | Select-Object Name, Path
 Get-SmbSession | Select-Object ClientComputerName, ClientUserName
 ```
 
+- `Get-SmbSession`: list the computers connected to this computer's shares.
+- `| Select-Object ClientComputerName, ClientUserName`: show the connected computer and account.
+
 ## Firewall rules that allow incoming connections
 
 ```powershell
 Get-NetFirewallRule -Enabled True -Direction Inbound -Action Allow | Select-Object DisplayName, Profile
 ```
+
+- `Get-NetFirewallRule`: list Windows Firewall rules.
+- `-Enabled True`: only rules that are turned on.
+- `-Direction Inbound`: only rules for incoming connections.
+- `-Action Allow`: only rules that allow traffic.
+- `| Select-Object DisplayName, Profile`: show the rule name and the network profiles (Domain, Private, Public) it applies to.
+
+**Linux:** Ubuntu usually uses `ufw`:
+
+```bash
+sudo ufw status verbose
+```
+
+- `ufw status`: show whether the firewall is on and list its rules.
+- `verbose`: also show the default policies, such as `deny (incoming)`.
+
+Red Hat-based systems usually use `firewalld`:
+
+```bash
+sudo firewall-cmd --list-all
+```
+
+- `firewall-cmd --list-all`: list the allowed services and ports for the active zone.
 
 ## Test whether a port is reachable
 
@@ -68,4 +173,24 @@ Get-NetFirewallRule -Enabled True -Direction Inbound -Action Allow | Select-Obje
 Test-NetConnection 10.0.0.10 -Port 445
 ```
 
+- `Test-NetConnection 10.0.0.10`: test the connection to this address. Change it.
+- `-Port 445`: try to connect to this TCP port. `TcpTestSucceeded : True` means the port is open.
+
+**Linux:**
+
+```bash
+nc -zv 10.0.0.10 445
+```
+
+- `nc`: netcat, a tool that makes network connections.
+- `-z`: only check whether the port is open; send no data.
+- `-v`: verbose: say whether the connection succeeded.
+- `10.0.0.10 445`: the address and port to test.
+
 To map the whole network, see [Build a network map](../runbooks/network-map.qmd).
+
+## References
+
+- [Get-NetTCPConnection](https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection)
+- [Test-NetConnection](https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection)
+- [ip](https://manpages.ubuntu.com/manpages/noble/man8/ip.8.html) and [ss](https://manpages.ubuntu.com/manpages/noble/man8/ss.8.html) manual pages

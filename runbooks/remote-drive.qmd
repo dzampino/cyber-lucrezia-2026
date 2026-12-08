@@ -29,15 +29,26 @@ Other drives work the same way: `D$` for `D:`, and so on.
 net use \\pc01.corp.example.com\C$ * /user:CORP\analyst
 ```
 
+- `net use`: connect to a shared folder.
+- `\\pc01.corp.example.com\C$`: the computer and share. `\\` starts a network path.
+- `*`: ask for the password instead of typing it on the command line, where others could see it.
+- `/user:CORP\analyst`: the domain and account to connect as.
+
+List a folder on the share:
+
 ```cmd
 dir \\pc01.corp.example.com\C$\Users
 ```
+
+- `dir`: list the files and folders in a folder, here the `Users` folder on the remote computer.
 
 Disconnect when you finish:
 
 ```cmd
 net use \\pc01.corp.example.com\C$ /delete
 ```
+
+- `/delete`: close the connection. `net use * /delete` closes every connection.
 
 ### If it does not work
 
@@ -55,11 +66,25 @@ Mounting makes a Windows share appear as a folder on the Ubuntu computer. The `c
    sudo mkdir -p /mnt/pc01
    ```
 
+   - `sudo`: run as administrator.
+   - `mkdir`: make a folder.
+   - `-p`: also make any missing parent folders, and do not complain if the folder already exists.
+   - `/mnt/pc01`: the folder to make.
+
 2. Mount the share read-only. Enter the password when asked:
 
    ```bash
    sudo mount -t cifs '//pc01.corp.example.com/C$' /mnt/pc01 -o ro,username=analyst,domain=CORP
    ```
+
+   - `mount`: attach a file system to a folder.
+   - `-t cifs`: the file system is a Windows (SMB) share.
+   - `'//pc01.corp.example.com/C$'`: the computer and share, with forward slashes.
+   - `/mnt/pc01`: the folder where the share appears.
+   - `-o`: options, separated by commas with no spaces.
+   - `ro`: read-only.
+   - `username=analyst`: the account to connect as.
+   - `domain=CORP`: the account's domain.
 
 3. Browse the files:
 
@@ -67,11 +92,16 @@ Mounting makes a Windows share appear as a folder on the Ubuntu computer. The `c
    ls /mnt/pc01/Users
    ```
 
+   - `ls`: list the files and folders in a folder, here the remote computer's `Users` folder.
+
 4. Unmount when you finish:
 
    ```bash
    sudo umount /mnt/pc01
    ```
+
+   - `umount`: detach the share from the folder. Note the spelling: `umount`, not `unmount`.
+
 
 Keep the single quotes around the share path; without them, the shell can treat `$` as the start of a variable. The `ro` option mounts the share read-only, so you cannot change evidence by mistake. To copy files onto the share, remove `ro,` from the options.
 

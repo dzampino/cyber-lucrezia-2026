@@ -2,7 +2,7 @@
 
 Use this runbook when an alert or a user report points to one computer. The goal is to decide quickly whether it is compromised, and to save evidence before it changes. Do not restart or shut down the computer unless your team lead tells you to; that erases memory and network connections.
 
-Open PowerShell with **Run as administrator**. Save output to an evidence folder, not the user's folders.
+On Windows, open PowerShell with **Run as administrator**. On Linux, open a terminal; commands that start with `sudo` run as administrator. Save output to an evidence folder, not the user's folders.
 
 ## 1. Write down the basics
 
@@ -17,6 +17,22 @@ Get-Date
 (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
 ```
 
+- `hostname`: show the computer's name.
+- `Get-Date`: show the current date and time on this computer. Compare it with your own clock; a wrong clock shifts every timestamp in its logs.
+- `(Get-CimInstance Win32_OperatingSystem).LastBootUpTime`: show when the computer last started.
+
+**Linux:**
+
+```bash
+hostname
+date
+uptime -s
+```
+
+- `hostname`: show the computer's name.
+- `date`: show the current date, time, and time zone.
+- `uptime -s`: show when the system last started.
+
 ## 2. Capture memory, if your team needs it
 
 Capture memory before you run many other tools, because each tool changes memory. See [Magnet RAM Capture](../tools/magnet-ram-capture.qmd). Ask your team lead first.
@@ -26,6 +42,20 @@ Capture memory before you run many other tools, because each tool changes memory
 ```powershell
 Get-CimInstance Win32_Process | Select-Object ProcessId, ParentProcessId, Name, CommandLine | Export-Csv C:\Evidence\processes.csv -NoTypeInformation
 ```
+
+- `Get-CimInstance Win32_Process`: list every running process.
+- `| Select-Object ProcessId, ParentProcessId, Name, CommandLine`: keep the process ID, the ID of the process that started it, its name, and the full command it was started with.
+- `| Export-Csv C:\Evidence\processes.csv`: save the list to a CSV file. Change the path to your evidence folder.
+- `-NoTypeInformation`: leave out a type line that Windows PowerShell 5.1 adds at the top of the file.
+
+**Linux:**
+
+```bash
+ps -ef > /cases/processes.txt
+```
+
+- `ps -ef`: list every process (`-e`) in full format (`-f`), with the parent process ID (`PPID`) and the full command line.
+- `> /cases/processes.txt`: save the output to a file instead of showing it. Change the path to your evidence folder.
 
 Look for:
 
@@ -42,6 +72,20 @@ Process Explorer in [Sysinternals](../tools/sysinternals.qmd) shows the same inf
 Get-NetTCPConnection -State Established | Select-Object RemoteAddress, RemotePort, OwningProcess, @{n='Process';e={(Get-Process -Id $_.OwningProcess).Name}}
 ```
 
+- `Get-NetTCPConnection -State Established`: list open TCP connections.
+- `Select-Object RemoteAddress, RemotePort, OwningProcess`: show the other computer's address and port, and the ID of the local process.
+- `@{n='Process';e={(Get-Process -Id $_.OwningProcess).Name}}`: add a column named `Process` with the name of the process that owns the connection.
+
+**Linux:**
+
+```bash
+sudo ss -tnp state established
+```
+
+- `ss`: show network connections.
+- `-t`: TCP only. `-n`: show numbers instead of names. `-p`: show the process that owns each connection.
+- `state established`: only open connections.
+
 Look for connections to unknown outside addresses, unusual ports, and programs that should not use the network. Compare addresses with your [network map](network-map.qmd).
 
 ## 5. Check persistence
@@ -49,6 +93,7 @@ Look for connections to unknown outside addresses, unusual ports, and programs t
 Attackers make their programs start again after a restart. Check the most common places:
 
 - Run keys, scheduled tasks, services, and startup folders. See [Processes and persistence](../cookbook/processes-persistence.qmd).
+- On Linux: cron jobs, systemd services and timers, and SSH keys, on the same page.
 - Autoruns in [Sysinternals](../tools/sysinternals.qmd) checks every location at once.
 
 ## 6. Check accounts and sign-ins
@@ -59,6 +104,8 @@ Attackers make their programs start again after a restart. Check the most common
 ## 7. Check event logs
 
 Look at the last 24 to 48 hours for the events in [Events to look for](../event-logs/events-to-look-for.qmd). Pay attention to cleared logs (1102 or 104), new services (7045), new scheduled tasks (4698), and PowerShell script blocks (4104).
+
+On Linux, read the authentication log (`/var/log/auth.log` on Ubuntu, `/var/log/secure` on Red Hat-based systems) for sign-ins, `sudo` use, and new accounts. See [Sign-ins](../cookbook/sign-ins.qmd).
 
 ## 8. Save the logs
 
