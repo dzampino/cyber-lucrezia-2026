@@ -2,7 +2,11 @@
 ![](assets/cyber-lucrezia-2026.jpg){.event-logo fig-alt="Cyber Lucrezia 2026 shield logo"}
 
 ::: {.event-summary}
-Cyber Lucrezia is a regional exercise where military and civilian teams practice responding to cyber incidents. The National Guard and Wisconsin Cyber Response Team work with government, industry, and academic partners to strengthen the region's critical infrastructure.
+Cyber Lucrezia is a FEMA Region 5 annual cyber exercise that brings military and civilian cyber defenders together to practice a unified response to a realistic cyber incident affecting both information technology (IT) and operational technology (OT) systems.
+
+Hosted in partnership with the Wisconsin Cyber Response Team, Wisconsin Emergency Management, and National Guard forces from across the region, the exercise strengthens the state–military partnership and builds readiness that directly supports the National Security Strategy.
+
+Participants train on the Persistent Cyber Training Environment (PCTE)—a joint capability of U.S. Cyber Command—so that when a real incident occurs, military and civilian responders already know how to work together.
 
 This independent field reference covers incident response runbooks, Windows event logs, common commands, Windows tools, and military terms you may encounter during the exercise.
 
