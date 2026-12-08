@@ -54,6 +54,7 @@ book:
         - tools/kape.qmd
         - tools/velociraptor.qmd
         - tools/exchange-2013.qmd
+        - tools/security-onion.qmd
         - tools/nmap.qmd
 format:
   html:
