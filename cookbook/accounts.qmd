@@ -8,7 +8,25 @@ Run on the computer itself. Event 4720 shows who created each account:
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4720; StartTime=(Get-Date).AddDays(-30)} | Format-List TimeCreated, Message
 ```
 
+- `Get-WinEvent`: read events from an event log.
+- `-FilterHashtable @{...}`: return only events that match every setting inside the braces.
+- `LogName='Security'`: read the Security log.
+- `Id=4720`: only event 4720, "a user account was created".
+- `StartTime=(Get-Date).AddDays(-30)`: only events from the last 30 days. `Get-Date` is now; `.AddDays(-30)` goes back 30 days.
+- `| Format-List TimeCreated, Message`: show each event as a list with its time and full text.
+
 On a domain controller, the same command lists new domain accounts.
+
+**Linux:** Linux records new accounts in the authentication log.
+
+```bash
+sudo grep -E "new user|new group" /var/log/auth.log
+```
+
+- `sudo`: run the command as administrator (root). The log can only be read by administrators.
+- `grep`: show lines that contain the text.
+- `-E "new user|new group"`: the text to find. `-E` allows `|`, which means "or".
+- `/var/log/auth.log`: the authentication log. On Red Hat-based systems, use `/var/log/secure`.
 
 ## Domain accounts created in the last 30 days
 
@@ -16,11 +34,21 @@ On a domain controller, the same command lists new domain accounts.
 Get-ADUser -Filter * -Properties whenCreated | Where-Object whenCreated -gt (Get-Date).AddDays(-30) | Select-Object Name, SamAccountName, whenCreated
 ```
 
+- `Get-ADUser`: get user accounts from Active Directory.
+- `-Filter *`: get every user.
+- `-Properties whenCreated`: also get the creation date, which is not included by default.
+- `| Where-Object whenCreated -gt (Get-Date).AddDays(-30)`: keep only accounts created after 30 days ago. `-gt` means "greater than" (later than).
+- `| Select-Object Name, SamAccountName, whenCreated`: show only these columns. `SamAccountName` is the sign-in name.
+
 ## Domain accounts changed in the last 7 days
 
 ```powershell
 Get-ADUser -Filter * -Properties whenChanged | Where-Object whenChanged -gt (Get-Date).AddDays(-7) | Select-Object Name, SamAccountName, whenChanged
 ```
+
+- `-Properties whenChanged`: also get the date the account was last changed.
+- `Where-Object whenChanged -gt (Get-Date).AddDays(-7)`: keep accounts changed in the last 7 days.
+- The other parts work as in the previous command.
 
 ## All local accounts
 
@@ -28,7 +56,27 @@ Get-ADUser -Filter * -Properties whenChanged | Where-Object whenChanged -gt (Get
 Get-LocalUser | Select-Object Name, Enabled, LastLogon, PasswordLastSet
 ```
 
+- `Get-LocalUser`: list the accounts stored on this computer.
+- `| Select-Object Name, Enabled, LastLogon, PasswordLastSet`: show the name, whether the account can sign in, the last sign-in, and when the password was last set.
+
 Look for enabled accounts you do not recognize and recently set passwords.
+
+**Linux:**
+
+```bash
+getent passwd
+```
+
+- `getent passwd`: list every account. Each line is `name:x:user ID:group ID:description:home folder:shell`.
+
+People usually have user IDs of 1000 or higher. Accounts whose shell is `/usr/sbin/nologin` or `/bin/false` cannot sign in. See when an account's password was last changed:
+
+```bash
+sudo chage -l jsmith
+```
+
+- `chage -l`: list the password dates for an account.
+- `jsmith`: the account name.
 
 ## Local administrators
 
@@ -36,11 +84,40 @@ Look for enabled accounts you do not recognize and recently set passwords.
 Get-LocalGroupMember -Group 'Administrators'
 ```
 
+- `Get-LocalGroupMember`: list the members of a group on this computer.
+- `-Group 'Administrators'`: the group to list.
+
+**Linux:** members of the `sudo` group (Ubuntu) or `wheel` group (Red Hat-based) can run commands as administrator.
+
+```bash
+getent group sudo wheel
+```
+
+- `getent group`: show a group and its members, after the last `:`.
+- `sudo wheel`: the groups to show. Only the group that exists on the system is listed.
+
+Any account with user ID 0 has full administrator rights, whatever its name:
+
+```bash
+awk -F: '$3 == 0' /etc/passwd
+```
+
+- `awk`: a tool that filters and prints text by column.
+- `-F:`: columns are separated by `:`.
+- `'$3 == 0'`: print lines whose third column, the user ID, is 0.
+- `/etc/passwd`: the file that lists the accounts.
+
+Only `root` should appear.
+
 ## Domain administrators
 
 ```powershell
 Get-ADGroupMember 'Domain Admins' -Recursive | Select-Object Name, SamAccountName
 ```
+
+- `Get-ADGroupMember 'Domain Admins'`: list the members of the Domain Admins group.
+- `-Recursive`: also list the members of groups inside the group.
+- `| Select-Object Name, SamAccountName`: show the name and sign-in name.
 
 Also check `Enterprise Admins`, `Schema Admins`, and `Administrators`.
 
@@ -50,11 +127,27 @@ Also check `Enterprise Admins`, `Schema Admins`, and `Administrators`.
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4728,4732,4756; StartTime=(Get-Date).AddDays(-30)} | Format-List TimeCreated, Id, Message
 ```
 
+- `Id=4728,4732,4756`: a member was added to a global, local, or universal security group.
+- `Format-List TimeCreated, Id, Message`: show the time, event ID, and text of each event.
+- The other parts work as in the first command on this page.
+
+**Linux:**
+
+```bash
+sudo grep "to group" /var/log/auth.log
+```
+
+- `grep "to group"`: find lines such as `add 'jsmith' to group 'sudo'`, which `usermod` writes when it adds an account to a group.
+- `/var/log/auth.log`: the authentication log. On Red Hat-based systems, use `/var/log/secure`.
+
 ## Passwords reset, accounts enabled, or accounts deleted in the last 7 days
 
 ```powershell
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4722,4724,4726; StartTime=(Get-Date).AddDays(-7)} | Format-List TimeCreated, Id, Message
 ```
+
+- `Id=4722,4724,4726`: an account was enabled (4722), a password was reset (4724), or an account was deleted (4726).
+- `StartTime=(Get-Date).AddDays(-7)`: only events from the last 7 days.
 
 ## Locked-out accounts
 
@@ -62,11 +155,16 @@ Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4722,4724,4726; StartTime
 Search-ADAccount -LockedOut | Select-Object Name, SamAccountName
 ```
 
+- `Search-ADAccount`: find Active Directory accounts in a given state.
+- `-LockedOut`: accounts that are locked out.
+
 Find where the lockouts came from. Run on a domain controller:
 
 ```powershell
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4740} | Format-List TimeCreated, Message
 ```
+
+- `Id=4740`: "a user account was locked out". With no `StartTime`, this reads every event still in the log.
 
 The **Caller Computer Name** in each event is the computer that sent the bad passwords.
 
@@ -76,16 +174,26 @@ The **Caller Computer Name** in each event is the computer that sent the bad pas
 Search-ADAccount -PasswordNeverExpires -UsersOnly | Select-Object Name, SamAccountName
 ```
 
+- `-PasswordNeverExpires`: accounts set so their password never expires.
+- `-UsersOnly`: user accounts only, not computer accounts.
+
 ## Accounts not used in 90 days
 
 ```powershell
 Search-ADAccount -AccountInactive -TimeSpan 90.00:00:00 -UsersOnly | Select-Object Name, SamAccountName, LastLogonDate
 ```
 
+- `-AccountInactive`: accounts that have not signed in for a while.
+- `-TimeSpan 90.00:00:00`: how long counts as inactive, written as days.hours:minutes:seconds. This is 90 days.
+- `-UsersOnly`: user accounts only.
+- `LastLogonDate`: the last sign-in Active Directory recorded.
+
 Unused accounts that suddenly sign in may be compromised.
 
 ## References
 
+- [Get-WinEvent](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent)
 - [Get-LocalUser](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.localaccounts/get-localuser)
 - [Get-ADUser](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-aduser)
 - [Search-ADAccount](https://learn.microsoft.com/en-us/powershell/module/activedirectory/search-adaccount)
+- [getent](https://manpages.ubuntu.com/manpages/noble/man1/getent.1.html) and [chage](https://manpages.ubuntu.com/manpages/noble/man1/chage.1.html) manual pages

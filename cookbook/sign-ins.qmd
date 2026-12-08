@@ -1,6 +1,6 @@
 # Sign-ins
 
-The `Properties[n]` numbers below pick one field from each event, such as the account name or logon type. See [Logon types](../event-logs/events-to-look-for.qmd#logon-types) for what each type means.
+The `Properties[n]` numbers below pick one field from each event, counting from 0, such as the account name or logon type. See [Logon types](../event-logs/events-to-look-for.qmd#logon-types) for what each type means.
 
 ## Who is signed in now
 
@@ -8,13 +8,43 @@ The `Properties[n]` numbers below pick one field from each event, such as the ac
 quser
 ```
 
+- `quser`: list the users signed in to this computer, with their session type and sign-in time.
+
+**Linux:**
+
+```bash
+who
+```
+
+- `who`: list the users signed in now, with the terminal, the sign-in time, and the remote address for remote sessions.
+
 ## Failed sign-ins in the last 24 hours, by account
 
 ```powershell
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625; StartTime=(Get-Date).AddDays(-1)} | Group-Object { $_.Properties[5].Value } | Sort-Object Count -Descending | Select-Object Count, Name
 ```
 
+- `Get-WinEvent -FilterHashtable @{...}`: read events that match every setting inside the braces.
+- `LogName='Security'; Id=4625`: failed sign-ins from the Security log.
+- `StartTime=(Get-Date).AddDays(-1)`: from the last day.
+- `| Group-Object { $_.Properties[5].Value }`: count the events for each account name. `$_` is the current event, and field 5 is the account name.
+- `| Sort-Object Count -Descending`: put the largest count first.
+- `| Select-Object Count, Name`: show the count and the account name.
+
 Many failures for one account suggest password guessing.
+
+**Linux:**
+
+```bash
+sudo lastb | awk '{print $1}' | sort | uniq -c | sort -rn
+```
+
+- `sudo`: run as administrator. The failed sign-in list can only be read by administrators.
+- `lastb`: list failed sign-ins, newest first.
+- `| awk '{print $1}'`: keep only the first column, the account name.
+- `| sort`: sort the names so the same names are together.
+- `| uniq -c`: count each name.
+- `| sort -rn`: sort by the count, largest first. `-r` reverses the order and `-n` sorts as numbers.
 
 ## Failed sign-ins in the last 24 hours, by source address
 
@@ -22,7 +52,22 @@ Many failures for one account suggest password guessing.
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625; StartTime=(Get-Date).AddDays(-1)} | Group-Object { $_.Properties[19].Value } | Sort-Object Count -Descending | Select-Object Count, Name
 ```
 
+- `Group-Object { $_.Properties[19].Value }`: count the events for each source address. Field 19 is the source network address.
+- The other parts work as in the previous command.
+
 One address failing against many accounts suggests password spraying.
+
+**Linux:**
+
+```bash
+sudo lastb -i | awk '{print $3}' | sort | uniq -c | sort -rn
+```
+
+- `lastb -i`: list failed sign-ins and show the source as an IP address.
+- `awk '{print $3}'`: keep only the third column, the source address.
+- The other parts work as in the previous Linux command.
+
+`lastb` lists failures since its log was last rotated, usually within the last month.
 
 ## Remote Desktop sign-ins in the last 7 days
 
@@ -32,11 +77,30 @@ Logon type 10 is Remote Desktop:
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624; StartTime=(Get-Date).AddDays(-7)} | Where-Object { $_.Properties[8].Value -eq 10 } | Select-Object TimeCreated, @{n='Account';e={$_.Properties[5].Value}}, @{n='Source';e={$_.Properties[18].Value}}
 ```
 
+- `Id=4624`: successful sign-ins.
+- `StartTime=(Get-Date).AddDays(-7)`: from the last 7 days.
+- `| Where-Object { $_.Properties[8].Value -eq 10 }`: keep events whose logon type (field 8) equals 10.
+- `@{n='Account';e={$_.Properties[5].Value}}`: add a column named `Account` with the account name (field 5).
+- `@{n='Source';e={$_.Properties[18].Value}}`: add a column named `Source` with the source address (field 18).
+
 The Remote Desktop session log also records sessions and their source addresses:
 
 ```powershell
 Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-TerminalServices-LocalSessionManager/Operational'; Id=21,24,25} | Format-List TimeCreated, Id, Message
 ```
+
+- `LogName='Microsoft-Windows-TerminalServices-LocalSessionManager/Operational'`: the Remote Desktop session log.
+- `Id=21,24,25`: session sign-in (21), disconnect (24), and reconnect (25).
+- `| Format-List TimeCreated, Id, Message`: show the time, event ID, and text of each event.
+
+**Linux:** remote sign-ins to Linux are usually SSH.
+
+```bash
+sudo grep "Accepted" /var/log/auth.log
+```
+
+- `grep "Accepted"`: find successful SSH sign-ins. Each line shows the account, the source address, and whether a password or key was used.
+- `/var/log/auth.log`: the authentication log. On Red Hat-based systems, use `/var/log/secure`.
 
 ## Network sign-ins in the last 24 hours
 
@@ -46,6 +110,9 @@ Logon type 3 includes file shares and remote tools such as PsExec:
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624; StartTime=(Get-Date).AddDays(-1)} | Where-Object { $_.Properties[8].Value -eq 3 } | Select-Object TimeCreated, @{n='Account';e={$_.Properties[5].Value}}, @{n='Source';e={$_.Properties[18].Value}}
 ```
 
+- `Where-Object { $_.Properties[8].Value -eq 3 }`: keep events with logon type 3.
+- The other parts work as in the Remote Desktop command above.
+
 Computer accounts, which end in `$`, sign in over the network all the time. Focus on user accounts.
 
 ## All sign-ins for one account
@@ -54,11 +121,27 @@ Computer accounts, which end in `$`, sign in over the network all the time. Focu
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624,4625} | Where-Object { $_.Properties[5].Value -eq 'jsmith' } | Format-List TimeCreated, Id, Message
 ```
 
+- `Id=4624,4625`: successful and failed sign-ins.
+- `Where-Object { $_.Properties[5].Value -eq 'jsmith' }`: keep events for the account `jsmith`. Change the name.
+
+**Linux:**
+
+```bash
+last -i jsmith
+```
+
+- `last`: list sign-ins and sign-outs, newest first.
+- `-i`: show the source as an IP address.
+- `jsmith`: show only this account. Leave it off to list everyone.
+
 ## Sign-ins with explicitly entered credentials
 
 ```powershell
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4648; StartTime=(Get-Date).AddDays(-7)} | Format-List TimeCreated, Message
 ```
+
+- `Id=4648`: a sign-in with credentials typed in or passed by a program, such as `runas`.
+- `StartTime=(Get-Date).AddDays(-7)`: from the last 7 days.
 
 ## Sign-ins with administrator rights
 
@@ -66,4 +149,22 @@ Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4648; StartTime=(Get-Date
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4672; StartTime=(Get-Date).AddDays(-1)} | Group-Object { $_.Properties[1].Value } | Select-Object Count, Name
 ```
 
+- `Id=4672`: administrator-level rights were assigned at sign-in.
+- `Group-Object { $_.Properties[1].Value }`: count the events for each account name (field 1).
+- `Select-Object Count, Name`: show the count and account name.
+
 `SYSTEM` and service accounts appear often. Look for user accounts that should not be administrators.
+
+**Linux:** every command run with `sudo` is logged.
+
+```bash
+sudo grep "COMMAND=" /var/log/auth.log
+```
+
+- `grep "COMMAND="`: find `sudo` log lines. Each one shows who ran a command as administrator, from which folder, and the command.
+
+## References
+
+- [Get-WinEvent](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent)
+- [Group-Object](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/group-object)
+- [last and lastb](https://manpages.ubuntu.com/manpages/noble/man1/last.1.html) manual page

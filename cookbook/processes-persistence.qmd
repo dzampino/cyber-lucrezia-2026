@@ -1,16 +1,47 @@
 # Processes and persistence
 
+Persistence is how an attacker's program starts again after a restart or sign-out, such as a service, a scheduled task, or a Run key.
+
 ## Running processes with parent and command line
 
 ```powershell
 Get-CimInstance Win32_Process | Select-Object ProcessId, ParentProcessId, Name, CommandLine
 ```
 
+- `Get-CimInstance Win32_Process`: list every running process, with more detail than `Get-Process`.
+- `| Select-Object ProcessId, ParentProcessId, Name, CommandLine`: show the process ID, the ID of the process that started it, its name, and the full command it was started with.
+
+Look for unusual parents, such as Word starting PowerShell, and long or encoded command lines.
+
+**Linux:**
+
+```bash
+ps -ef
+```
+
+- `ps`: list processes.
+- `-e`: every process, not only yours.
+- `-f`: full format: the user, process ID (`PID`), parent process ID (`PPID`), start time, and the full command line (`CMD`).
+
 ## Processes started in the last hour
 
 ```powershell
 Get-Process | Where-Object StartTime -gt (Get-Date).AddHours(-1) | Select-Object Id, ProcessName, StartTime, Path
 ```
+
+- `Get-Process`: list running processes.
+- `| Where-Object StartTime -gt (Get-Date).AddHours(-1)`: keep processes that started after one hour ago. `-gt` means "greater than" (later than).
+- `| Select-Object Id, ProcessName, StartTime, Path`: show the ID, name, start time, and program file.
+
+**Linux:** list processes by start time, newest last:
+
+```bash
+ps -eo pid,ppid,user,lstart,args --sort=start_time
+```
+
+- `-e`: every process.
+- `-o pid,ppid,user,lstart,args`: show these columns: process ID, parent ID, user, full start time, and command line.
+- `--sort=start_time`: sort by start time, oldest first, so the newest are at the bottom.
 
 ## Processes started from the event log
 
@@ -20,17 +51,41 @@ Needs process auditing (4688). Shows processes that already ended:
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4688; StartTime=(Get-Date).AddHours(-4)} | Format-List TimeCreated, Message
 ```
 
+- `Get-WinEvent -FilterHashtable @{...}`: read events that match every setting inside the braces.
+- `LogName='Security'; Id=4688`: process creation events from the Security log.
+- `StartTime=(Get-Date).AddHours(-4)`: from the last 4 hours.
+- `| Format-List TimeCreated, Message`: show the time and full text of each event.
+
 ## PowerShell script blocks that download or decode
 
 ```powershell
 Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-PowerShell/Operational'; Id=4104} | Where-Object Message -match 'DownloadString|Invoke-WebRequest|FromBase64String|Invoke-Expression|IEX' | Format-List TimeCreated, Message
 ```
 
+- `LogName='Microsoft-Windows-PowerShell/Operational'; Id=4104`: PowerShell script block logging, which records the code PowerShell ran.
+- `| Where-Object Message -match '...'`: keep events whose text contains any of these words. `|` inside the quotes means "or". These words download files, decode Base64, or run text as code.
+
+**Linux:** the closest record is each user's shell history, which lists the commands they typed:
+
+```bash
+sudo grep -E "curl|wget|base64" /root/.bash_history /home/*/.bash_history
+```
+
+- `sudo`: run as administrator, needed to read other users' files.
+- `grep -E "curl|wget|base64"`: find lines with any of these words. `curl` and `wget` download files; `base64` decodes hidden text.
+- `/root/.bash_history /home/*/.bash_history`: the history files of `root` and every user. `*` matches every folder in `/home`.
+
+Attackers often delete or turn off their history, so an empty history file is itself worth noting.
+
 ## Run keys
 
 ```powershell
 Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run', 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 ```
+
+- `Get-ItemProperty`: show the values stored in a registry key.
+- `'HKLM:\...\Run'`: programs that start when any user signs in.
+- `'HKCU:\...\Run'`: programs that start when the current user signs in.
 
 `HKCU` shows only the current user's keys.
 
@@ -40,11 +95,41 @@ Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run', 'HKCU:\S
 Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup", 'C:\ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp'
 ```
 
+- `Get-ChildItem`: list the files in a folder.
+- `"$env:APPDATA\...\Startup"`: the current user's Startup folder. `$env:APPDATA` is the user's `AppData\Roaming` folder.
+- `'C:\ProgramData\...\StartUp'`: the Startup folder for all users.
+
+## SSH keys
+
+**Linux only.** A public key in an `authorized_keys` file lets its owner sign in without a password. Attackers add their own key to keep access.
+
+```bash
+sudo cat /root/.ssh/authorized_keys /home/*/.ssh/authorized_keys
+```
+
+- `sudo cat`: show the contents of the files, as administrator.
+- `/root/.ssh/authorized_keys /home/*/.ssh/authorized_keys`: the key files of `root` and every user.
+
+Each line is one key. The text at the end is a comment, often the user and computer that made the key. Ask about any key no one can explain.
+
 ## Services installed in the last 30 days
 
 ```powershell
 Get-WinEvent -FilterHashtable @{LogName='System'; Id=7045; StartTime=(Get-Date).AddDays(-30)} | Format-List TimeCreated, Message
 ```
+
+- `LogName='System'; Id=7045`: "a service was installed" events from the System log.
+- `StartTime=(Get-Date).AddDays(-30)`: from the last 30 days.
+
+**Linux:** list service files added or changed in the last 30 days:
+
+```bash
+find /etc/systemd/system -name "*.service" -mtime -30
+```
+
+- `find /etc/systemd/system`: search this folder, where administrators and installers add services.
+- `-name "*.service"`: only service files.
+- `-mtime -30`: only files changed in the last 30 days.
 
 ## Services and the programs they run
 
@@ -52,7 +137,29 @@ Get-WinEvent -FilterHashtable @{LogName='System'; Id=7045; StartTime=(Get-Date).
 Get-CimInstance Win32_Service | Select-Object Name, State, StartMode, PathName
 ```
 
+- `Get-CimInstance Win32_Service`: list every service.
+- `| Select-Object Name, State, StartMode, PathName`: show the name, whether it is running, how it starts, and the program it runs.
+
 Look for paths in user, temporary, or `ProgramData` folders, and services that run `cmd.exe` or `powershell.exe`.
+
+**Linux:**
+
+```bash
+systemctl list-unit-files --type=service --state=enabled
+```
+
+- `systemctl list-unit-files`: list the units (services, timers, and more) that systemd knows about.
+- `--type=service`: services only.
+- `--state=enabled`: only services set to start automatically.
+
+To see the program a service runs, show its file:
+
+```bash
+systemctl cat ssh.service
+```
+
+- `systemctl cat`: show a unit's file. The `ExecStart=` line is the command it runs.
+- `ssh.service`: the service to show. Change the name.
 
 ## Scheduled tasks created in the last 30 days
 
@@ -60,11 +167,15 @@ Look for paths in user, temporary, or `ProgramData` folders, and services that r
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4698; StartTime=(Get-Date).AddDays(-30)} | Format-List TimeCreated, Message
 ```
 
+- `Id=4698`: "a scheduled task was created", in the Security log.
+
 If that auditing is off, try the Task Scheduler log:
 
 ```powershell
 Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-TaskScheduler/Operational'; Id=106; StartTime=(Get-Date).AddDays(-30)} | Format-List TimeCreated, Message
 ```
+
+- `LogName='Microsoft-Windows-TaskScheduler/Operational'; Id=106`: "task registered" events from the Task Scheduler log.
 
 ## Scheduled tasks and what they run
 
@@ -72,7 +183,40 @@ Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-TaskScheduler/Operati
 Get-ScheduledTask | Where-Object State -ne 'Disabled' | Select-Object TaskPath, TaskName, @{n='Runs';e={$_.Actions.Execute}}
 ```
 
+- `Get-ScheduledTask`: list scheduled tasks.
+- `| Where-Object State -ne 'Disabled'`: skip disabled tasks. `-ne` means "not equal".
+- `@{n='Runs';e={$_.Actions.Execute}}`: add a column named `Runs` with the program each task starts.
+
 Tasks outside `\Microsoft\` deserve a closer look.
+
+**Linux:** Linux schedules jobs with cron and with systemd timers. Show the system-wide cron jobs:
+
+```bash
+cat /etc/crontab
+ls -la /etc/cron.d /etc/cron.hourly /etc/cron.daily
+```
+
+- `cat /etc/crontab`: show the main schedule file. Each line is a schedule (minute, hour, day, month, weekday), a user, and a command.
+- `ls -la`: list every file in the folders, with owners and change dates. `-l` is the long format and `-a` includes hidden files.
+- `/etc/cron.d /etc/cron.hourly /etc/cron.daily`: folders of extra schedule files and scripts.
+
+Show one user's own cron jobs:
+
+```bash
+sudo crontab -l -u jsmith
+```
+
+- `crontab -l`: list cron jobs.
+- `-u jsmith`: for this user. Change the name; try `root` too.
+
+Show the systemd timers:
+
+```bash
+systemctl list-timers --all
+```
+
+- `systemctl list-timers`: list timers, which start services on a schedule, with their next and last run times.
+- `--all`: include timers that are not active.
 
 ## WMI event subscriptions
 
@@ -80,6 +224,16 @@ Tasks outside `\Microsoft\` deserve a closer look.
 Get-CimInstance -Namespace root\subscription -ClassName __EventConsumer
 ```
 
+- `Get-CimInstance`: query Windows Management Instrumentation (WMI).
+- `-Namespace root\subscription`: where WMI stores event subscriptions.
+- `-ClassName __EventConsumer`: the actions subscriptions run, such as a command or script.
+
 Most computers have none or only a few known ones. Anything that runs a command or script is suspicious.
 
-For a complete list of automatic start locations, use Autoruns in [Sysinternals](../tools/sysinternals.qmd).
+For a complete list of automatic start locations on Windows, use Autoruns in [Sysinternals](../tools/sysinternals.qmd).
+
+## References
+
+- [Get-CimInstance](https://learn.microsoft.com/en-us/powershell/module/cimcmdlets/get-ciminstance)
+- [Get-ScheduledTask](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/get-scheduledtask)
+- [ps](https://manpages.ubuntu.com/manpages/noble/man1/ps.1.html), [systemctl](https://manpages.ubuntu.com/manpages/noble/man1/systemctl.1.html), and [crontab](https://manpages.ubuntu.com/manpages/noble/man1/crontab.1.html) manual pages

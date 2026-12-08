@@ -1,6 +1,8 @@
 # DFIR cookbook
 
-Ready-to-use PowerShell commands for common incident response questions, such as "Which accounts were created in the last 30 days?" Copy a command, change the name, date, or address, and run it.
+Ready-to-use commands for common incident response questions, such as "Which accounts were created in the last 30 days?" Copy a command, change the name, date, or address, and run it. Each command is followed by what every part of it does, so you can explain what you ran.
+
+Most recipes are for Windows. Where Linux has a simple equivalent, it follows the Windows command under **Linux**. Recipes without one, such as Active Directory and Windows event ID searches, are Windows only.
 
 | Page | Questions it answers |
 | --- | --- |
@@ -12,15 +14,29 @@ Ready-to-use PowerShell commands for common incident response questions, such as
 
 ## How to use these commands
 
+### Windows
+
 - Open PowerShell with **Run as administrator**. Reading the Security log and seeing every process needs it.
 - Every command works in Windows PowerShell 5.1 and PowerShell 7, unless the recipe says otherwise.
 - To change the time range, change the number in `AddDays(-30)`. Use `AddHours(-4)` for hours.
-- To save results, add `| Export-Csv C:\Evidence\results.csv -NoTypeInformation` to the end of a command.
+- To save results, add `| Export-Csv C:\Evidence\results.csv -NoTypeInformation` to the end of a command. `Export-Csv` writes the results to a CSV file you can open in Excel or Timeline Explorer; `-NoTypeInformation` leaves out a type line that Windows PowerShell 5.1 adds at the top.
 - To read a saved `.evtx` file instead of the live log, replace `LogName='Security'` with `Path='C:\Evidence\Security.evtx'`.
 - Commands that start with `Get-AD` or `Search-AD` need the Active Directory module. Domain controllers already have it. On other computers, [install RSAT](#install-the-active-directory-module-rsat).
 - If a command shows `No events were found that match the specified selection criteria`, nothing matched. Check that the matching audit setting is on; see [Reading Windows event logs](../event-logs/index.qmd).
 
 See [Events to look for](../event-logs/events-to-look-for.qmd) for what each event ID means.
+
+### Linux
+
+- Open a terminal. Commands that start with `sudo` run as administrator (root) and ask for your password.
+- The commands work on Ubuntu and Red Hat-based systems unless the recipe says otherwise.
+- The authentication log is `/var/log/auth.log` on Ubuntu and `/var/log/secure` on Red Hat-based systems.
+- To save results, add `> /cases/results.txt` to the end of a command. `>` sends the output to a file instead of the screen.
+- To page through long output, add `| less` to the end. Press **Space** for the next page and **q** to quit.
+
+### Pipes
+
+Many commands use the pipe character, `|`. It sends the output of the command on its left to the command on its right, so each step filters or reshapes the results of the one before. In PowerShell, `|` passes objects, such as events or files; in Linux, it passes lines of text.
 
 ## Install the Active Directory module (RSAT)
 
@@ -32,6 +48,10 @@ Check whether it is already installed:
 Get-Module -ListAvailable ActiveDirectory
 ```
 
+- `Get-Module`: list PowerShell modules.
+- `-ListAvailable`: list installed modules, not only the ones loaded now.
+- `ActiveDirectory`: the module to look for.
+
 If nothing is listed, install it. Open PowerShell with **Run as administrator**.
 
 On Windows 10 or Windows 11:
@@ -40,11 +60,19 @@ On Windows 10 or Windows 11:
 Add-WindowsCapability -Online -Name Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0
 ```
 
+- `Add-WindowsCapability`: install an optional Windows feature.
+- `-Online`: install it on the running computer.
+- `-Name Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0`: the exact name of the Active Directory tools. The `~` characters are part of the name.
+
 On Windows Server, in Windows PowerShell 5.1 (`powershell`):
 
 ```powershell
 Install-WindowsFeature -Name RSAT-AD-Tools -IncludeAllSubFeature
 ```
+
+- `Install-WindowsFeature`: install a Windows Server feature.
+- `-Name RSAT-AD-Tools`: the Active Directory tools.
+- `-IncludeAllSubFeature`: also install every part of it, including the PowerShell module.
 
 The install downloads files from Windows Update or your organization's update server, so it needs network access to one of them. It can take several minutes. Then close and reopen PowerShell.
 
@@ -55,6 +83,8 @@ Confirm it works:
 ```powershell
 Get-ADDomain
 ```
+
+- `Get-ADDomain`: show information about the domain. If it lists the domain name, the module works.
 
 The RSAT steps were checked against Microsoft documentation on December 7, 2026. The install was not run because it needs administrator rights.
 

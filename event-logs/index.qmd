@@ -37,11 +37,22 @@ Newest 20 failed sign-ins:
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 20 | Format-List TimeCreated, Message
 ```
 
+- `Get-WinEvent`: read events from an event log.
+- `-FilterHashtable @{...}`: return only events that match every setting inside the braces.
+- `LogName='Security'`: read the Security log.
+- `Id=4625`: only event 4625, a failed sign-in.
+- `-MaxEvents 20`: stop after 20 events, newest first.
+- `| Format-List TimeCreated, Message`: show each event's time and full text as a list.
+
 Several event IDs in the last 24 hours:
 
 ```powershell
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4720,4732; StartTime=(Get-Date).AddDays(-1)} | Format-List TimeCreated, Id, Message
 ```
+
+- `Id=4720,4732`: either event ID. Separate several IDs with commas.
+- `StartTime=(Get-Date).AddDays(-1)`: only events from the last day. `Get-Date` is now; `.AddDays(-1)` goes back one day.
+- `Format-List TimeCreated, Id, Message`: also show the event ID.
 
 A saved log file:
 
@@ -49,11 +60,19 @@ A saved log file:
 Get-WinEvent -FilterHashtable @{Path='C:\Evidence\Security.evtx'; Id=4624} | Format-List TimeCreated, Message
 ```
 
+- `Path='C:\Evidence\Security.evtx'`: read a saved `.evtx` file instead of a live log.
+- `Id=4624`: successful sign-ins.
+
 Events between two times:
 
 ```powershell
 Get-WinEvent -FilterHashtable @{LogName='System'; StartTime='2026-12-06 08:00'; EndTime='2026-12-06 18:00'} | Select-Object TimeCreated, Id, Message
 ```
+
+- `LogName='System'`: read the System log.
+- `StartTime='2026-12-06 08:00'`: only events at or after this time, in the computer's local time.
+- `EndTime='2026-12-06 18:00'`: only events at or before this time.
+- `| Select-Object TimeCreated, Id, Message`: show the time, event ID, and text in a table.
 
 If no events match, `Get-WinEvent` shows the error `No events were found that match the specified selection criteria`. That means nothing matched, not that the command failed. Without administrator rights, reading the Security log can give the same message.
 
@@ -66,6 +85,11 @@ Windows records many Security events only when the matching audit setting is on.
 ```powershell
 auditpol /get /category:*
 ```
+
+- `auditpol`: show or change the Windows audit settings.
+- `/get`: show the settings.
+- `/category:*`: for every category. `*` means all.
+
 
 Run it as administrator. A setting of `No Auditing` means those events are not recorded.
 
