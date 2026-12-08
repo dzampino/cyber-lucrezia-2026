@@ -1,0 +1,10 @@
+# Quiz
+
+Test what you know about military ranks and acronyms. Choose a topic and select **Start quiz**. Each quiz has 10 questions, picked at random, so you get a different quiz each time.
+
+The questions come from the [ranks](ranks.qmd) and [acronyms](acronyms.qmd) pages. Study first with the [flash cards](flashcards.qmd).
+
+```{=html}
+<div id="study-app" class="study-app" data-mode="quiz"><p>Loading the quiz...</p></div>
+<script src="../assets/study.js"></script>
+```

@@ -1,0 +1,10 @@
+# Flash cards
+
+Study military ranks and acronyms. Choose a deck, select the card to see the answer, and use **Next** and **Previous** (or the arrow keys) to move through the deck. Turn on **Shuffle** to mix the order.
+
+The cards come from the [ranks](ranks.qmd) and [acronyms](acronyms.qmd) pages. When you are ready, test yourself with the [quiz](quiz.qmd).
+
+```{=html}
+<div id="study-app" class="study-app" data-mode="flashcards"><p>Loading the cards...</p></div>
+<script src="../assets/study.js"></script>
+```

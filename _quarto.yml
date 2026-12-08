@@ -1,6 +1,8 @@
 project:
   type: book
   output-dir: _book
+  resources:
+    - assets/study.js
 book:
   title: "Cyber Lucrezia 2026"
   subtitle: "Military Cyber Defense Reference"
@@ -17,6 +19,8 @@ book:
       chapters:
         - military/ranks.qmd
         - military/acronyms.qmd
+        - military/flashcards.qmd
+        - military/quiz.qmd
     - part: "DFIR runbooks"
       chapters:
         - runbooks/index.qmd

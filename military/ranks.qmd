@@ -1,12 +1,44 @@
 # Military ranks
 
-Use this table to recognize the rank on the front of a U.S. Army or Army National Guard combat uniform. The illustrations show subdued stitching on a camouflage patch. They are simplified recognition aids based on the figures in chapter 21 of the Army uniform guide linked below.
+Rank shows a service member's level of authority. This page lists the ranks of every U.S. armed service, with a table that lines them up by pay grade. Study them with the [flash cards](flashcards.qmd), then test yourself with the [quiz](quiz.qmd).
 
-- [U.S. Army ranks](https://www.army.mil/ranks/)
-- [Army Combat Uniform guide](https://www.army.mil/uniforms/)
-- [U.S. Army uniform and insignia guide, chapter 21](https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN30948-PAM_670-1-000-WEB-1.pdf#page=179)
+- **E** grades are enlisted members, **W** grades are warrant officers (technical experts), and **O** grades are commissioned officers.
+- The Army National Guard uses Army ranks, and the Air National Guard uses Air Force ranks.
+- Army insignia pictures are shown below. Insignia pictures for the other branches are not yet included.
 
-## Enlisted
+## Compare ranks by pay grade
+
+The same pay grade means the same level in every branch. For example, an Army Staff Sergeant, a Navy Petty Officer First Class, and an Air Force Technical Sergeant are all E-6.
+
+| Pay grade | Army | Marine Corps | Navy | Air Force | Space Force | Coast Guard |
+| --- | --- | --- | --- | --- | --- | --- |
+| E-1 | PV1 | Pvt | SR | AB | Spc1 | SR |
+| E-2 | PV2 | PFC | SA | Amn | Spc2 | SA |
+| E-3 | PFC | LCpl | SN | A1C | Spc3 | SN |
+| E-4 | SPC, CPL | Cpl | PO3 | SrA | Spc4 | PO3 |
+| E-5 | SGT | Sgt | PO2 | SSgt | Sgt | PO2 |
+| E-6 | SSG | SSgt | PO1 | TSgt | TSgt | PO1 |
+| E-7 | SFC | GySgt | CPO | MSgt | MSgt | CPO |
+| E-8 | MSG, 1SG | MSgt, 1stSgt | SCPO | SMSgt | SMSgt | SCPO |
+| E-9 | SGM, CSM | MGySgt, SgtMaj | MCPO | CMSgt | CMSgt | MCPO |
+| W-1 | WO1 | WO | WO-1 | WO1 | None | None |
+| W-2 to W-5 | CW2 to CW5 | CWO2 to CWO5 | CWO-2 to CWO-5 | CW2 to CW5 | None | CWO2 to CWO4 |
+| O-1 | 2LT | 2ndLt | ENS | 2d Lt | 2d Lt | ENS |
+| O-2 | 1LT | 1stLt | LTJG | 1st Lt | 1st Lt | LTJG |
+| O-3 | CPT | Capt | LT | Capt | Capt | LT |
+| O-4 | MAJ | Maj | LCDR | Maj | Maj | LCDR |
+| O-5 | LTC | LtCol | CDR | Lt Col | Lt Col | CDR |
+| O-6 | COL | Col | CAPT | Col | Col | CAPT |
+| O-7 | BG | BGen | RDML | Brig Gen | Brig Gen | RDML |
+| O-8 | MG | MajGen | RADM | Maj Gen | Maj Gen | RADM |
+| O-9 | LTG | LtGen | VADM | Lt Gen | Lt Gen | VADM |
+| O-10 | GEN | Gen | ADM | Gen | Gen | ADM |
+
+## Army
+
+The illustrations show the rank on the front of an Army combat uniform, with subdued stitching on a camouflage patch. They are simplified recognition aids based on the figures in chapter 21 of the Army uniform guide.
+
+### Enlisted
 
 | Pay grade | Rank | Abbreviation | Combat uniform insignia |
 | --- | --- | --- | --- |
@@ -24,7 +56,7 @@ Use this table to recognize the rank on the front of a U.S. Army or Army Nationa
 | E-9 | Command Sergeant Major | CSM | ![Command Sergeant Major insignia: three chevrons and three curved bars with a star inside a wreath](../assets/ranks/csm.png){.rank-insignia} |
 | E-9 | Sergeant Major of the Army | SMA | ![Sergeant Major of the Army insignia: three chevrons and three curved bars with an eagle between two stars](../assets/ranks/sma.png){.rank-insignia} |
 
-## Warrant officers
+### Warrant officers
 
 | Pay grade | Rank | Abbreviation | Combat uniform insignia |
 | --- | --- | --- | --- |
@@ -34,7 +66,7 @@ Use this table to recognize the rank on the front of a U.S. Army or Army Nationa
 | W-4 | Chief Warrant Officer 4 | CW4 | ![Chief Warrant Officer 4 insignia: olive bar with four black squares](../assets/ranks/w4.png){.rank-insignia} |
 | W-5 | Chief Warrant Officer 5 | CW5 | ![Chief Warrant Officer 5 insignia: olive bar with a black stripe](../assets/ranks/w5.png){.rank-insignia} |
 
-## Commissioned officers
+### Commissioned officers
 
 | Pay grade | Rank | Abbreviation | Combat uniform insignia |
 | --- | --- | --- | --- |
@@ -50,3 +82,225 @@ Use this table to recognize the rank on the front of a U.S. Army or Army Nationa
 | O-10 | General | GEN | ![General insignia: four black stars](../assets/ranks/o10.png){.rank-insignia} |
 
 The Sergeant Major of the Army is an Army-wide appointment. General of the Army is a special wartime rank above the grades shown here.
+
+## Marine Corps
+
+Marine Corps abbreviations mix capital and small letters, such as SSgt and LtCol. A Marine Staff Sergeant is E-6, one grade above an Air Force Staff Sergeant (E-5).
+
+### Enlisted
+
+| Pay grade | Rank | Abbreviation |
+| --- | --- | --- |
+| E-1 | Private | Pvt |
+| E-2 | Private First Class | PFC |
+| E-3 | Lance Corporal | LCpl |
+| E-4 | Corporal | Cpl |
+| E-5 | Sergeant | Sgt |
+| E-6 | Staff Sergeant | SSgt |
+| E-7 | Gunnery Sergeant | GySgt |
+| E-8 | Master Sergeant | MSgt |
+| E-8 | First Sergeant | 1stSgt |
+| E-9 | Master Gunnery Sergeant | MGySgt |
+| E-9 | Sergeant Major | SgtMaj |
+| E-9 | Sergeant Major of the Marine Corps | SMMC |
+
+### Warrant officers
+
+| Pay grade | Rank | Abbreviation |
+| --- | --- | --- |
+| W-1 | Warrant Officer 1 | WO |
+| W-2 | Chief Warrant Officer 2 | CWO2 |
+| W-3 | Chief Warrant Officer 3 | CWO3 |
+| W-4 | Chief Warrant Officer 4 | CWO4 |
+| W-5 | Chief Warrant Officer 5 | CWO5 |
+
+### Commissioned officers
+
+| Pay grade | Rank | Abbreviation |
+| --- | --- | --- |
+| O-1 | Second Lieutenant | 2ndLt |
+| O-2 | First Lieutenant | 1stLt |
+| O-3 | Captain | Capt |
+| O-4 | Major | Maj |
+| O-5 | Lieutenant Colonel | LtCol |
+| O-6 | Colonel | Col |
+| O-7 | Brigadier General | BGen |
+| O-8 | Major General | MajGen |
+| O-9 | Lieutenant General | LtGen |
+| O-10 | General | Gen |
+
+## Navy
+
+Navy enlisted ranks are called rates. A Navy Captain (O-6) is three grades above an Army, Marine Corps, or Air Force Captain (O-3).
+
+### Enlisted
+
+| Pay grade | Rank | Abbreviation |
+| --- | --- | --- |
+| E-1 | Seaman Recruit | SR |
+| E-2 | Seaman Apprentice | SA |
+| E-3 | Seaman | SN |
+| E-4 | Petty Officer Third Class | PO3 |
+| E-5 | Petty Officer Second Class | PO2 |
+| E-6 | Petty Officer First Class | PO1 |
+| E-7 | Chief Petty Officer | CPO |
+| E-8 | Senior Chief Petty Officer | SCPO |
+| E-9 | Master Chief Petty Officer | MCPO |
+| E-9 | Master Chief Petty Officer of the Navy | MCPON |
+
+### Warrant officers
+
+| Pay grade | Rank | Abbreviation |
+| --- | --- | --- |
+| W-1 | Warrant Officer 1 | WO-1 |
+| W-2 | Chief Warrant Officer 2 | CWO-2 |
+| W-3 | Chief Warrant Officer 3 | CWO-3 |
+| W-4 | Chief Warrant Officer 4 | CWO-4 |
+| W-5 | Chief Warrant Officer 5 | CWO-5 |
+
+### Commissioned officers
+
+| Pay grade | Rank | Abbreviation |
+| --- | --- | --- |
+| O-1 | Ensign | ENS |
+| O-2 | Lieutenant Junior Grade | LTJG |
+| O-3 | Lieutenant | LT |
+| O-4 | Lieutenant Commander | LCDR |
+| O-5 | Commander | CDR |
+| O-6 | Captain | CAPT |
+| O-7 | Rear Admiral (lower half) | RDML |
+| O-8 | Rear Admiral | RADM |
+| O-9 | Vice Admiral | VADM |
+| O-10 | Admiral | ADM |
+
+## Air Force
+
+The Air National Guard uses Air Force ranks. The Air Force brought back warrant officers in 2024, for cyber and information technology jobs.
+
+### Enlisted
+
+| Pay grade | Rank | Abbreviation |
+| --- | --- | --- |
+| E-1 | Airman Basic | AB |
+| E-2 | Airman | Amn |
+| E-3 | Airman First Class | A1C |
+| E-4 | Senior Airman | SrA |
+| E-5 | Staff Sergeant | SSgt |
+| E-6 | Technical Sergeant | TSgt |
+| E-7 | Master Sergeant | MSgt |
+| E-8 | Senior Master Sergeant | SMSgt |
+| E-9 | Chief Master Sergeant | CMSgt |
+| E-9 | Chief Master Sergeant of the Air Force | CMSAF |
+
+### Warrant officers
+
+| Pay grade | Rank | Abbreviation |
+| --- | --- | --- |
+| W-1 | Warrant Officer 1 | WO1 |
+| W-2 | Chief Warrant Officer 2 | CW2 |
+| W-3 | Chief Warrant Officer 3 | CW3 |
+| W-4 | Chief Warrant Officer 4 | CW4 |
+| W-5 | Chief Warrant Officer 5 | CW5 |
+
+### Commissioned officers
+
+| Pay grade | Rank | Abbreviation |
+| --- | --- | --- |
+| O-1 | Second Lieutenant | 2d Lt |
+| O-2 | First Lieutenant | 1st Lt |
+| O-3 | Captain | Capt |
+| O-4 | Major | Maj |
+| O-5 | Lieutenant Colonel | Lt Col |
+| O-6 | Colonel | Col |
+| O-7 | Brigadier General | Brig Gen |
+| O-8 | Major General | Maj Gen |
+| O-9 | Lieutenant General | Lt Gen |
+| O-10 | General | Gen |
+
+## Space Force
+
+Space Force officers use the same ranks as Air Force officers. The Space Force has no warrant officers.
+
+### Enlisted
+
+| Pay grade | Rank | Abbreviation |
+| --- | --- | --- |
+| E-1 | Specialist 1 | Spc1 |
+| E-2 | Specialist 2 | Spc2 |
+| E-3 | Specialist 3 | Spc3 |
+| E-4 | Specialist 4 | Spc4 |
+| E-5 | Sergeant | Sgt |
+| E-6 | Technical Sergeant | TSgt |
+| E-7 | Master Sergeant | MSgt |
+| E-8 | Senior Master Sergeant | SMSgt |
+| E-9 | Chief Master Sergeant | CMSgt |
+| E-9 | Chief Master Sergeant of the Space Force | CMSSF |
+
+### Commissioned officers
+
+| Pay grade | Rank | Abbreviation |
+| --- | --- | --- |
+| O-1 | Second Lieutenant | 2d Lt |
+| O-2 | First Lieutenant | 1st Lt |
+| O-3 | Captain | Capt |
+| O-4 | Major | Maj |
+| O-5 | Lieutenant Colonel | Lt Col |
+| O-6 | Colonel | Col |
+| O-7 | Brigadier General | Brig Gen |
+| O-8 | Major General | Maj Gen |
+| O-9 | Lieutenant General | Lt Gen |
+| O-10 | General | Gen |
+
+## Coast Guard
+
+Coast Guard ranks match the Navy's. The Coast Guard is part of the Department of Homeland Security and uses only three warrant grades.
+
+### Enlisted
+
+| Pay grade | Rank | Abbreviation |
+| --- | --- | --- |
+| E-1 | Seaman Recruit | SR |
+| E-2 | Seaman Apprentice | SA |
+| E-3 | Seaman | SN |
+| E-4 | Petty Officer Third Class | PO3 |
+| E-5 | Petty Officer Second Class | PO2 |
+| E-6 | Petty Officer First Class | PO1 |
+| E-7 | Chief Petty Officer | CPO |
+| E-8 | Senior Chief Petty Officer | SCPO |
+| E-9 | Master Chief Petty Officer | MCPO |
+| E-9 | Master Chief Petty Officer of the Coast Guard | MCPOCG |
+
+### Warrant officers
+
+| Pay grade | Rank | Abbreviation |
+| --- | --- | --- |
+| W-2 | Chief Warrant Officer 2 | CWO2 |
+| W-3 | Chief Warrant Officer 3 | CWO3 |
+| W-4 | Chief Warrant Officer 4 | CWO4 |
+
+### Commissioned officers
+
+| Pay grade | Rank | Abbreviation |
+| --- | --- | --- |
+| O-1 | Ensign | ENS |
+| O-2 | Lieutenant Junior Grade | LTJG |
+| O-3 | Lieutenant | LT |
+| O-4 | Lieutenant Commander | LCDR |
+| O-5 | Commander | CDR |
+| O-6 | Captain | CAPT |
+| O-7 | Rear Admiral (lower half) | RDML |
+| O-8 | Rear Admiral | RADM |
+| O-9 | Vice Admiral | VADM |
+| O-10 | Admiral | ADM |
+
+## References
+
+- [U.S. Army ranks](https://www.army.mil/ranks/)
+- [Army Combat Uniform guide](https://www.army.mil/uniforms/)
+- [U.S. Army uniform and insignia guide, chapter 21](https://armypubs.army.mil/epubs/DR_pubs/DR_a/ARN30948-PAM_670-1-000-WEB-1.pdf#page=179)
+- [U.S. military insignia (Department of Defense)](https://www.defense.gov/Resources/Insignia/)
+- [Marine Corps ranks](https://www.marines.mil/Marines/Ranks/)
+- [Navy rank insignia](https://www.navy.mil/Resources/Rank-Insignia/)
+- [Coast Guard ranks](https://www.uscg.mil/Community/Ranks/)
+
+The Army ranks were checked against army.mil on December 6, 2026. The Marine Corps, Navy, Air Force, and Space Force names, abbreviations, and pay grades were checked on December 8, 2026 against reference articles that cite the official sources, because the official pages could not be loaded. The Coast Guard ranks were not checked against a source.

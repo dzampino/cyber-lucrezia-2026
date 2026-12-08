@@ -20,7 +20,8 @@ This independent field reference covers incident response runbooks, Windows even
 - [Windows event logs](event-logs/index.qmd)
 - [DFIR cookbook](cookbook/index.qmd)
 - [Windows tool cheat sheets](tools/index.qmd)
-- [Army and Army National Guard ranks](military/ranks.qmd)
+- [Military ranks for every branch](military/ranks.qmd)
 - [Military acronyms](military/acronyms.qmd)
+- [Flash cards](military/flashcards.qmd) and [quiz](military/quiz.qmd) for ranks and acronyms
 
 Use tools on systems and evidence you are authorized to examine. Keep original evidence intact.
