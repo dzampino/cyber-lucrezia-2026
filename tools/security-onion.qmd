@@ -1,0 +1,221 @@
+# Security Onion
+
+Security Onion collects network and computer logs in one place and raises alerts when traffic or activity matches a detection rule. Its web interface, the Security Onion Console (SOC), is where you review alerts, search the logs, and track findings in cases.
+
+Use it to answer questions such as "What alerts fired overnight?", "Which computers talked to this IP address?", and "Did this command run anywhere else?" Security Onion is used through its web interface in a browser; there is no command line for these tasks.
+
+This page covers four tasks: review alerts, hunt through the logs, record findings in a case, and add or tune a detection.
+
+## Quick reference
+
+| Page or item | What it does |
+| --- | --- |
+| **Alerts** | Lists alerts from detection rules, grouped by rule name. |
+| **Hunt** | Searches all logs, not only alerts. |
+| **Dashboards** | Shows prebuilt charts and tables of the logs. |
+| **Cases** | Tracks an investigation: escalated events, notes, attachments, and indicators. |
+| **Detections** | Lists the rules that create alerts. Add, turn off, or tune rules here. |
+| Time picker (upper right) | Sets the time range. The default is the last 24 hours. |
+| Bell icon | Acknowledges an alert (marks it as reviewed) and hides it from the list. |
+| Blue exclamation icon | Escalates an event to a new or existing case. |
+| Arrow icon | Expands a row to show every field. |
+| Binoculars icon | Opens the details of a case or detection. |
+
+### Value menu
+
+Select any value in a table, such as an IP address or rule name, to open a menu. It works the same way on the **Alerts**, **Hunt**, and **Dashboards** pages.
+
+| Menu item | What it does |
+| --- | --- |
+| **Include** | Show only rows with this value. |
+| **Exclude** | Hide rows with this value. |
+| **Only** | Start a new search for this value in any field. |
+| **Drilldown** | Show the individual events behind a grouped row. |
+| **Group By** | Count the results by this field. |
+| **Tune Detection** | Open the rule that created this alert (**Alerts** only). |
+| **Actions** > **Hunt** | Search all logs for this value. |
+| **Actions** > **Add to Case** | Add this value to a case as an observable. |
+| **Actions** > **PCAP** | Open the full packet capture for this connection. |
+
+## Review alerts
+
+1. Sign in to the Security Onion Console and select **Alerts** in the left menu.
+2. Set the time range with the time picker in the upper right.
+3. Read the table. Each row is one rule, with a count of how many times it fired. The default view groups alerts by rule name (`rule.name`) and source (`event.module`).
+4. Select the **Count** column header to sort. Rules that fired only a few times are often more interesting than noisy ones.
+5. Select the count of a row, or select the rule name and then **Drilldown**, to see the individual alerts.
+6. Select the arrow on an alert to see every field: source and destination addresses, ports, the computer name, and the rule that matched.
+7. Decide what to do with the alert:
+   - **Benign or already handled:** select the bell icon to acknowledge it. Acknowledged alerts leave the list. To see them again, open **Options** and turn on **Acknowledged**.
+   - **Needs investigation:** select the blue exclamation icon to escalate it to a case. See [Record findings in a case](#record-findings-in-a-case).
+   - **Needs more context:** select a value, such as the source IP address, then **Actions** > **Hunt** to search all logs for it.
+
+Escalate the most specific row you can. Escalating a grouped row adds only the summary; drill down first to escalate the individual alert.
+
+## Hunt through the logs
+
+Hunting means searching the logs for activity that no rule alerted on. Start from a question, such as "What else did this computer do?", and narrow the results step by step.
+
+1. Select **Hunt** in the left menu. You can also select the hunt button next to the query bar on **Alerts** or **Dashboards** to bring the current search with you.
+2. Set the time range with the time picker.
+3. Choose a prebuilt query from the drop-down list in the query bar, or type your own query and press **Enter**.
+4. Read the charts at the top and the events table below. Select the arrow on an event to see every field.
+5. Narrow the results: select a value and choose **Include**, **Exclude**, or **Group By**. Each choice is added to the query.
+6. When you find something worth keeping, escalate the event to a case with the blue exclamation icon.
+
+### Write a query
+
+The query bar uses the Onion Query Language (OQL). A query is a search, optionally followed by a pipe (`|`) and a command that groups, sorts, or picks columns.
+
+- `*`: Everything in the time range.
+- `whoami`: Events that contain the word `whoami` in any field.
+- `source.ip:10.0.0.5`: Events from one IP address.
+- `source.ip:10.0.0.5 AND destination.port:445`: Events that match both conditions.
+- `source.ip:10.0.0.5 AND NOT destination.port:53`: Events that match the first condition but not the second.
+- `* | groupby event.module event.dataset`: Counts of each kind of log, to see what data you have.
+- `event.dataset:conn | groupby destination.ip destination.port`: The most common destinations and ports in connection logs.
+- `event.dataset:conn | table source.ip destination.ip destination.port`: Connection logs, showing only three columns.
+- `| sortby destination.port^`: Sort by a field. Add `^` for ascending order.
+- `| groupby destination.ip -pie`: Show a group as a pie chart. Use `-bar` for a bar chart.
+
+Run `* | groupby event.module event.dataset` first. Field names and values depend on which logs your sensors collect, and the result shows what you can search.
+
+### Hunting ideas
+
+- **One computer:** search for its IP address or host name, then group by `destination.ip` and `destination.port` to see what it talked to.
+- **Rare destinations:** group connection logs by `destination.ip`, then sort ascending by count. Destinations seen only once or twice stand out.
+- **An indicator from an alert:** select the value and choose **Actions** > **Hunt** to find every other event that contains it.
+- **Suspicious commands:** search for tool names attackers often run, such as `whoami`, `net user`, or `nltest`, then check which computers and accounts ran them.
+
+## Record findings in a case
+
+A case keeps everything about one investigation in one place.
+
+1. Escalate an event with the blue exclamation icon, then choose to create a new case or add it to an existing one. To start an empty case, select **Cases** in the left menu, then the **+** button.
+2. Give the case a clear **Title** and **Description**. Set the **Assignee**, **Severity**, and **Status**.
+3. Select **Cases**, then the binoculars icon on your case to open it. Use the tabs:
+   - **Comments:** write what you found and what you did, with times.
+   - **Events:** review the events you escalated.
+   - **Observables:** list IP addresses, domains, hashes, and accounts. Select the hunt icon on an observable to search the logs for it.
+   - **Attachments:** add files such as screenshots. Security Onion records each file's hashes.
+4. Close the case by setting **Status** when the investigation is finished.
+
+To find a case later, use the **Cases** query drop-down list, such as **Open Cases** or **My Open Cases**.
+
+## Add a detection
+
+A detection is a rule that creates an alert. The **Detections** page holds three kinds:
+
+| Language | What it checks |
+| --- | --- |
+| **Suricata** | Network traffic, as it passes the sensor. |
+| **Sigma** | Logs, such as Windows events from computers. |
+| **YARA** | Files extracted from network traffic. |
+
+To add one:
+
+1. Select **Detections** in the left menu.
+2. Select the blue **+** button next to the query bar.
+3. Choose **Suricata**, **Sigma**, or **YARA** from the **Language** drop-down list.
+4. Paste the rule into the signature box.
+5. Select **CREATE**.
+6. Wait for the next update cycle, up to 15 minutes. The new rule then creates alerts on the **Alerts** page.
+
+To find your rules later, choose **Custom Detections** from the **Detections** query drop-down list. Select the binoculars icon to open one; use the **Status** slider in the upper right to turn it on or off.
+
+### Example: Suricata rule
+
+This rule alerts when a computer looks up the domain `example.com`. Replace the domain with the one you are looking for.
+
+```{.text filename="Suricata rule"}
+alert dns any any -> any any (msg:"LAB DNS lookup for example.com"; dns.query; content:"example.com"; nocase; sid:1000001; rev:1;)
+```
+
+- `msg` is the alert name you will see on the **Alerts** page.
+- `sid` is the rule number and must be unique. Use numbers from 1000000 to 1999999 for your own rules, and add 1 for each new rule.
+- `rev` is the rule version. Add 1 each time you change the rule.
+
+### Example: Sigma rule
+
+This rule alerts when someone runs `whoami.exe` on a Windows computer that sends process logs to Security Onion.
+
+```{.yaml filename="Sigma rule"}
+title: Whoami Run on a Windows Computer
+id: fb719acb-3421-4196-9d33-1c494e514942
+status: experimental
+description: Detects whoami.exe, which attackers often run after gaining access.
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\whoami.exe'
+  condition: selection
+level: medium
+```
+
+- `title` is the alert name you will see on the **Alerts** page.
+- `id` must be unique. Make a new one for each rule:
+
+  ```powershell
+  [guid]::NewGuid()
+  ```
+
+- `logsource` says which logs to check. `detection` says what to match. `condition` combines the parts of `detection`.
+- `level` sets the alert severity: `low`, `medium`, `high`, or `critical`.
+
+## Tune a noisy detection
+
+When a rule fires again and again on activity you have checked and know is harmless, tune it rather than acknowledging every alert.
+
+1. On **Alerts**, select the rule name and choose **Tune Detection**. This opens the rule on the **Detections** page.
+2. To stop the rule completely, turn off the **Status** slider. Do this only when the rule has no value on your network.
+3. To keep the rule but ignore known activity, select the **TUNING** tab, then the blue **+** button.
+4. Choose a tuning type and fill in the fields:
+
+   | Rule type | Tuning type | Use it to |
+   | --- | --- | --- |
+   | Suricata | **Suppress** | Ignore alerts from or to one address. Set **Track** to `by_src` or `by_dst`, and **IP** to the address or range, such as `10.0.0.5` or `10.0.0.0/24`. |
+   | Suricata | **Threshold** | Limit how often the rule alerts. For example, **Threshold Type** `limit`, **Track** `by_src`, **Count** `1`, **Seconds** `3600` gives at most one alert per source per hour. |
+   | Sigma | **Custom Filter** | Ignore matching log entries, such as one admin computer. See the example below. |
+
+5. Select **CREATE**. The tuning takes effect right away and is turned on by default.
+
+A Sigma custom filter lists what to ignore under `sofilter`. This one ignores events from one address:
+
+```{.yaml filename="Custom filter"}
+sofilter:
+  src_ip|cidr: 10.0.0.5/32
+```
+
+Write a note on the **OPERATIONAL NOTES** tab of the rule to explain why you tuned it.
+
+## What to look for in the results
+
+- Alerts from several sources about the same computer or time. One alert may be noise; several together tell a story.
+- Connections to addresses outside your network that no other computer uses, especially at regular intervals.
+- Internal computers connecting to many others on ports such as 445 (file sharing), 3389 (Remote Desktop), or 5985 (PowerShell remoting).
+- Account names, commands, or tools you do not expect on that computer.
+- An alert is a lead, not proof. Check the full event and the surrounding activity before you decide.
+
+## Tips and limitations
+
+- Check the time range first. Many "no results" searches are searches of the wrong time period.
+- Security Onion sees only the traffic and logs it is set up to collect. No alert does not mean no attack.
+- Write down the exact query and time range behind each finding, in the case.
+- Do not acknowledge or tune alerts you have not checked; other analysts may rely on them.
+- Add and tune detections only if your team lead has approved changes to the shared Security Onion system.
+- For Windows event logs you have collected as files, use [Chainsaw](chainsaw.qmd) to run Sigma rules from the command line.
+
+The page, menu, and field names were checked against the Security Onion 2.4 documentation (release 2.4.211) on December 8, 2026. The steps and example rules were not tested on a Security Onion system.
+
+## References
+
+- [Security Onion documentation](https://docs.securityonion.net/en/2.4/)
+- [Alerts](https://docs.securityonion.net/en/2.4/alerts.html)
+- [Hunt](https://docs.securityonion.net/en/2.4/hunt.html)
+- [Dashboards and query language](https://docs.securityonion.net/en/2.4/dashboards.html)
+- [Cases](https://docs.securityonion.net/en/2.4/cases.html)
+- [Detections](https://docs.securityonion.net/en/2.4/detections.html)
+- [Sigma rules](https://docs.securityonion.net/en/2.4/sigma.html)
+- [Suricata (NIDS) rules](https://docs.securityonion.net/en/2.4/nids.html)
