@@ -1,0 +1,99 @@
+# Open a computer's drive over the network
+
+Every Windows computer shares its `C:` drive with administrators over the network as `C$`. Use it to browse a computer's files, copy collected evidence off it, or copy a tool onto it, without signing in at the keyboard.
+
+You need an account that is an administrator on the remote computer, such as a domain administrator account. The examples use the computer `pc01.corp.example.com` and the account `CORP\analyst`; replace them with your own.
+
+Opening `C$` signs you in to the computer over the network. The computer records it in its Security log (events 4624 and 5140), so note the time in your activity log.
+
+## From Windows: File Explorer
+
+1. Open File Explorer.
+2. Select the address bar, type the path, and press **Enter**:
+
+   ```text
+   \\pc01.corp.example.com\C$
+   ```
+
+   You can also use the computer's IP address, such as `\\10.0.0.5\C$`.
+3. When Windows asks for credentials, select **More choices** if needed, then **Use a different account**. Enter `CORP\analyst` and the password. Leave **Remember my credentials** cleared.
+4. The computer's `C:` drive opens. Browse and copy files as you would on your own computer.
+
+Other drives work the same way: `D$` for `D:`, and so on.
+
+### From the command line
+
+`net use` connects to the share. The `*` makes it ask for the password:
+
+```cmd
+net use \\pc01.corp.example.com\C$ * /user:CORP\analyst
+```
+
+```cmd
+dir \\pc01.corp.example.com\C$\Users
+```
+
+Disconnect when you finish:
+
+```cmd
+net use \\pc01.corp.example.com\C$ /delete
+```
+
+### If it does not work
+
+- **The network path was not found:** check the name or IP address, and check that the computer is on. Its firewall may block file sharing (port 445).
+- **Access is denied:** the account is not an administrator on that computer. Local administrator accounts on the remote computer cannot use `C$` over the network by default; use a domain account that is an administrator there.
+- **Multiple connections to a server by the same user are not allowed:** you are already connected with another account. Run `net use * /delete`, or use the IP address instead of the name.
+
+## From Ubuntu: mount a share
+
+Mounting makes a Windows share appear as a folder on the Ubuntu computer. The `cifs-utils` package must be installed.
+
+1. Make an empty folder to mount the share on:
+
+   ```bash
+   sudo mkdir -p /mnt/pc01
+   ```
+
+2. Mount the share read-only. Enter the password when asked:
+
+   ```bash
+   sudo mount -t cifs '//pc01.corp.example.com/C$' /mnt/pc01 -o ro,username=analyst,domain=CORP
+   ```
+
+3. Browse the files:
+
+   ```bash
+   ls /mnt/pc01/Users
+   ```
+
+4. Unmount when you finish:
+
+   ```bash
+   sudo umount /mnt/pc01
+   ```
+
+Keep the single quotes around the share path; without them, the shell can treat `$` as the start of a variable. The `ro` option mounts the share read-only, so you cannot change evidence by mistake. To copy files onto the share, remove `ro,` from the options.
+
+Any shared folder works the same way, such as `'//fileserver/Evidence'`.
+
+If the mount fails:
+
+- **mount error(13): Permission denied:** check the user name, password, and domain.
+- **Host is down** or **No route to host:** check the name or IP address and that port 445 is open.
+- **wrong fs type** or **bad option:** the `cifs-utils` package may not be installed. Ask your team lead.
+
+## Tips and limitations
+
+- Copy files off the computer rather than opening them in place. Opening a file can change its last-access time.
+- Hash files after you copy them so you can show the copy is identical. See [Collect and preserve event logs](collect-logs.qmd).
+- Windows cannot copy files that are in use, such as the registry hives or event logs that are open. Use [KAPE](../tools/kape.qmd) or [Velociraptor](../tools/velociraptor.qmd) for those.
+- Attackers use `C$` and `ADMIN$` to move between computers. Access you did not expect in the Security log (event 5140) is worth checking.
+
+The commands and options were checked against the Microsoft `net use` documentation and the `mount.cifs` manual page (cifs-utils 7.0) on December 8, 2026. They were not tested.
+
+## References
+
+- [net use](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/gg651155(v=ws.11))
+- [mount.cifs manual page](https://manpages.debian.org/bookworm/cifs-utils/mount.cifs.8.en.html)
+- [Remote UAC restrictions for local accounts](https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/user-account-control-and-remote-restriction)

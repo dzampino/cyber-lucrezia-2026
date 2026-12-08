@@ -24,6 +24,7 @@ book:
         - runbooks/triage-computer.qmd
         - runbooks/suspicious-account.qmd
         - runbooks/collect-logs.qmd
+        - runbooks/remote-drive.qmd
         - runbooks/triage-image.qmd
     - part: "Windows event logs"
       chapters:

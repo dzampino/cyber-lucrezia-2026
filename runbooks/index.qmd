@@ -8,6 +8,7 @@ A runbook is a short checklist for a common incident response task. Follow the s
 | [Triage a suspicious computer](triage-computer.qmd) | Decide quickly whether a computer is compromised, and save evidence before it changes. |
 | [Investigate a suspicious account](suspicious-account.qmd) | Find out who created or changed an account, where it signed in, and what it can reach. |
 | [Collect and preserve event logs](collect-logs.qmd) | Copy event logs from a computer so you can examine them safely. |
+| [Open a computer's drive over the network](remote-drive.qmd) | Browse or copy files on a remote computer's `C$` share from Windows or Ubuntu. |
 | [Collect a triage image](triage-image.qmd) | Copy the key forensic files from a computer with KAPE or Velociraptor. |
 
 ## Before you start
