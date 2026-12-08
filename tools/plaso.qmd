@@ -12,7 +12,21 @@ Plaso is a set of Python scripts. Open PowerShell and change to the scripts fold
 cd C:\Users\user\Desktop\plaso-log2timeline\plaso\scripts
 ```
 
-Run each command from this folder, starting with `python`. Give full paths for the evidence and output files. The examples keep everything for one case in `C:\Cases\PC01`.
+- `cd`: change to this folder.
+
+Run each command from this folder, starting with `python`, which runs the script that follows it. Give full paths for the evidence and output files. The examples keep everything for one case in `C:\Cases\PC01`.
+
+**Linux:** where Plaso is installed as a package, run the scripts by name from any folder, without `python`, such as `log2timeline.py` and `psort.py`. Older versions, such as the Ubuntu 22.04 package, take the storage file without `--storage-file`:
+
+```bash
+log2timeline.py /cases/PC01/case.plaso /cases/PC01/Targets
+```
+
+- `log2timeline.py`: read the evidence.
+- `/cases/PC01/case.plaso`: the storage file to create.
+- `/cases/PC01/Targets`: the evidence to read.
+
+Run `log2timeline.py -h` to see which form your version uses. `pinfo.py` and `psort.py` work as shown below.
 
 ## Quick reference
 
@@ -33,6 +47,10 @@ Read a triage image, such as the folder [KAPE](kape.qmd) collected or a mounted 
 python log2timeline.py --storage-file C:\Cases\PC01\case.plaso C:\Cases\PC01\Targets
 ```
 
+- `python log2timeline.py`: run the script that reads evidence.
+- `--storage-file C:\Cases\PC01\case.plaso`: the storage file to create. All later steps read this file.
+- `C:\Cases\PC01\Targets`: the evidence to read: a folder, a mounted drive, or a disk image.
+
 The evidence can also be a disk image, such as `C:\Cases\PC01\disk.E01`. A triage image takes minutes; a full disk can take hours.
 
 Check what was found:
@@ -40,6 +58,9 @@ Check what was found:
 ```powershell
 python pinfo.py C:\Cases\PC01\case.plaso
 ```
+
+- `python pinfo.py`: show what is in a storage file.
+- `C:\Cases\PC01\case.plaso`: the storage file.
 
 ## Export the timeline
 
@@ -49,11 +70,19 @@ Export everything to CSV:
 python psort.py -o dynamic -w C:\Cases\PC01\timeline.csv C:\Cases\PC01\case.plaso
 ```
 
+- `python psort.py`: sort the events into a timeline and export them.
+- `-o dynamic`: write CSV with the standard columns.
+- `-w C:\Cases\PC01\timeline.csv`: the file to write.
+- `C:\Cases\PC01\case.plaso`: the storage file to read.
+
 Export only a time window, which is much smaller:
 
 ```powershell
 python psort.py -o dynamic -w C:\Cases\PC01\window.csv C:\Cases\PC01\case.plaso "date > '2026-12-01 08:00:00' and date < '2026-12-01 09:00:00'"
 ```
+
+- `"date > '...' and date < '...'"`: a filter: keep only events after the first time and before the second. Times are in UTC. Put the whole filter in double quotes and each time in single quotes.
+
 
 Open the CSV in Timeline Explorer. Key columns:
 

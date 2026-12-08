@@ -61,6 +61,9 @@ Summarize a capture: start and end time, packet count, and size.
 capinfos capture.pcapng
 ```
 
+- `capinfos`: show a summary of a capture file. It is installed with Wireshark.
+- `capture.pcapng`: the capture file.
+
 List protocols, and the busiest conversations between IP addresses:
 
 ```powershell
@@ -68,11 +71,20 @@ tshark -r capture.pcapng -q -z io,phs
 tshark -r capture.pcapng -q -z conv,ip
 ```
 
+- `-r capture.pcapng`: read this capture file.
+- `-q`: do not print each packet; print only the statistics.
+- `-z io,phs`: the protocol hierarchy: how much of the traffic each protocol makes up.
+- `-z conv,ip`: one row per pair of IP addresses, with packet and byte counts.
+
 List every DNS name that was looked up, with the time (UTC) and the computer that asked:
 
 ```powershell
 tshark -r capture.pcapng -Y "dns.flags.response == 0" -T fields -e frame.time_utc -e ip.src -e dns.qry.name
 ```
+
+- `-Y "dns.flags.response == 0"`: only DNS queries, not answers.
+- `-T fields`: print only the fields named with `-e`, one packet per line.
+- `-e frame.time_utc -e ip.src -e dns.qry.name`: the time in UTC, the computer that asked, and the name it asked for.
 
 List the HTTPS sites that computers connected to:
 
@@ -80,11 +92,17 @@ List the HTTPS sites that computers connected to:
 tshark -r capture.pcapng -Y "tls.handshake.type == 1" -T fields -e ip.src -e ip.dst -e tls.handshake.extensions_server_name
 ```
 
+- `-Y "tls.handshake.type == 1"`: only the first packet of each HTTPS connection (the "client hello").
+- `-e ip.src -e ip.dst -e tls.handshake.extensions_server_name`: the computer, the server's address, and the site name it asked for.
+
 List web requests sent without encryption:
 
 ```powershell
 tshark -r capture.pcapng -Y "http.request" -T fields -e ip.src -e http.host -e http.request.uri -e http.user_agent
 ```
+
+- `-Y "http.request"`: only unencrypted web requests.
+- `-e ip.src -e http.host -e http.request.uri -e http.user_agent`: the computer, the site, the page or file requested, and the program that asked (user agent).
 
 Show the contents of one TCP conversation. Conversations are numbered from 0. In Wireshark, the number is the packet's `tcp.stream` value.
 
@@ -92,17 +110,27 @@ Show the contents of one TCP conversation. Conversations are numbered from 0. In
 tshark -r capture.pcapng -q -z follow,tcp,ascii,0
 ```
 
+- `-z follow,tcp,ascii,0`: show TCP conversation number 0 as text, both directions in order.
+
 Save files sent over HTTP to a folder:
 
 ```powershell
 tshark -r capture.pcapng -q --export-objects http,.\exported
 ```
 
+- `--export-objects http,.\exported`: save every file sent over HTTP into the `exported` folder. Do not open the files outside the analysis VM.
+
 Save only the traffic for one computer to a smaller file:
 
 ```powershell
 tshark -r capture.pcapng -Y "ip.addr == 10.0.0.5" -w host.pcapng
 ```
+
+- `-Y "ip.addr == 10.0.0.5"`: only traffic to or from this address.
+- `-w host.pcapng`: save the matching packets to a new file instead of printing them.
+
+The TShark commands on this page work the same on Linux. Use `/` instead of `\` in paths, such as `--export-objects http,./exported`.
+
 
 ## What to look for
 

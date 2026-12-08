@@ -46,6 +46,9 @@ Open `autoruns.csv` in Timeline Explorer or Excel. Review entries with no signer
 | `-h` | Show file hashes. |
 | `-s` | Verify signatures. |
 | `-m` | Hide Microsoft entries. |
+| `> autoruns.csv` | Save the output to a file instead of showing it. |
+
+`autorunsc64` is the command-line version of Autoruns for 64-bit Windows. Use `autorunsc` on 32-bit Windows; the same applies to the other tools on this page.
 
 The Autoruns window shows the same information. Entries highlighted in pink have no publisher or failed signature checks, and entries in yellow point to a file that no longer exists.
 
@@ -81,6 +84,13 @@ List all connections and listening ports, without looking up names, as CSV:
 ```cmd
 tcpvcon64 -a -c -n > connections.csv
 ```
+
+- `tcpvcon64`: list network connections and the process that owns each one.
+- `-a`: show all connections, including listening ports.
+- `-c`: write CSV.
+- `-n`: do not look up names for addresses.
+- `> connections.csv`: save the output to a file.
+
 
 Each row shows the process, its PID, the state, and the local and remote addresses. Look for connections from processes that should not use the network.
 

@@ -10,7 +10,11 @@ Run this in its own PowerShell window from the MemProcFS folder, and leave it ru
 .\memprocfs.exe -device C:\Cases\memory.raw -forensic 1
 ```
 
-The capture appears as drive `M:`. `-forensic 1` also builds CSV files and timelines, which take a few minutes.
+- `.\memprocfs.exe`: run MemProcFS from the current folder. `.\` means "this folder".
+- `-device C:\Cases\memory.raw`: the memory capture to open.
+- `-forensic 1`: also build CSV files and timelines, which take a few minutes.
+
+The capture appears as drive `M:`.
 
 | Option | What it does |
 | --- | --- |
@@ -36,6 +40,8 @@ The capture appears as drive `M:`. `-forensic 1` also builds CSV files and timel
 Get-Content M:\sys\proc\proc-v.txt
 ```
 
+- `Get-Content`: show the contents of a file, here the process tree with each program's path and command line.
+
 Look for processes with an unusual parent, programs running from user or temporary folders, and misspelled Windows names, such as `svch0st.exe`.
 
 ## Read one process's details
@@ -48,7 +54,9 @@ Get-Content M:\pid\1234\win-path.txt
 Get-Content M:\pid\1234\time-create.txt
 ```
 
-These show the command line, the program file, and the start time.
+- `Get-Content M:\pid\1234\...`: show a file from the folder of process 1234.
+- `win-cmdline.txt`, `win-path.txt`, `time-create.txt`: the command line, the program file, and the start time.
+
 
 ## Use the forensic CSV files
 

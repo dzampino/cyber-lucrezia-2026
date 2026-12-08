@@ -48,6 +48,10 @@ Use the command line to capture without selecting anything in the window. Open C
 MRCv120.exe /accepteula /go E:\PC01-memory.raw
 ```
 
+- `MRCv120.exe`: Magnet RAM Capture.
+- `/accepteula`: accept the license without showing the license window.
+- `/go E:\PC01-memory.raw`: start the capture at once and save it to this file.
+
 The program opens, starts the capture at once, and shows the progress bar. Without a file name, it saves `MagnetRAMCapture - <date> <time>.raw` in the current folder. Put quotes around a path that contains spaces.
 
 ## Record the hash
@@ -57,6 +61,9 @@ Record the file's hash right after the capture, and again after each copy. Match
 ```powershell
 Get-FileHash E:\PC01-memory.raw
 ```
+
+- `Get-FileHash`: work out the file's SHA-256 hash.
+
 
 Write the hash, the time, and the computer name in your notes.
 

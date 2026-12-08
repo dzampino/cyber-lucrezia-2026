@@ -38,6 +38,10 @@ Your administrator account needs permission to search mailboxes. An Exchange adm
 New-ManagementRoleAssignment -Role "Mailbox Search" -User analyst
 ```
 
+- `New-ManagementRoleAssignment`: give an account an Exchange role.
+- `-Role "Mailbox Search"`: the role that allows `Search-Mailbox`.
+- `-User analyst`: the account that gets the role.
+
 Close and reopen your PowerShell session after the role is assigned. Until then, `Search-Mailbox` is not available.
 
 The hunt box must use the domain's DNS servers so it can find `mail.corp.example.com`.
@@ -62,6 +66,9 @@ After you [connect PowerShell to Exchange](#connect-powershell-to-exchange):
 Enable-Mailbox -Identity CORP\hunt
 ```
 
+- `Enable-Mailbox`: create a mailbox for an existing Active Directory account.
+- `-Identity CORP\hunt`: the account, with its domain.
+
 ### Open another user's mailbox (optional)
 
 To read a user's mailbox directly instead of searching it, give your account **Full Access** to it. In the Exchange admin center, select the user's mailbox, then the pencil (**Edit**) button, then **mailbox delegation**. Under **Full Access**, select **+**, add your account, select **OK**, and then **Save**. In PowerShell:
@@ -69,6 +76,10 @@ To read a user's mailbox directly instead of searching it, give your account **F
 ```powershell
 Add-MailboxPermission -Identity jdoe -User analyst -AccessRights FullAccess
 ```
+
+- `-Identity jdoe`: the mailbox to open.
+- `-User analyst`: the account that gets access.
+- `-AccessRights FullAccess`: allow that account to open and read the whole mailbox.
 
 The mailbox appears in your Outlook folder list after Outlook restarts. Get approval before you open a user's mailbox, and record that you did.
 
@@ -98,6 +109,8 @@ Allow PowerShell to load the imported commands. Run this once, in PowerShell ope
 Set-ExecutionPolicy RemoteSigned
 ```
 
+- `Set-ExecutionPolicy RemoteSigned`: allow scripts made on this computer, such as the imported Exchange commands, to run. Scripts downloaded from the internet must still be signed.
+
 Then, in a normal PowerShell window, enter your credentials, connect, and import the Exchange commands:
 
 ```powershell
@@ -106,17 +119,30 @@ $s = New-PSSession -ConfigurationName Microsoft.Exchange -ConnectionUri http://m
 Import-PSSession $s -DisableNameChecking
 ```
 
+- `$cred = Get-Credential CORP\analyst`: ask for the account's password and keep the credentials in `$cred`.
+- `New-PSSession`: open a remote PowerShell session. `$s =` keeps it in `$s`.
+- `-ConfigurationName Microsoft.Exchange`: connect to the Exchange commands, not ordinary PowerShell.
+- `-ConnectionUri http://mail.corp.example.com/PowerShell/`: the Exchange server's PowerShell address.
+- `-Authentication Kerberos`: sign in with the domain's Kerberos protocol.
+- `-Credential $cred`: use the credentials you entered.
+- `Import-PSSession $s`: make the Exchange commands from the session available in your window.
+- `-DisableNameChecking`: hide warnings about command names that do not follow PowerShell's naming rules.
+
 Check that it worked:
 
 ```powershell
 Get-Mailbox -Identity hunt
 ```
 
+- `Get-Mailbox -Identity hunt`: show the hunt mailbox. If it appears, the session works.
+
 When you finish, close the session. Exchange allows only a few sessions per account, and closing the window without this step can leave a session open:
 
 ```powershell
 Remove-PSSession $s
 ```
+
+- `Remove-PSSession $s`: close the session kept in `$s`.
 
 If the connection fails:
 
@@ -137,6 +163,13 @@ Count the matches in every mailbox without copying anything. Show only the mailb
 Get-Mailbox -ResultSize Unlimited | Search-Mailbox -SearchQuery 'subject:"Invoice overdue"' -EstimateResultOnly | Where-Object ResultItemsCount -gt 0 | Select-Object Identity, ResultItemsCount
 ```
 
+- `Get-Mailbox -ResultSize Unlimited`: list every mailbox. Without `-ResultSize Unlimited`, only the first 1,000 are listed.
+- `| Search-Mailbox`: search each of those mailboxes.
+- `-SearchQuery 'subject:"Invoice overdue"'`: what to find. See the [cheat sheet](#search-query-cheat-sheet) below.
+- `-EstimateResultOnly`: only count the matches; copy nothing.
+- `| Where-Object ResultItemsCount -gt 0`: keep mailboxes with more than 0 matches.
+- `| Select-Object Identity, ResultItemsCount`: show the mailbox and the number of matches.
+
 If thousands of messages match, make the query more specific before you copy.
 
 ### Copy the matches to the hunt mailbox
@@ -145,6 +178,10 @@ If thousands of messages match, make the query more specific before you copy.
 Get-Mailbox -ResultSize Unlimited | Search-Mailbox -SearchQuery 'subject:"Invoice overdue"' -TargetMailbox hunt -TargetFolder "Invoice phish" -LogLevel Full
 ```
 
+- `-TargetMailbox hunt`: copy the matches to the hunt mailbox.
+- `-TargetFolder "Invoice phish"`: the folder to put them in.
+- `-LogLevel Full`: also save a log message listing every match.
+
 Exchange creates the **Invoice phish** folder in the hunt mailbox, with a subfolder for each mailbox that had matches. With `-LogLevel Full`, it also saves a log message listing every match. The original messages stay where they were.
 
 To search one mailbox, use its name instead of `Get-Mailbox`:
@@ -152,6 +189,9 @@ To search one mailbox, use its name instead of `Get-Mailbox`:
 ```powershell
 Search-Mailbox -Identity jdoe -SearchQuery 'from:attacker@example.com' -TargetMailbox hunt -TargetFolder "jdoe - attacker"
 ```
+
+- `-Identity jdoe`: search only this mailbox.
+- `-SearchQuery 'from:attacker@example.com'`: messages from this sender.
 
 To get only the list of matches without copying the messages, add `-LogOnly -LogLevel Full`.
 
@@ -223,6 +263,9 @@ Example: search only the finance mailboxes.
 Get-Mailbox -Filter "DisplayName -like '*Finance*'" | Search-Mailbox -SearchQuery 'from:example.com' -TargetMailbox hunt -TargetFolder "Finance - example.com"
 ```
 
+- `Get-Mailbox -Filter "DisplayName -like '*Finance*'"`: list mailboxes whose display name contains `Finance`. `*` matches any text.
+- `-SearchQuery 'from:example.com'`: messages from anyone at `example.com`.
+
 ## Other hunting checks
 
 These commands are read-only. Run them in the same remote session.
@@ -233,11 +276,20 @@ Find who sent and received messages from a sender, across all Exchange servers:
 Get-TransportService | Get-MessageTrackingLog -Sender attacker@example.com -Start "12/1/2026" -ResultSize Unlimited | Select-Object Timestamp, EventId, Sender, Recipients, MessageSubject
 ```
 
+- `Get-TransportService`: list the Exchange servers that send mail.
+- `| Get-MessageTrackingLog`: read each server's log of messages sent and received.
+- `-Sender attacker@example.com`: only messages from this sender.
+- `-Start "12/1/2026"`: only messages on or after this date (month/day/year).
+- `-ResultSize Unlimited`: return every match, not only the first 1,000.
+- `| Select-Object ...`: show the time, the kind of event (such as `RECEIVE` or `DELIVER`), the sender, the recipients, and the subject.
+
 Find messages by subject:
 
 ```powershell
 Get-TransportService | Get-MessageTrackingLog -MessageSubject "Invoice overdue" -ResultSize Unlimited | Select-Object Timestamp, EventId, Sender, Recipients
 ```
+
+- `-MessageSubject "Invoice overdue"`: only messages whose subject contains this text.
 
 List a user's inbox rules. Attackers create rules to forward mail or hide replies:
 
@@ -245,17 +297,28 @@ List a user's inbox rules. Attackers create rules to forward mail or hide replie
 Get-InboxRule -Mailbox jdoe | Select-Object Name, Enabled, ForwardTo, RedirectTo, DeleteMessage, MoveToFolder
 ```
 
+- `Get-InboxRule -Mailbox jdoe`: list the inbox rules in this mailbox.
+- `| Select-Object ...`: show each rule's name, whether it is on, and whether it forwards, redirects, deletes, or moves mail.
+
 List mailboxes that forward mail to another address:
 
 ```powershell
 Get-Mailbox -ResultSize Unlimited | Where-Object { $_.ForwardingSmtpAddress -or $_.ForwardingAddress } | Select-Object Name, ForwardingSmtpAddress, ForwardingAddress
 ```
 
+- `Get-Mailbox -ResultSize Unlimited`: list every mailbox.
+- `| Where-Object { $_.ForwardingSmtpAddress -or $_.ForwardingAddress }`: keep mailboxes with either forwarding setting filled in. `$_` is the current mailbox.
+- `| Select-Object ...`: show the mailbox and where it forwards to.
+
 List who has access to a mailbox:
 
 ```powershell
 Get-MailboxPermission -Identity jdoe | Where-Object IsInherited -eq $false
 ```
+
+- `Get-MailboxPermission -Identity jdoe`: list who has rights to this mailbox.
+- `| Where-Object IsInherited -eq $false`: keep only rights given directly to the mailbox, not the defaults it inherits.
+
 
 ## What to look for in the results
 

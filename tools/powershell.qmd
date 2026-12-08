@@ -24,6 +24,9 @@ List processes with their parent and full command line:
 Get-CimInstance Win32_Process | Select-Object ProcessId, ParentProcessId, Name, CommandLine
 ```
 
+- `Get-CimInstance Win32_Process`: list every running process.
+- `| Select-Object ...`: show the process ID, the ID of the process that started it (parent), its name, and its full command line.
+
 Look for unusual parents, such as Office programs starting `powershell.exe` or `cmd.exe`, and command lines with encoded or hidden content.
 
 Show where one process's program file is:
@@ -32,12 +35,19 @@ Show where one process's program file is:
 Get-Process -Id 1234 | Select-Object Id, ProcessName, Path
 ```
 
+- `Get-Process -Id 1234`: get the process with this ID. Change the number.
+- `| Select-Object Id, ProcessName, Path`: show its ID, name, and program file.
+
 ## Network connections
 
 ```powershell
 Get-NetTCPConnection -State Established | Select-Object LocalAddress, LocalPort, RemoteAddress, RemotePort, OwningProcess
 Get-NetTCPConnection -State Listen | Select-Object LocalAddress, LocalPort, OwningProcess
 ```
+
+- `Get-NetTCPConnection`: list TCP connections.
+- `-State Established`: open connections. `-State Listen`: ports waiting for connections.
+- `| Select-Object ...`: show the local and remote addresses and ports, and the owning process.
 
 `OwningProcess` is the PID. Look it up with `Get-Process -Id <PID>`.
 
@@ -46,6 +56,9 @@ Show names the computer recently looked up:
 ```powershell
 Get-DnsClientCache | Select-Object Entry, Data
 ```
+
+- `Get-DnsClientCache`: show the DNS names Windows remembers looking up.
+- `| Select-Object Entry, Data`: show the name and the address it resolved to.
 
 ## Persistence
 
@@ -56,17 +69,28 @@ Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run'
 Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 ```
 
+- `Get-ItemProperty`: show the values in a registry key.
+- `HKLM:`: settings for the whole computer. `HKCU:`: settings for the current user.
+- `...\CurrentVersion\Run`: the key that lists programs to start at sign-in.
+
 Scheduled tasks that are turned on:
 
 ```powershell
 Get-ScheduledTask | Where-Object State -ne 'Disabled' | Select-Object TaskPath, TaskName, State
 ```
 
+- `Get-ScheduledTask`: list scheduled tasks.
+- `| Where-Object State -ne 'Disabled'`: skip disabled tasks. `-ne` means "not equal".
+- `| Select-Object TaskPath, TaskName, State`: show the folder, name, and state of each task.
+
 Services and the program each one runs:
 
 ```powershell
 Get-CimInstance Win32_Service | Select-Object Name, State, StartMode, PathName
 ```
+
+- `Get-CimInstance Win32_Service`: list every service.
+- `| Select-Object Name, State, StartMode, PathName`: show the name, whether it is running, how it starts, and the program it runs.
 
 Look for programs in user, temporary, or `ProgramData` folders, and names that imitate Windows.
 
@@ -77,6 +101,10 @@ Get-LocalUser | Select-Object Name, Enabled, LastLogon
 Get-LocalGroupMember -Group 'Administrators'
 ```
 
+- `Get-LocalUser`: list the accounts on this computer.
+- `| Select-Object Name, Enabled, LastLogon`: show the name, whether it can sign in, and its last sign-in.
+- `Get-LocalGroupMember -Group 'Administrators'`: list the members of the local Administrators group.
+
 ## Event logs
 
 Read the newest events of one type from a log on this computer:
@@ -85,11 +113,20 @@ Read the newest events of one type from a log on this computer:
 Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 20 | Format-List TimeCreated, Id, Message
 ```
 
+- `Get-WinEvent`: read events from an event log.
+- `-FilterHashtable @{LogName='Security'; Id=4625}`: only failed sign-ins (4625) from the Security log.
+- `-MaxEvents 20`: stop after the 20 newest events.
+- `| Format-List TimeCreated, Id, Message`: show each event's time, ID, and text as a list.
+
 Read a saved `.evtx` file instead:
 
 ```powershell
 Get-WinEvent -FilterHashtable @{Path='.\Security.evtx'; Id=4624,4625} | Select-Object TimeCreated, Id, Message
 ```
+
+- `Path='.\Security.evtx'`: read a saved log file in the current folder instead of a live log.
+- `Id=4624,4625`: successful and failed sign-ins.
+- `| Select-Object TimeCreated, Id, Message`: show the time, ID, and text in a table.
 
 Common event IDs:
 
@@ -114,11 +151,19 @@ Get-FileHash .\suspect.exe
 Get-AuthenticodeSignature .\suspect.exe
 ```
 
+- `Get-FileHash .\suspect.exe`: work out the file's SHA-256 hash. `.\` means the current folder.
+- `Get-AuthenticodeSignature .\suspect.exe`: check the file's digital signature.
+
 Find files changed in the last day:
 
 ```powershell
 Get-ChildItem C:\Users -Recurse -File -ErrorAction SilentlyContinue | Where-Object LastWriteTime -gt (Get-Date).AddDays(-1) | Select-Object LastWriteTime, FullName
 ```
+
+- `Get-ChildItem C:\Users -Recurse -File`: list every file in `C:\Users` and the folders inside it.
+- `-ErrorAction SilentlyContinue`: skip folders you cannot read without showing errors.
+- `| Where-Object LastWriteTime -gt (Get-Date).AddDays(-1)`: keep files changed in the last day.
+- `| Select-Object LastWriteTime, FullName`: show the change time and full path.
 
 Search text files for a word or address:
 
@@ -126,11 +171,19 @@ Search text files for a word or address:
 Select-String -Path .\logs\*.log -Pattern '10.0.0.5'
 ```
 
+- `Select-String`: find text in files, like `grep` on Linux.
+- `-Path .\logs\*.log`: search every `.log` file in the `logs` folder.
+- `-Pattern '10.0.0.5'`: the text to find. It is a regular expression, so `.` matches any character; add `-SimpleMatch` to search for the exact text.
+
 Show hidden data streams. A `Zone.Identifier` stream means the file was downloaded:
 
 ```powershell
 Get-Item .\suspect.exe -Stream *
 ```
+
+- `Get-Item .\suspect.exe`: get the file.
+- `-Stream *`: list all of its data streams, including hidden ones. `:$DATA` is the normal file content.
+
 
 ## Decode an encoded command
 
@@ -141,6 +194,21 @@ Attackers often run `powershell -EncodedCommand <text>`. The text is Base64 of U
 ```
 
 This example prints `whoami`.
+
+- `[Convert]::FromBase64String('...')`: turn the Base64 text back into bytes. Paste the encoded text between the quotes.
+- `[Text.Encoding]::Unicode.GetString( )`: read those bytes as UTF-16 text, which is what `-EncodedCommand` uses.
+
+**Linux:**
+
+```bash
+echo 'dwBoAG8AYQBtAGkA' | base64 -d | iconv -f UTF-16LE -t UTF-8
+```
+
+- `echo '...'`: print the encoded text.
+- `| base64 -d`: decode the Base64 text into bytes.
+- `| iconv -f UTF-16LE -t UTF-8`: convert the bytes from UTF-16 to normal text.
+
+[CyberChef](cyberchef.qmd) can do the same with the **From Base64** and **Decode text** operations.
 
 ## Tips
 

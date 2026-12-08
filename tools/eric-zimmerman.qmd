@@ -31,11 +31,18 @@ Run the tools on artifacts collected from a computer, not on a live system. The 
 EvtxECmd.exe -d C:\Cases\evtx --csv C:\Cases\out --csvf evtx.csv
 ```
 
+- `EvtxECmd.exe`: turn event logs into one table.
+- `-d C:\Cases\evtx`: process every `.evtx` file in this folder and the folders inside it.
+- `--csv C:\Cases\out`: save the CSV output to this folder.
+- `--csvf evtx.csv`: name the CSV file `evtx.csv`.
+
 Process only some event IDs:
 
 ```powershell
 EvtxECmd.exe -d C:\Cases\evtx --csv C:\Cases\out --csvf logons.csv --inc 4624,4625
 ```
+
+- `--inc 4624,4625`: include only these event IDs. Separate IDs with commas.
 
 In Timeline Explorer, start with the `TimeCreated`, `EventId`, `MapDescription`, and `PayloadData` columns.
 
@@ -45,6 +52,12 @@ In Timeline Explorer, start with the `TimeCreated`, `EventId`, `MapDescription`,
 PECmd.exe -d C:\Cases\Prefetch --csv C:\Cases\out -q
 AmcacheParser.exe -f C:\Cases\Amcache.hve --csv C:\Cases\out -i
 ```
+
+- `PECmd.exe -d C:\Cases\Prefetch`: read every Prefetch file in the folder. Prefetch shows which programs ran, how often, and when.
+- `--csv C:\Cases\out`: save the CSV output to this folder.
+- `-q`: print less on screen, which is faster.
+- `AmcacheParser.exe -f C:\Cases\Amcache.hve`: read the Amcache file, which records programs and their hashes.
+- `-i`: also include file entries that are linked to installed programs.
 
 Look for programs run from user or temporary folders, unusual names, and run times near the incident.
 
@@ -56,6 +69,9 @@ Use single quotes around paths that contain `$`, so PowerShell does not treat it
 MFTECmd.exe -f 'C:\Cases\$MFT' --csv C:\Cases\out --csvf mft.csv
 ```
 
+- `MFTECmd.exe -f 'C:\Cases\$MFT'`: read the master file table, the NTFS list of every file and its times.
+- `--csv C:\Cases\out --csvf mft.csv`: save the output to `C:\Cases\out\mft.csv`.
+
 Filter by folder, file name, or time in Timeline Explorer.
 
 ## Shortcut files
@@ -63,6 +79,10 @@ Filter by folder, file name, or time in Timeline Explorer.
 ```powershell
 LECmd.exe -d C:\Cases\Recent --csv C:\Cases\out -q
 ```
+
+- `LECmd.exe -d C:\Cases\Recent`: read every shortcut (`.lnk`) file in the folder.
+- `--csv C:\Cases\out`: save the CSV output to this folder.
+- `-q`: print less on screen.
 
 Each row shows the file a shortcut pointed to and its times, even if the file is now gone.
 
@@ -73,6 +93,11 @@ Run the registry checks that come with RECmd:
 ```powershell
 RECmd.exe -d C:\Cases\Registry --bn .\BatchExamples\DFIRBatch.reb --csv C:\Cases\out
 ```
+
+- `RECmd.exe -d C:\Cases\Registry`: read every registry hive in the folder.
+- `--bn .\BatchExamples\DFIRBatch.reb`: run the list of registry checks in this batch file.
+- `--csv C:\Cases\out`: save the CSV output to this folder.
+
 
 Run it from RECmd's folder, then open the output CSV in Timeline Explorer.
 
