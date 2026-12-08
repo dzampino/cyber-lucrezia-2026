@@ -112,6 +112,8 @@ tshark -r capture.pcapng -Y "ip.addr == 10.0.0.5" -w host.pcapng
 - Unencrypted sign-ins or files where you expect encrypted traffic.
 - Large uploads from a workstation.
 
+See [Traffic to look for](../network-traffic/traffic-to-look-for.qmd) for a display filter for each kind of suspicious traffic, including OT protocols.
+
 ## Tips
 
 - HTTPS content is encrypted. You can still see the server name, the addresses, the times, and the amount of data.

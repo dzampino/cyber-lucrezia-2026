@@ -8,7 +8,7 @@ Hosted in partnership with the Wisconsin Cyber Response Team, Wisconsin Emergenc
 
 Participants train on the Persistent Cyber Training Environment (PCTE)—a joint capability of U.S. Cyber Command—so that when a real incident occurs, military and civilian responders already know how to work together.
 
-This independent field reference covers incident response runbooks, Windows event logs, common commands, Windows tools, and military terms you may encounter during the exercise.
+This independent field reference covers incident response runbooks, Windows event logs, suspicious network traffic, common commands, Windows tools, and military terms you may encounter during the exercise.
 
 [Cyber Lucrezia 2026 exercise information](https://web.cvent.com/event/308242a5-18ab-48af-b47a-4f87d22711b4/summary)
 :::
@@ -18,6 +18,7 @@ This independent field reference covers incident response runbooks, Windows even
 
 - [DFIR runbooks](runbooks/index.qmd)
 - [Windows event logs](event-logs/index.qmd)
+- [Network traffic to look for](network-traffic/traffic-to-look-for.qmd)
 - [DFIR cookbook](cookbook/index.qmd)
 - [Windows tool cheat sheets](tools/index.qmd)
 - [Military ranks for every branch](military/ranks.qmd)
