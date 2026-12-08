@@ -60,11 +60,19 @@ Find where the partition starts:
 mmls.exe C:\Cases\disk.dd
 ```
 
+- `mmls.exe`: list the partitions in a disk image and the sector where each one starts.
+- `C:\Cases\disk.dd`: the disk image.
+
 Use the **Start** sector of the partition you want, such as `2048`:
 
 ```powershell
 fls.exe -r -p -o 2048 C:\Cases\disk.dd
 ```
+
+- `fls.exe`: list the files in a file system.
+- `-r`: include every folder inside, not only the top folder.
+- `-p`: show each file's full path.
+- `-o 2048`: the partition starts at sector 2048.
 
 Each line shows the type (`r` for a file, `d` for a folder), the file's number (inode), and its path. A `*` marks a deleted file.
 
@@ -75,6 +83,12 @@ Run this in Command Prompt (`cmd`), so the file is copied byte for byte. Replace
 ```cmd
 icat.exe -o 2048 C:\Cases\disk.dd 1234 > C:\Cases\export\file.bin
 ```
+
+- `icat.exe`: copy the contents of one file out of the image.
+- `-o 2048`: the partition starts at sector 2048.
+- `1234`: the file's number (inode) from `fls`.
+- `> C:\Cases\export\file.bin`: save the contents to this file instead of the screen.
+
 
 Do not open exported files outside the analysis VM.
 

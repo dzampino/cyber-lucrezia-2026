@@ -34,8 +34,13 @@ pktmon etl2pcap PktMon.etl --out capture.pcapng
 
 Open `capture.pcapng` in Wireshark.
 
+- `pktmon start`: start Packet Monitor.
+- `--capture`: record packets.
 - `--comp nics` captures only on the network adapters. Without it, Pktmon logs each packet at every step inside Windows, so the same packet appears several times.
 - `--pkt-size 0` saves whole packets. The default saves only the first 128 bytes of each one.
+- `pktmon stop` stops the capture and saves the log as `PktMon.etl` in the current folder.
+- `pktmon etl2pcap PktMon.etl` converts the log to the capture format Wireshark reads.
+- `--out capture.pcapng` names the converted file.
 - The log is a circular file of 512 MB by default, so the oldest packets are overwritten in a long capture. Use `--file-size` to set another size in MB.
 
 ## Capture traffic for one computer or port
@@ -48,6 +53,11 @@ pktmon filter add -p 445
 pktmon start --capture --comp nics --pkt-size 0
 ```
 
+- `pktmon filter add`: add a capture filter.
+- `-i 10.0.0.5`: keep packets to or from this IP address.
+- `-p 445`: keep packets to or from this port.
+- `pktmon start --capture --comp nics --pkt-size 0`: start capturing whole packets on the network adapters, as above.
+
 When you are done:
 
 ```powershell
@@ -56,6 +66,8 @@ pktmon etl2pcap PktMon.etl --out capture.pcapng
 pktmon filter remove
 ```
 
+- `pktmon filter remove`: remove every filter.
+
 Filters stay in place until you remove them. Run `pktmon filter list` before your next capture.
 
 ## Watch traffic live
@@ -63,6 +75,10 @@ Filters stay in place until you remove them. Run `pktmon filter list` before you
 ```powershell
 pktmon start --capture --comp nics -m real-time
 ```
+
+- `--capture --comp nics`: capture on the network adapters, as above.
+- `-m real-time`: print each packet on screen as it arrives instead of saving it.
+
 
 Packets print on screen and no file is saved. Press Ctrl+C to stop.
 

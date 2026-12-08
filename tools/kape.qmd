@@ -53,6 +53,7 @@ Replace `E:` with your USB drive or share, and `PC01` with the computer name. Re
 | `--target <names>` | Targets to collect, separated by commas with no spaces. |
 | `--vhdx <name>` | Pack the copied files into a VHDX file. `--zip <name>` makes a zip file instead. |
 | `--vss` | Also collect from Volume Shadow Copies. Slower, but can recover older versions of files. |
+| `%m` | In a path, replaced with the computer name. |
 | `--mdest <folder>` | Where to save module output. |
 | `--module <names>` | Modules to run, separated by commas with no spaces. |
 | `--msource <folder>` | Folder of files for the modules to process. Used when processing a triage image. |
@@ -70,6 +71,10 @@ Do this on the analysis VM, not on the triaged computer. The `!EZParser` module 
    ```powershell
    Mount-DiskImage -ImagePath C:\Cases\PC01\PC01.vhdx -Access ReadOnly
    ```
+
+   - `Mount-DiskImage`: attach a disk image file so it appears as a drive.
+   - `-ImagePath C:\Cases\PC01\PC01.vhdx`: the image file.
+   - `-Access ReadOnly`: attach it read-only, so nothing can change it.
 
    The image appears in File Explorer as a new drive, such as `F:`. If you collected a plain folder, skip this step and use the `Targets` folder instead.
 
@@ -94,6 +99,11 @@ Open Command Prompt with **Run as administrator** in the KAPE folder:
 kape.exe --msource F:\ --mdest C:\Cases\PC01\Modules --module !EZParser --mef csv
 ```
 
+- `--msource F:\`: the files for the modules to process: the mounted triage image.
+- `--mdest C:\Cases\PC01\Modules`: where to save the module output.
+- `--module !EZParser`: run the `!EZParser` module, which runs Eric Zimmerman's tools.
+- `--mef csv`: save the output as CSV files.
+
 ### 3. Read the output
 
 The destination folder has a subfolder for each kind of evidence, such as `EventLogs`, `FileSystem`, `ProgramExecution`, `Registry`, and `FileFolderAccess`. Each holds CSV files named after the tool that made them. Open them in Timeline Explorer; see [Eric Zimmerman Tools](eric-zimmerman.qmd) for what each one shows.
@@ -103,6 +113,9 @@ When you finish, detach the image:
 ```powershell
 Dismount-DiskImage -ImagePath C:\Cases\PC01\PC01.vhdx
 ```
+
+- `Dismount-DiskImage -ImagePath ...`: detach the image file.
+
 
 ## What to look for in the results
 

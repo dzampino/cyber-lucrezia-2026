@@ -4,6 +4,8 @@ Nmap finds computers on a network and the services they offer. Defenders use it 
 
 Scan only networks and computers you are authorized to scan. Scanning other networks may be illegal. Run PowerShell as administrator so Nmap can use its faster scan types.
 
+The same commands work on Linux. Start them with `sudo`, which runs Nmap as administrator, such as `sudo nmap -sn 10.0.0.0/24`.
+
 ## Quick reference
 
 | Option | What it does |
@@ -27,6 +29,10 @@ Scan only networks and computers you are authorized to scan. Scanning other netw
 nmap -sL -n 10.0.0.0/24
 ```
 
+- `-sL`: list the targets only; do not scan.
+- `-n`: do not look up DNS names.
+- `10.0.0.0/24`: the range, here `10.0.0.0` to `10.0.0.255`.
+
 This sends nothing to the targets. Confirm the list matches what you are authorized to scan.
 
 ## Find computers that are up
@@ -34,6 +40,9 @@ This sends nothing to the targets. Confirm the list matches what you are authori
 ```powershell
 nmap -sn 10.0.0.0/24 -oA hosts
 ```
+
+- `-sn`: find which computers are up; do not scan ports.
+- `-oA hosts`: save the results in three formats, as files that start with `hosts`.
 
 Compare the result with your inventory. Investigate computers you did not expect.
 
@@ -43,6 +52,11 @@ Compare the result with your inventory. Investigate computers you did not expect
 nmap -sV --open 10.0.0.5 -oA services
 ```
 
+- `-sV`: identify the program and version behind each open port.
+- `--open`: show only open ports.
+- `10.0.0.5`: the computer to scan. With no `-p`, Nmap scans the 1,000 most common ports.
+- `-oA services`: save the results as files that start with `services`.
+
 Each line shows a port, its state, the service, and its version. Look for remote access, file sharing, or databases on computers that should not have them, and for old versions.
 
 Scan every TCP port on one computer:
@@ -50,6 +64,10 @@ Scan every TCP port on one computer:
 ```powershell
 nmap -p- -Pn 10.0.0.5 -oA allports
 ```
+
+- `-p-`: scan all 65,535 TCP ports.
+- `-Pn`: scan even if the computer does not answer pings.
+- `-oA allports`: save the results as files that start with `allports`.
 
 ## Port states
 
