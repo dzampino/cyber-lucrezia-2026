@@ -4,7 +4,7 @@ Security Onion collects network and computer logs in one place and raises alerts
 
 Use it to answer questions such as "What alerts fired overnight?", "Which computers talked to this IP address?", and "Did this command run anywhere else?" Security Onion is used through its web interface in a browser; there is no command line for these tasks.
 
-This page covers four tasks: review alerts, hunt through the logs, record findings in a case, and add or tune a detection.
+This page covers five tasks: review alerts, hunt through the logs, get the packets behind an event, record findings in a case, and add or tune a detection.
 
 ## Quick reference
 
@@ -15,6 +15,8 @@ This page covers four tasks: review alerts, hunt through the logs, record findin
 | **Dashboards** | Shows prebuilt charts and tables of the logs. |
 | **Cases** | Tracks an investigation: escalated events, notes, attachments, and indicators. |
 | **Detections** | Lists the rules that create alerts. Add, turn off, or tune rules here. |
+| **PCAP** | Retrieves and shows the full packets of a connection. |
+| **Grid** | Lists the Security Onion computers (nodes), including the sensors that capture packets. |
 | Time picker (upper right) | Sets the time range. The default is the last 24 hours. |
 | Bell icon | Acknowledges an alert (marks it as reviewed) and hides it from the list. |
 | Blue exclamation icon | Escalates an event to a new or existing case. |
@@ -86,6 +88,49 @@ Run `* | groupby event.module event.dataset` first. Field names and values depen
 - **Rare destinations:** group connection logs by `destination.ip`, then sort ascending by count. Destinations seen only once or twice stand out.
 - **An indicator from an alert:** select the value and choose **Actions** > **Hunt** to find every other event that contains it.
 - **Suspicious commands:** search for tool names attackers often run, such as `whoami`, `net user`, or `nltest`, then check which computers and accounts ran them.
+
+## Get the packets (PCAP)
+
+The sensor records every packet that passes it, not only the logs. Retrieve the packets of one connection to see exactly what was sent, such as a downloaded file, a command, or a web request.
+
+### 1. Find the sensor
+
+1. Select **Grid** in the left menu.
+2. In the **ID** column, find the sensor: `so-sensor` or `onion-sensor`. The **ID** is the sensor ID you will enter later; copy it exactly.
+3. Select the arrow on the sensor's row to expand it. Under **Node Status**, read:
+   - **Earliest PCAP:** the oldest packets the sensor still has. Older packets have been deleted to free space.
+   - **PCAP Retention:** how many days of packets the sensor keeps.
+
+If the time you need is before **Earliest PCAP**, the packets are gone. Use the logs instead.
+
+### 2. Retrieve the packets
+
+**From an alert or event (easiest).** On **Alerts**, **Hunt**, or **Dashboards**, select a value in an event that has IP addresses and ports, such as the source IP, then choose **Actions** > **PCAP**. Security Onion creates a job for that connection and opens it.
+
+**By hand.** Use this when you know the addresses and time but have no event to start from.
+
+1. Select **PCAP** in the left menu.
+2. Select the blue **+** button (**Create job**).
+3. In **Sensor ID**, enter the sensor ID from the **Grid** page, such as `so-sensor`. The job runs only if this matches a real sensor.
+4. Fill in what you know: **Source IP**, **Source Port**, **Destination IP**, **Destination Port**, and optionally **Protocol**, such as `tcp` or `icmp`. Leave **Import ID** empty.
+5. Set **Time Frame** to the start and end times, in your local time. Keep the window short, such as a few minutes around the event; wide windows are slow and large.
+6. Select **Add**.
+
+The job appears in the **PCAP** list. It shows **This job is awaiting completion.** until the sensor finds the packets. If it cannot finish, it tries again within a few minutes.
+
+### 3. View and download the packets
+
+1. On the **PCAP** page, select the binoculars icon (**View**) on the job.
+2. Read the packets. By default, the page shows the conversation as text, which is easiest to read for web requests and commands. Use the buttons at the top of the table to change the view:
+   - **Show as packet stream:** show every packet, not only the data.
+   - **HEX:** add the bytes in hexadecimal, for binary data.
+3. Select the arrow on a packet to see its details.
+4. To decode the conversation, select the **Send the transcript to CyberChef** button. See [CyberChef](cyberchef.qmd).
+5. To save the packets, select the download button (**Download the packets as a PCAP file**). Open the file in [Wireshark](wireshark.qmd) on the analysis VM.
+
+To remove a job you no longer need, select its **Delete** icon (a circled X) in the **PCAP** list.
+
+If a job finds no packets, check the sensor ID, the time frame and time zone, the addresses, and **Earliest PCAP** on the **Grid** page. Encrypted traffic, such as HTTPS, shows only the connection setup, not the content.
 
 ## Record findings in a case
 
@@ -207,7 +252,7 @@ Write a note on the **OPERATIONAL NOTES** tab of the rule to explain why you tun
 - Add and tune detections only if your team lead has approved changes to the shared Security Onion system.
 - For Windows event logs you have collected as files, use [Chainsaw](chainsaw.qmd) to run Sigma rules from the command line.
 
-The page, menu, and field names were checked against the Security Onion 2.4 documentation (release 2.4.211) on December 8, 2026. The steps and example rules were not tested on a Security Onion system.
+The page, menu, and field names were checked against the Security Onion 2.4 documentation (release 2.4.211) on December 8, 2026. The **Grid** and **PCAP** labels were checked against the Security Onion Console source code on December 8, 2026. The steps and example rules were not tested on a Security Onion system.
 
 ## References
 
@@ -219,3 +264,5 @@ The page, menu, and field names were checked against the Security Onion 2.4 docu
 - [Detections](https://docs.securityonion.net/en/2.4/detections.html)
 - [Sigma rules](https://docs.securityonion.net/en/2.4/sigma.html)
 - [Suricata (NIDS) rules](https://docs.securityonion.net/en/2.4/nids.html)
+- [PCAP](https://docs.securityonion.net/en/2.4/pcap.html)
+- [Grid](https://docs.securityonion.net/en/2.4/grid.html)
