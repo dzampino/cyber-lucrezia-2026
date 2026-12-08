@@ -6,37 +6,39 @@ It works in two steps. `log2timeline` reads the evidence into a `.plaso` file, a
 
 ## Run Plaso
 
-On Windows, Plaso runs in Docker. Open PowerShell in the folder that holds your evidence. Each command starts with the same part, which shares that folder with Plaso as `/data`:
+Plaso is a set of Python scripts. Open PowerShell and change to the scripts folder:
 
 ```powershell
-docker run --rm -v "${PWD}:/data" log2timeline/plaso <command>
+cd C:\Users\user\Desktop\plaso-log2timeline\plaso\scripts
 ```
+
+Run each command from this folder, starting with `python`. Give full paths for the evidence and output files. The examples keep everything for one case in `C:\Cases\PC01`.
 
 ## Quick reference
 
 | Command | What it does |
 | --- | --- |
-| `log2timeline --storage-file <file.plaso> <evidence>` | Read evidence into a storage file. |
-| `log2timeline --parsers list` | List the parsers and presets. |
-| `pinfo <file.plaso>` | Show what was found: event counts per parser, and warnings. |
-| `psort -o dynamic -w <timeline.csv> <file.plaso>` | Export the timeline to CSV. |
-| `psort ... "<filter>"` | Export only events that match a filter. |
+| `python log2timeline.py --storage-file <file.plaso> <evidence>` | Read evidence into a storage file. |
+| `python log2timeline.py --parsers list` | List the parsers and presets. |
+| `python pinfo.py <file.plaso>` | Show what was found: event counts per parser, and warnings. |
+| `python psort.py -o dynamic -w <timeline.csv> <file.plaso>` | Export the timeline to CSV. |
+| `python psort.py ... "<filter>"` | Export only events that match a filter. |
 | `--output-time-zone <zone>` | Show times in another zone. The default is UTC. |
 
 ## Build a timeline
 
-Read a disk image:
+Read a triage image, such as the folder [KAPE](kape.qmd) collected or a mounted KAPE VHDX:
 
 ```powershell
-docker run --rm -v "${PWD}:/data" log2timeline/plaso log2timeline --storage-file /data/case.plaso /data/disk.E01
+python log2timeline.py --storage-file C:\Cases\PC01\case.plaso C:\Cases\PC01\Targets
 ```
 
-The evidence can also be a folder of collected files, such as `/data/triage`. This step can take hours for a full disk.
+The evidence can also be a disk image, such as `C:\Cases\PC01\disk.E01`. A triage image takes minutes; a full disk can take hours.
 
 Check what was found:
 
 ```powershell
-docker run --rm -v "${PWD}:/data" log2timeline/plaso pinfo /data/case.plaso
+python pinfo.py C:\Cases\PC01\case.plaso
 ```
 
 ## Export the timeline
@@ -44,13 +46,13 @@ docker run --rm -v "${PWD}:/data" log2timeline/plaso pinfo /data/case.plaso
 Export everything to CSV:
 
 ```powershell
-docker run --rm -v "${PWD}:/data" log2timeline/plaso psort -o dynamic -w /data/timeline.csv /data/case.plaso
+python psort.py -o dynamic -w C:\Cases\PC01\timeline.csv C:\Cases\PC01\case.plaso
 ```
 
 Export only a time window, which is much smaller:
 
 ```powershell
-docker run --rm -v "${PWD}:/data" log2timeline/plaso psort -o dynamic -w /data/window.csv /data/case.plaso "date > '2026-12-01 08:00:00' and date < '2026-12-01 09:00:00'"
+python psort.py -o dynamic -w C:\Cases\PC01\window.csv C:\Cases\PC01\case.plaso "date > '2026-12-01 08:00:00' and date < '2026-12-01 09:00:00'"
 ```
 
 Open the CSV in Timeline Explorer. Key columns:
@@ -67,8 +69,9 @@ Open the CSV in Timeline Explorer. Key columns:
 - Start from a known time, such as an alert, and read what happened just before and after it.
 - A full disk makes millions of events. Export a time window first.
 - Make sure all your sources use the same time zone before you compare them.
+- If a command fails with `No module named 'plaso'`, run it from the `plaso-log2timeline` folder instead, as a module: `python -m plaso.scripts.log2timeline` in place of `python log2timeline.py`, and the same for `psort` and `pinfo`.
 
-These commands were checked against the Plaso documentation on December 6, 2026. They were not run.
+These commands were checked against the Plaso documentation and the scripts in the Plaso source repository on December 8, 2026. They were not run.
 
 ## References
 
@@ -77,4 +80,3 @@ These commands were checked against the Plaso documentation on December 6, 2026.
 - [Using psort](https://plaso.readthedocs.io/en/latest/sources/user/Using-psort.html)
 - [Using pinfo](https://plaso.readthedocs.io/en/latest/sources/user/Using-pinfo.html)
 - [Event filters](https://plaso.readthedocs.io/en/latest/sources/user/Event-filters.html)
-- [Running Plaso in Docker](https://plaso.readthedocs.io/en/latest/sources/user/Installing-with-docker.html)
