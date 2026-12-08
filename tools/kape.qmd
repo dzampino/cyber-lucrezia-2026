@@ -1,6 +1,6 @@
 # KAPE
 
-KAPE (Kroll Artifact Parser and Extractor) copies the most useful forensic files from a Windows computer in a few minutes. These files include event logs, registry hives, and evidence of program execution. KAPE can also run programs, called modules, on the computer or on the copied files. Use it to make a triage image: a small, fast collection you can examine instead of a full disk image.
+KAPE (Kroll Artifact Parser and Extractor) copies the most useful forensic files from a Windows computer in a few minutes. These files include event logs, registry hives, and evidence of program execution. KAPE can also run programs, called modules, on the computer or on the copied files. Use it to make a triage image: a small, fast collection you can examine instead of a full disk image. Then use KAPE modules on your analysis VM to turn the copied files into CSV files you can read.
 
 KAPE has a command-line program (`kape.exe`) and a graphical program (`gkape.exe`) in the same folder. Both need administrator rights.
 
@@ -13,6 +13,8 @@ KAPE has a command-line program (`kape.exe`) and a graphical program (`gkape.exe
 | `SysInternals_Autoruns` | Module | Runs Autoruns on the live computer and saves every automatic start entry, with hashes and signatures, to a CSV file. |
 
 The two targets overlap. KAPE copies each file only once.
+
+On the triaged computer, run only modules that need the live system, such as `SysInternals_Autoruns`. Run modules that parse files, such as `!EZParser`, later on the analysis VM, against the triage image. Parsing on the triaged computer is slow, writes more to it, and changes evidence you may still need.
 
 ## Before you start
 
@@ -53,21 +55,70 @@ Replace `E:` with your USB drive or share, and `PC01` with the computer name. Re
 | `--vss` | Also collect from Volume Shadow Copies. Slower, but can recover older versions of files. |
 | `--mdest <folder>` | Where to save module output. |
 | `--module <names>` | Modules to run, separated by commas with no spaces. |
+| `--msource <folder>` | Folder of files for the modules to process. Used when processing a triage image. |
+| `--mef csv` | Save module output as CSV files. |
+
+## Process the triage image with modules
+
+Do this on the analysis VM, not on the triaged computer. The `!EZParser` module runs [Eric Zimmerman Tools](eric-zimmerman.qmd) on every file in the triage image: event logs, registry hives, the `$MFT`, prefetch files, LNK files, jump lists, and more. You get CSV files you can open in Timeline Explorer.
+
+### 1. Open the triage image
+
+1. Copy the triage image to the analysis VM. Hash the copy and check that it matches the hash you recorded.
+2. If you collected a VHDX file, attach it read-only. Open PowerShell with **Run as administrator**:
+
+   ```powershell
+   Mount-DiskImage -ImagePath C:\Cases\PC01\PC01.vhdx -Access ReadOnly
+   ```
+
+   The image appears in File Explorer as a new drive, such as `F:`. If you collected a plain folder, skip this step and use the `Targets` folder instead.
+
+### 2. Run the modules with gkape
+
+1. Right-click `gkape.exe` and choose **Run as administrator**.
+2. Clear **Use Target options**. You are not collecting anything this time.
+3. Select **Use Module options**.
+4. Set **Module source** to the mounted drive, such as `F:\`, or to the `Targets` folder of a plain collection.
+5. Set **Module destination** to an empty folder on the analysis VM, such as `C:\Cases\PC01\Modules`. Do not save into the triage image.
+6. In the **Modules** list, select `!EZParser`. Type in the filter row at the top of the list to find it.
+7. Set **Export format** to `csv`.
+8. Leave **Flush** cleared. It deletes everything in the destination folder first.
+9. Check the command line at the bottom of the window, then select **Execute!**.
+10. Wait for KAPE to finish. Parsing a large `$MFT` or many event logs can take a while. Press any key to close its window.
+
+### Or run them from the command line
+
+Open Command Prompt with **Run as administrator** in the KAPE folder:
+
+```cmd
+kape.exe --msource F:\ --mdest C:\Cases\PC01\Modules --module !EZParser --mef csv
+```
+
+### 3. Read the output
+
+The destination folder has a subfolder for each kind of evidence, such as `EventLogs`, `FileSystem`, `ProgramExecution`, `Registry`, and `FileFolderAccess`. Each holds CSV files named after the tool that made them. Open them in Timeline Explorer; see [Eric Zimmerman Tools](eric-zimmerman.qmd) for what each one shows.
+
+When you finish, detach the image:
+
+```powershell
+Dismount-DiskImage -ImagePath C:\Cases\PC01\PC01.vhdx
+```
 
 ## What to look for in the results
 
 - **Targets folder:** the copied files, arranged in the same folder structure as on the computer (for example, `C\Windows\System32\winevt\Logs`). Examine them with [Eric Zimmerman Tools](eric-zimmerman.qmd), [Chainsaw](chainsaw.qmd), or [Plaso](plaso.qmd).
 - **Copy and skip logs:** log files in the destination folder that list every file KAPE copied, with hashes, and every file it skipped. Check them for errors, such as locked files that were not copied.
-- **Modules folder:** `Autoruns.csv` in the `Persistence` folder. Open it in Timeline Explorer or Excel. Review entries with no verified signer, files in user or temporary folders, and scheduled tasks or services you do not recognize.
+- **Modules folder from the analysis VM:** start with `EventLogs` for sign-ins, new services, and PowerShell activity, then `ProgramExecution` for programs that ran, and `FileSystem` for files created around the time of the incident.
+- **Modules folder from the collection:** `Autoruns.csv` in the `Persistence` folder. Open it in Timeline Explorer or Excel. Review entries with no verified signer, files in user or temporary folders, and scheduled tasks or services you do not recognize.
 
 ## Tips and limitations
 
 - KAPE copies files only. It does not capture memory; use [Magnet RAM Capture](magnet-ram-capture.qmd) first if you need memory.
-- Autoruns needs `autorunsc.exe` in the KAPE `Modules\bin` folder. If `Autoruns.csv` is missing or empty, check that folder.
+- Modules need their programs in the KAPE `Modules\bin` folder: `autorunsc.exe` for Autoruns, and Eric Zimmerman Tools for `!EZParser`. If a CSV file is missing or empty, check that folder and the module log in the destination folder.
 - Running KAPE changes the computer slightly, as any program does. Record when you ran it.
 - After the collection, hash the VHDX or zip file and record the hash. See [Collect and preserve event logs](../runbooks/collect-logs.qmd#hash-the-copies).
 
-The target, module, and switch names were checked against the KAPE documentation and the KapeFiles repository on December 7, 2026. KAPE was not run.
+The target, module, and switch names were checked against the KAPE documentation and the KapeFiles repository on December 7, 2026. The module steps, gkape labels, and `!EZParser` output folders were checked against the installed copy of KAPE on December 8, 2026. KAPE was not run.
 
 ## References
 

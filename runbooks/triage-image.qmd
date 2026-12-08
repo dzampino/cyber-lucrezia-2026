@@ -38,6 +38,7 @@ Get-FileHash E:\Triage\PC01\*.vhdx
 ## 5. Examine
 
 - Review the Autoruns results first; they are quick to check for persistence.
+- On the analysis VM, [process the triage image with KAPE modules](../tools/kape.qmd#process-the-triage-image-with-modules). The `!EZParser` module turns event logs, registry hives, and execution evidence into CSV files in one step.
 - Parse the event logs with [Chainsaw](../tools/chainsaw.qmd) or the [cookbook](../cookbook/index.qmd) commands, using the saved `.evtx` files.
 - Parse registry hives and execution evidence with [Eric Zimmerman Tools](../tools/eric-zimmerman.qmd).
 - Build a timeline with [Plaso](../tools/plaso.qmd) if you need to see everything in order.
