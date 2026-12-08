@@ -34,6 +34,9 @@ book:
       chapters:
         - event-logs/index.qmd
         - event-logs/events-to-look-for.qmd
+    - part: "Network traffic"
+      chapters:
+        - network-traffic/traffic-to-look-for.qmd
     - part: "DFIR cookbook"
       chapters:
         - cookbook/index.qmd

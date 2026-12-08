@@ -1,0 +1,132 @@
+# Traffic to look for
+
+These are the kinds of network traffic that most often matter in an investigation. Each table lists what the traffic is, a Wireshark display filter that finds it, and what to look for. Like a single event log entry, a single packet is rarely proof of an attack. Look at who sent it, when, how often, and what happened next.
+
+## How to use the filters
+
+In [Wireshark](../tools/wireshark.qmd), type a filter in the display filter bar above the packet list and press **Enter**. Only matching packets stay in the list. Select the **X** at the end of the bar to clear it.
+
+You can also run a filter from the command line with `tshark`, which is installed with Wireshark on Windows and Linux:
+
+```bash
+tshark -r capture.pcapng -Y "dns.flags.rcode == 3"
+```
+
+- `tshark`: the command-line version of Wireshark.
+- `-r capture.pcapng`: read packets from this capture file.
+- `-Y "..."`: show only packets that match this display filter. Put the filter in double quotes.
+
+On Windows, run the same command from the Wireshark folder, such as `& "C:\Program Files\Wireshark\tshark.exe" -r capture.pcapng -Y "dns.flags.rcode == 3"` in PowerShell.
+
+Replace example addresses such as `10.0.0.5` with your own. Many questions, such as "who talked the most?", are easier to answer with the **Statistics** menu than with a filter: **Statistics** > **Conversations** lists every pair of hosts with packet and byte counts, and **Statistics** > **Endpoints** lists every host.
+
+### Reading a filter
+
+| Part | Meaning |
+| --- | --- |
+| `==`, `!=`, `>`, `<` | Equal, not equal, greater than, less than. |
+| `and` | Both conditions must match. Can also be written `&&`. |
+| `or` | Either condition can match. Can also be written as two vertical bars. |
+| `not ( )` | Hide packets that match what is inside the parentheses. Can also be written `!`. |
+| `contains "text"` | The field contains this exact text. Upper and lower case must match. |
+| `in {5985, 5986}` | The field equals any value in the list. Separate the values with commas. |
+| A field alone, such as `telnet` | Any packet that has this protocol or field. |
+
+## Scanning and discovery
+
+Attackers map the network before they move. Scans are noisy and easy to see.
+
+| Traffic | Filter | Look for |
+| --- | --- | --- |
+| Port scan | `tcp.flags.syn == 1 and tcp.flags.ack == 0` | One host starting connections to many ports or many hosts in a short time. Many replies with `tcp.flags.reset == 1` mean closed ports. |
+| Ping sweep | `icmp.type == 8` | One host pinging many addresses in order. |
+| ARP sweep | `arp.opcode == 1` | One host asking for the hardware address of every address on the local network. |
+
+## Credentials and sign-ins
+
+| Traffic | Filter | Look for |
+| --- | --- | --- |
+| FTP passwords | `ftp.request.command == "PASS"` | Passwords sent in clear text. The user name is in the `USER` command just before. |
+| HTTP Basic sign-in | `http.authorization` | Credentials sent with web requests. Basic authentication is only Base64-encoded, not encrypted; decode it with [CyberChef](../tools/cyberchef.qmd). |
+| Telnet | `telnet` | Any Telnet session; everything, including the password, is clear text. Follow the stream to read it. |
+| NTLM sign-in | `ntlmssp.messagetype == 0x00000003` | The account and computer names that signed in with NTLM, and from where. NTLM between workstations can mean pass-the-hash. |
+| Kerberoasting | `kerberos.msg_type == 13 and kerberos.etype == 23` | Many service ticket replies with old RC4 encryption (type 23) requested by one host. Attackers crack these offline. |
+| LLMNR and NBT-NS poisoning | `llmnr or nbns` | A host answering name lookups for names it does not own, often a tool such as Responder collecting password hashes. |
+
+## Lateral movement
+
+Workstations rarely need to connect to each other. Traffic between them is worth checking.
+
+| Traffic | Filter | Look for |
+| --- | --- | --- |
+| Admin shares | `smb2.tree contains "ADMIN$" or smb2.tree contains "C$"` | Connections to `ADMIN$` or `C$`, especially from one workstation to another. Remote tools such as PsExec use them. |
+| Remote service creation | `svcctl` | One computer creating or starting a service on another, as PsExec does. |
+| Remote Desktop | `tcp.port == 3389` | RDP from unexpected hosts, between workstations, or at unusual times. |
+| PowerShell remoting | `tcp.port in {5985, 5986}` | WinRM connections from hosts that are not admin workstations. |
+| Domain replication (DCSync) | `drsuapi.opnum == 3` | Replication requests from a computer that is not a domain controller. This is how attackers copy every password hash from Active Directory. |
+
+## Command and control
+
+Malware on a compromised computer checks in with the attacker's server, often on a schedule.
+
+| Traffic | Filter | Look for |
+| --- | --- | --- |
+| Beaconing | `ip.addr == 10.0.0.5` | Connections from one host to the same outside address at regular intervals, such as every 60 seconds. Check **Statistics** > **Conversations** and **Statistics** > **I/O Graphs**. |
+| Scripted web requests | `http.user_agent contains "PowerShell" or http.user_agent contains "curl"` | Web requests from PowerShell or curl instead of a browser. Try `wget` and `python` too. |
+| Encrypted web traffic | `tls.handshake.type == 1` | The server name (`tls.handshake.extensions_server_name`) in each new HTTPS connection. Look for odd or random-looking names, or connections to an IP address with no name. |
+| Web traffic on other ports | `http and not (tcp.port == 80)` | HTTP on ports other than 80, which can hide malware traffic. Use `tls and not (tcp.port == 443)` for HTTPS. |
+| Program downloads | `frame contains "This program cannot be run in DOS mode"` | A Windows program (`.exe` or `.dll`) sent over an unencrypted connection. Export it with **File** > **Export Objects** and hash it; do not run it. |
+| Script and program links | `http.request.uri contains ".exe" or http.request.uri contains ".ps1"` | Downloads of programs and PowerShell scripts. |
+
+## DNS
+
+| Traffic | Filter | Look for |
+| --- | --- | --- |
+| Long names | `dns.qry.name.len > 50` | Very long or random-looking names, which can carry stolen data out through DNS (DNS tunneling). |
+| TXT lookups | `dns.qry.type == 16` | Many TXT lookups to one domain, which can also mean DNS tunneling or malware commands. |
+| Failed lookups | `dns.flags.rcode == 3` | Many "no such name" answers from one host, which can mean malware trying random domain names to find its server. |
+| Outside DNS servers | `udp.dstport == 53 and not (ip.dst == 10.0.0.53)` | Hosts that skip your DNS server (here `10.0.0.53`) and ask outside servers directly. |
+
+## Data theft
+
+| Traffic | Filter | Look for |
+| --- | --- | --- |
+| Large uploads | `ip.src == 10.0.0.5` | One internal host sending far more data out than it receives. Sort **Statistics** > **Conversations** by **Bytes A → B**. |
+| ICMP with data | `icmp and data.len > 64` | Ping packets carrying more data than normal, which can hide a tunnel. |
+| File transfers | `ftp or smb2.cmd == 5` | FTP sessions, or SMB files opened (`smb2.cmd == 5` is the SMB "create" command), especially to outside addresses. |
+
+## Network attacks
+
+| Traffic | Filter | Look for |
+| --- | --- | --- |
+| ARP spoofing | `arp.duplicate-address-detected` | Two hardware addresses claiming the same IP address, often an attacker placing themselves between hosts. |
+| Rogue DHCP server | `dhcp.option.dhcp == 2` | DHCP offers from a server that is not your real DHCP server. |
+
+## Operational technology (OT)
+
+Industrial control systems use their own protocols. Most have no sign-in or encryption, so anyone who can reach a controller can send it commands. Know which hosts, such as the engineering workstation and the HMI, should talk to each controller.
+
+| Traffic | Filter | Look for |
+| --- | --- | --- |
+| Modbus writes | `modbus.func_code in {5, 6, 15, 16}` | Commands that change coils or registers on a controller (function codes 5, 6, 15, and 16), from hosts that should only read. |
+| DNP3 control commands | `dnp3.al.func in {3, 4, 5, 6}` | Select, operate, and direct operate commands (codes 3 to 6) that change equipment. |
+| Siemens S7 | `s7comm` | S7 traffic from hosts other than the engineering workstation, such as program downloads or stop commands. |
+| EtherNet/IP and CIP | `enip or cip` | Traffic to Allen-Bradley and other EtherNet/IP controllers from unexpected hosts. |
+
+Also look for any traffic between the IT and OT networks that is not on the approved list, new hosts talking to controllers, and changes outside maintenance windows.
+
+## Tips
+
+- Start from what you know, such as an alert or a suspicious host, and filter on its address with `ip.addr == 10.0.0.5`.
+- Learn what normal looks like early in the exercise. Unusual traffic stands out only against a known baseline.
+- Encrypted traffic (HTTPS, SMB 3 encryption, RDP) hides its content, but not who talked to whom, when, and how much.
+- In [Security Onion](../tools/security-onion.qmd), hunt the same ideas in the Zeek and Suricata logs, then retrieve the packets.
+
+Every filter on this page was checked for valid syntax with TShark 4.6.4 on December 8, 2026. They were not run against real traffic.
+
+## References
+
+- [Wireshark display filter reference](https://www.wireshark.org/docs/dfref/)
+- [Wireshark user's guide: building display filters](https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html)
+- [tshark manual page](https://www.wireshark.org/docs/man-pages/tshark.html)
+- [MITRE ATT&CK](https://attack.mitre.org/)
