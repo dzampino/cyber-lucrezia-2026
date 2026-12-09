@@ -68,10 +68,14 @@
   }
 }
 
+/* The neutral backdrop keeps silver and white insignia visible in both
+   the light and dark themes. */
 .rank-insignia {
   width: 4.25rem;
   height: auto;
+  padding: 0.2rem;
   border-radius: 0.25rem;
+  background: #c9ced3;
   vertical-align: middle;
 }
 

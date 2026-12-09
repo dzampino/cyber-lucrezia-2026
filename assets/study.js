@@ -86,7 +86,7 @@
         if (img) {
           item.img = new URL(img.getAttribute("src"), pageUrl).href;
           item.alt = img.getAttribute("alt") || "";
-        } else if (col.insignia >= 0) {
+        } else if (col.insignia >= 0 && /none/i.test(text(cells[col.insignia]))) {
           item.blank = true; // This rank wears no insignia, such as an Army PV1.
         }
         ranks.push(item);
@@ -149,7 +149,6 @@
     branches(data).forEach(function (b) {
       decks.push({ name: b + " ranks", cards: data.ranks.filter(function (r) { return r.branch === b; }).map(rankCard) });
     });
-    decks.push({ name: "Army insignia", cards: data.ranks.filter(function (r) { return r.img || r.blank; }).map(rankCard) });
     decks.push({
       name: "Acronyms",
       cards: data.acronyms.map(function (a) {
@@ -267,10 +266,10 @@
     all.filter(function (r) { return r.img; }).forEach(function (r, _, withImg) {
       qs.push({
         branch: r.branch,
-        prompt: "Which Army rank wears this insignia?",
+        prompt: "Which " + r.branch + " rank wears this insignia?",
         img: r.img,
         answer: r.rank,
-        choices: options(r.rank, withImg.map(function (m) { return m.rank; }), 4)
+        choices: options(r.rank, withImg.filter(function (m) { return m.branch === r.branch && m.img !== r.img; }).map(function (m) { return m.rank; }), 4)
       });
     });
     return qs.filter(function (q) { return q.choices.length >= 2; });
@@ -323,7 +322,7 @@
         el("p", { className: "study-counter", text: "Question " + (current + 1) + " of " + questions.length + " · Score " + score }),
         el("fieldset", {}, [
           el("legend", { text: q.prompt }),
-          q.img ? el("img", { src: q.img, alt: "Army rank insignia", className: "rank-insignia study-insignia" }) : null
+          q.img ? el("img", { src: q.img, alt: q.branch + " rank insignia", className: "rank-insignia study-insignia" }) : null
         ].concat(q.choices.map(function (c, i) {
           var id = name + "-" + i;
           return el("div", { className: "form-check" }, [
