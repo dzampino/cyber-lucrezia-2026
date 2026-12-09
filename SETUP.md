@@ -59,9 +59,7 @@ git worktree add -b issue/14-powershell ..\lucrezia-i14 origin/main
 git worktree list
 ```
 
-Open one folder per agent. Use Codex coding mode/CLI (not ordinary ChatGPT chat), Claude Code desktop Code or CLI, Gemini CLI. Use existing manually-created worktrees in local mode; do not create a second worktree inside one. If an app lacks local file access, provide AGENTS.md and use it for review only. CLI install options: https://developers.openai.com/codex/cli/ ; https://code.claude.com/docs/en/overview ; https://geminicli.com/docs/get-started/installation/ . Gemini CLI can be installed with `npm install -g @google/gemini-cli` and launched with `gemini` in its assigned folder. Authenticate each independently. GitHub CLI authentication is shared by local agents, so grant only appropriate permissions and review requested commands. No API key belongs in the repository.
-
-Example prompt: `Read AGENTS.md and issue #12. Work only on that issue in this worktree. Claim it in an issue comment, validate against official sources, run static checks and render, report untested commands, and prepare a pull request. Do not merge or modify unrelated files.`
+Open one assigned folder per agent. Use the [Windows orchestration runbook](docs/development/agent-orchestration.md) for Kandev, subscription sign-in, agent profiles, GitHub Project mapping, and the manual review workflow.
 
 For previews use different ports (4201, 4202, 4203). Separate worktrees share Git objects but not checked-out files. They do not share chat memory. Coordinate edits to _quarto.yml and shared files through the owner. For an agent that cannot reach GitHub, the coordinator handles issue updates and PRs.
 
