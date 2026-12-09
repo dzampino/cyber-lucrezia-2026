@@ -130,9 +130,7 @@
     // patch for ranks that wear none, and otherwise the abbreviation.
     var symbol = function (r) {
       if (r.img) return el("img", { src: r.img, alt: r.branch + " rank insignia", className: "rank-insignia study-insignia" });
-      if (r.blank) return el("div", { className: "study-insignia study-insignia-blank", role: "img", "aria-label": "Blank: no insignia" }, [
-        el("span", { text: "Blank" }), el("span", { className: "study-card-small", text: "no insignia" })
-      ]);
+      if (r.blank) return el("div", { className: "study-insignia study-insignia-blank", role: "img", "aria-label": "No insignia" });
       return null;
     };
     var rankCard = function (r) {
