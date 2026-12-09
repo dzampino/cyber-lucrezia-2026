@@ -1,6 +1,6 @@
 # Flash cards
 
-Study military ranks and acronyms. Choose a deck, select the card to see the answer, and use **Next** and **Previous** (or the arrow keys) to move through the deck. Turn on **Shuffle** to mix the order.
+Study military ranks and acronyms. Rank cards show the insignia first. A dashed **Blank** card means the rank wears no insignia, such as an Army Private (PV1). Choose a deck, select the card to see the rank and how to address the person, and use **Next** and **Previous** (or the arrow keys) to move through the deck. Turn on **Shuffle** to mix the order.
 
 The cards come from the [ranks](ranks.qmd) and [acronyms](acronyms.qmd) pages. When you are ready, test yourself with the [quiz](quiz.qmd).
 

@@ -66,6 +66,7 @@
         grade: headers.indexOf("Pay grade"),
         rank: headers.indexOf("Rank"),
         abbr: headers.indexOf("Abbreviation"),
+        salute: headers.indexOf("Salutation"),
         insignia: headers.findIndex(function (h) { return /insignia/i.test(h); })
       };
       if (col.rank < 0 || col.abbr < 0 || col.grade < 0) return;
@@ -78,12 +79,15 @@
           category: category,
           grade: text(cells[col.grade]),
           rank: text(cells[col.rank]),
-          abbr: text(cells[col.abbr])
+          abbr: text(cells[col.abbr]),
+          salute: col.salute >= 0 ? text(cells[col.salute]) : ""
         };
         var img = col.insignia >= 0 ? cells[col.insignia].querySelector("img") : null;
         if (img) {
           item.img = new URL(img.getAttribute("src"), pageUrl).href;
           item.alt = img.getAttribute("alt") || "";
+        } else if (col.insignia >= 0) {
+          item.blank = true; // This rank wears no insignia, such as an Army PV1.
         }
         ranks.push(item);
       });
@@ -122,13 +126,24 @@
 
   function buildDecks(data) {
     var decks = [];
+    // The front shows the insignia when there is one, a clearly marked blank
+    // patch for ranks that wear none, and otherwise the abbreviation.
+    var symbol = function (r) {
+      if (r.img) return el("img", { src: r.img, alt: r.branch + " rank insignia", className: "rank-insignia study-insignia" });
+      if (r.blank) return el("div", { className: "study-insignia study-insignia-blank", role: "img", "aria-label": "Blank: no insignia" }, [
+        el("span", { text: "Blank" }), el("span", { className: "study-card-small", text: "no insignia" })
+      ]);
+      return null;
+    };
     var rankCard = function (r) {
+      var front = symbol(r);
       return {
-        front: [el("div", { className: "study-card-big", text: r.abbr }), el("div", { className: "study-card-small", text: r.branch })],
+        front: front ? [front, el("div", { className: "study-card-small", text: r.branch })]
+                     : [el("div", { className: "study-card-big", text: r.abbr }), el("div", { className: "study-card-small", text: r.branch })],
         back: [
-          el("div", { className: "study-card-big", text: r.rank }),
+          el("div", { className: "study-card-big", text: r.rank + " (" + r.abbr + ")" }),
           el("div", { className: "study-card-small", text: r.grade + " · " + r.branch + " · " + r.category }),
-          r.img ? el("img", { src: r.img, alt: r.alt, className: "rank-insignia" }) : null
+          r.salute ? el("div", { text: "Address as: " + r.salute }) : null
         ]
       };
     };
@@ -136,15 +151,7 @@
     branches(data).forEach(function (b) {
       decks.push({ name: b + " ranks", cards: data.ranks.filter(function (r) { return r.branch === b; }).map(rankCard) });
     });
-    decks.push({
-      name: "Army insignia",
-      cards: data.ranks.filter(function (r) { return r.img; }).map(function (r) {
-        return {
-          front: [el("img", { src: r.img, alt: "Army rank insignia", className: "rank-insignia study-insignia" })],
-          back: [el("div", { className: "study-card-big", text: r.rank + " (" + r.abbr + ")" }), el("div", { className: "study-card-small", text: r.grade })]
-        };
-      })
-    });
+    decks.push({ name: "Army insignia", cards: data.ranks.filter(function (r) { return r.img || r.blank; }).map(rankCard) });
     decks.push({
       name: "Acronyms",
       cards: data.acronyms.map(function (a) {
