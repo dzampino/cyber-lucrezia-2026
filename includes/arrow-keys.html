@@ -1,0 +1,14 @@
+<script>
+// Left and right arrow keys go to the previous and next page.
+// Arrow keys keep their normal behavior in form fields, in the flash
+// cards and quiz, and when Alt, Ctrl, Shift, or the Windows/Command key
+// is held.
+document.addEventListener("keydown", function (e) {
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  if (e.defaultPrevented || e.altKey || e.ctrlKey || e.shiftKey || e.metaKey) return;
+  var t = e.target;
+  if (t.isContentEditable || t.closest("input, textarea, select, #study-app")) return;
+  var link = document.querySelector(e.key === "ArrowLeft" ? ".nav-page-previous a" : ".nav-page-next a");
+  if (link) window.location.href = link.href;
+});
+</script>
