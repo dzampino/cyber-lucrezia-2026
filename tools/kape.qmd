@@ -18,7 +18,7 @@ On the triaged computer, run only modules that need the live system, such as `Sy
 
 ## Before you start
 
-- Save output to a USB drive or network share, not to the computer you are collecting from. Writing to its own disk can overwrite deleted evidence.
+- **In this exercise:** there are no USB drives. Normally you save evidence to a USB drive or network share. For the exercise, save it to `C:\Evidence` on the computer you are examining, then [copy it to the Hunt VM](../runbooks/remote-drive.qmd#copy-evidence-to-the-hunt-vm). Writing to the computer's own disk can overwrite deleted evidence, so this is not a best practice, but it is necessary here. Copy the KAPE folder to the computer the same way.
 - Make sure the destination has enough free space. A triage collection is usually a few gigabytes, but can be much larger on busy servers.
 - Write down the computer name, the time, and who is collecting.
 
@@ -27,11 +27,11 @@ On the triaged computer, run only modules that need the live system, such as `Sy
 1. Right-click `gkape.exe` in the KAPE folder and choose **Run as administrator**.
 2. Select **Use Target options**.
 3. Set **Target source** to `C:`.
-4. Set **Target destination** to a folder on your USB drive or share, such as `E:\Triage\%m\Targets`. `%m` becomes the computer name.
+4. Set **Target destination** to `C:\Evidence\Targets`.
 5. In the **Targets** list, select `!SANS_Triage` and `!BasicCollection`. Type in the filter row at the top of the list to find them.
 6. Optional: under the container options, choose **VHDX** and enter the computer name as the base name. KAPE packs the copied files into one virtual disk file that you can mount read-only later.
 7. Select **Use Module options**.
-8. Set **Module destination** to a separate folder, such as `E:\Triage\%m\Modules`. Leave **Module source** empty.
+8. Set **Module destination** to `C:\Evidence\Modules`. Leave **Module source** empty.
 9. In the **Modules** list, select `SysInternals_Autoruns`.
 10. Check the command line shown at the bottom of the window, then select **Execute!**.
 11. When KAPE finishes, press any key to close its window.
@@ -41,10 +41,10 @@ On the triaged computer, run only modules that need the live system, such as `Sy
 Open Command Prompt with **Run as administrator** in the KAPE folder. This command matches the gkape steps above:
 
 ```cmd
-kape.exe --tsource C: --tdest E:\Triage\%m\Targets --target !SANS_Triage,!BasicCollection --vhdx PC01 --mdest E:\Triage\%m\Modules --module SysInternals_Autoruns
+kape.exe --tsource C: --tdest C:\Evidence\Targets --target !SANS_Triage,!BasicCollection --vhdx PC01 --mdest C:\Evidence\Modules --module SysInternals_Autoruns
 ```
 
-Replace `E:` with your USB drive or share, and `PC01` with the computer name. Remove `--vhdx PC01` to keep the copied files as a plain folder.
+Replace `PC01` with the computer name. Remove `--vhdx PC01` to keep the copied files as a plain folder.
 
 | Switch | What it does |
 | --- | --- |
@@ -65,7 +65,7 @@ Do this on the analysis VM, not on the triaged computer. The `!EZParser` module 
 
 ### 1. Open the triage image
 
-1. Copy the triage image to the analysis VM. Hash the copy and check that it matches the hash you recorded.
+1. [Copy the triage image to the Hunt VM](../runbooks/remote-drive.qmd#copy-evidence-to-the-hunt-vm). Hash the copy and check that it matches the hash you recorded.
 2. If you collected a VHDX file, attach it read-only. Open PowerShell with **Run as administrator**:
 
    ```powershell

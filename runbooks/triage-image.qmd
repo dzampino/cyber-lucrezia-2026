@@ -16,7 +16,7 @@ Our standard collection is the `SANS_Triage` and `BasicCollection` target lists,
 
 - Get approval from your team lead.
 - Decide whether you also need memory. If so, capture it first with [Magnet RAM Capture](../tools/magnet-ram-capture.qmd); a triage image does not include memory.
-- Have a USB drive or network share ready, with several gigabytes free per computer.
+- **In this exercise:** there are no USB drives. Normally you save evidence to a USB drive or network share. For the exercise, save it to `C:\Evidence` on the computer you are examining, then [copy it to the Hunt VM](remote-drive.qmd#copy-evidence-to-the-hunt-vm). Writing to the computer's own disk can overwrite deleted evidence, so this is not a best practice, but it is necessary here. Check that the computer's `C:` drive has several gigabytes free.
 - Start an entry in your activity log: computer name, time and time zone, and your name.
 
 ## 3. Collect
@@ -29,22 +29,23 @@ Follow the steps on the [KAPE](../tools/kape.qmd) or [Velociraptor](../tools/vel
 2. Hash the result (VHDX or zip file):
 
 ```powershell
-Get-FileHash E:\Triage\PC01\*.vhdx
+Get-FileHash C:\Evidence\Targets\*.vhdx
 ```
 
 - `Get-FileHash`: work out the SHA-256 hash of each file.
-- `E:\Triage\PC01\*.vhdx`: every VHDX file in the folder. `*` matches any name.
+- `C:\Evidence\Targets\*.vhdx`: every VHDX file in the folder. `*` matches any name.
 
 **Linux:**
 
 ```bash
-sha256sum /media/usb/PC01/*.vhdx
+sha256sum /cases/pc01/Targets/*.vhdx
 ```
 
 - `sha256sum`: work out the SHA-256 hash of each file.
 
 3. Record the hash, the file name, and where it is stored in your activity log.
-4. Keep the original file unchanged. Work on a copy.
+4. [Copy the results to the Hunt VM](remote-drive.qmd#copy-evidence-to-the-hunt-vm). Hash the copy and check that it matches.
+5. Keep the original file unchanged. Work on a copy.
 
 ## 5. Examine
 
