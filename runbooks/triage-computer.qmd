@@ -91,11 +91,19 @@ Look for connections to unknown outside addresses, unusual ports, and programs t
 
 ## 5. Check persistence
 
-Attackers make their programs start again after a restart. Check the most common places:
+Attackers make their programs start again after a restart. They often set up more than one way, so check all of these. The commands are in [Processes and persistence](../cookbook/processes-persistence.qmd).
 
-- Run keys, scheduled tasks, services, and startup folders. See [Processes and persistence](../cookbook/processes-persistence.qmd).
-- On Linux: cron jobs, systemd services and timers, and SSH keys, on the same page.
-- Autoruns in [Sysinternals](../tools/sysinternals.qmd) checks every location at once.
+- Run keys and startup folders
+- Services
+- Scheduled tasks
+- WMI event subscriptions (consumers, filters, and bindings)
+- Winlogon **Shell** and **Userinit** values
+- Debugger hijacks, such as a debugger set for `sethc.exe` or `utilman.exe`
+- BITS jobs
+- New or changed accounts. See [Accounts](../cookbook/accounts.qmd).
+- On Linux: cron jobs, systemd services and timers, and SSH keys
+
+Autoruns in [Sysinternals](../tools/sysinternals.qmd) checks most of these at once, including WMI on its **WMI** tab. It does not show BITS jobs or accounts. The matching events are under [Persistence](../event-logs/events-to-look-for.qmd#persistence-ta0003) in Events to look for.
 
 ## 6. Check accounts and sign-ins
 

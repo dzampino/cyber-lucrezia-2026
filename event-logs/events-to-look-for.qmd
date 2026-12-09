@@ -1,21 +1,110 @@
 # Events to look for
 
-These are the Windows events that most often matter in an investigation. Each table lists the log, the event ID, what it means, and why it matters. A single event is rarely proof of an attack; look at what happened just before and after it.
+These are the Windows events that most often matter in an investigation, grouped by [MITRE ATT&CK](https://attack.mitre.org/) tactic: the attacker's goal at that step, such as getting a foothold, staying on the computer, or stealing passwords. Each table lists the log, the event ID, what it means, the ATT&CK technique, and what to look for. A single event is rarely proof of an attack; look at what happened just before and after it.
 
-Events marked *audit* are recorded only when the matching audit setting is on. See [Reading Windows event logs](index.qmd).
+Events marked *audit* are recorded only when the matching audit setting is on. See [Reading Windows event logs](index.qmd). Sysmon events are in the `Microsoft-Windows-Sysmon/Operational` log, and only if Sysmon is installed.
 
-## Sign-ins
+## Initial access and valid accounts (TA0001)
 
-| Log | ID | Meaning | Look for |
-| --- | --- | --- | --- |
-| Security | 4624 | Successful sign-in | Unusual accounts, times, logon types, or source addresses. |
-| Security | 4625 | Failed sign-in | Many failures for one account (password guessing) or many accounts from one address (password spraying). |
-| Security | 4648 | Sign-in with explicitly entered credentials | `runas` or a program using another account's password. |
-| Security | 4672 | Administrator-level rights assigned at sign-in | Accounts that should not have administrator rights. |
-| Security | 4634, 4647 | Sign-out | Use with 4624 to see how long a session lasted. |
-| Security | 4740 | Account locked out | Password guessing. Recorded on the domain controller for domain accounts. |
-| Security | 4768, 4769 | Kerberos ticket requested (domain controller) | Sign-ins from unusual computers; many 4769 events with RC4 encryption (`0x17`) can mean Kerberoasting. |
-| Security | 4776 | NTLM credentials checked | Sign-ins that use NTLM instead of Kerberos. |
+Attackers often sign in with stolen passwords, so normal sign-in events are the first place to look.
+
+| Log | ID | Meaning | Technique | Look for |
+| --- | --- | --- | --- | --- |
+| Security | 4624 | Successful sign-in | T1078 Valid Accounts | Unusual accounts, times, logon types, or source addresses. |
+| Security | 4634, 4647 | Sign-out | T1078 | Use with 4624 to see how long a session lasted. |
+| Security | 4672 | Administrator-level rights assigned at sign-in | T1078 | Accounts that should not have administrator rights. |
+
+## Execution (TA0002)
+
+| Log | ID | Meaning | Technique | Look for |
+| --- | --- | --- | --- | --- |
+| Security | 4688 | New process (*audit*) | T1059 Command and Scripting Interpreter | Unusual parent processes and command lines. Command lines appear only when that setting is also on. |
+| Sysmon | 1 | Process created, with command line, hashes, and parent | T1059 | Same as 4688, with more detail. |
+| Microsoft-Windows-PowerShell/Operational | 4104 | PowerShell script block | T1059.001 PowerShell | Encoded commands, downloads (`Invoke-WebRequest`, `DownloadString`), and `Invoke-Expression`. Suspicious blocks are logged as warnings even when logging is off. |
+| Microsoft-Windows-PowerShell/Operational | 4103 | PowerShell command and parameters (*when module logging is on*) | T1059.001 | Same as 4104. |
+| Windows PowerShell | 400 | PowerShell started | T1059.001 | The **HostApplication** line shows the full command line. |
+
+## Persistence (TA0003)
+
+Persistence lets the attacker's program start again after a restart or sign-out. Check every kind below; attackers often set up more than one.
+
+| Log | ID | Meaning | Technique | Look for |
+| --- | --- | --- | --- | --- |
+| System | 7045 | Service installed | T1543.003 Windows Service | Services running from user or temporary folders, or running `cmd.exe` or `powershell.exe`. |
+| Security | 4697 | Service installed (*audit*) | T1543.003 | Same as 7045. |
+| Security | 4698 | Scheduled task created (*audit*) | T1053.005 Scheduled Task | The task XML in the message shows the command it runs. |
+| Security | 4702 | Scheduled task changed (*audit*) | T1053.005 | Existing tasks changed to run something new. |
+| Microsoft-Windows-TaskScheduler/Operational | 106 | Scheduled task registered | T1053.005 | Same as 4698, but recorded when the Task Scheduler log is on. |
+| Microsoft-Windows-WMI-Activity/Operational | 5861 | Permanent WMI event subscription | T1546.003 WMI Event Subscription | Rare and often malicious. The message shows the consumer, such as a command it runs. |
+| Sysmon | 19, 20, 21 | WMI event filter, consumer, and binding created | T1546.003 | A consumer that runs a command or script (`CommandLineEventConsumer`, `ActiveScriptEventConsumer`). |
+| Sysmon | 13 | Registry value set | T1547 Boot or Logon Autostart Execution | New values under `Run` and `RunOnce` keys, and changes to `Winlogon` `Shell` or `Userinit`. |
+| Security | 4720 | Account created | T1136 Create Account | Accounts nobody expected. |
+| Security | 4722 | Account enabled | T1098 Account Manipulation | Disabled accounts brought back into use. |
+| Security | 4738 | Account changed | T1098 | Changes such as "password never expires". |
+
+To check a computer for every kind of persistence, including ones that leave no event, see [Processes and persistence](../cookbook/processes-persistence.qmd).
+
+## Privilege escalation (TA0004)
+
+| Log | ID | Meaning | Technique | Look for |
+| --- | --- | --- | --- | --- |
+| Security | 4728 | Added to a domain global group | T1098 Account Manipulation | Additions to groups such as Domain Admins. |
+| Security | 4732 | Added to a local group | T1098 | Additions to the local Administrators group. |
+| Security | 4756 | Added to a universal group | T1098 | Additions to groups such as Enterprise Admins. |
+| Security | 4724 | Password reset by another account | T1098 | Resets nobody asked for. |
+
+## Defense evasion (TA0005)
+
+| Log | ID | Meaning | Technique | Look for |
+| --- | --- | --- | --- | --- |
+| Security | 1102 | Security log cleared | T1070.001 Clear Windows Event Logs | Almost always worth investigating. |
+| System | 104 | Another log cleared | T1070.001 | Same as 1102. |
+| Security | 4719 | Audit policy changed | T1562.002 Disable Windows Event Logging | Auditing turned off. |
+| System | 6005, 6006 | Event Log service started, stopped | T1562.002 | Startups and shutdowns. A stop without a normal shutdown may mean tampering. |
+| System | 7040 | Service start type changed | T1562.001 Disable or Modify Tools | Security services set to disabled. |
+| Microsoft-Windows-Windows Defender/Operational | 5001 | Real-time protection turned off | T1562.001 | Attackers disabling Defender. |
+| Microsoft-Windows-Windows Defender/Operational | 5007 | Defender settings changed | T1562.001 | New exclusions for folders or file types. |
+| Security | 4726 | Account deleted | T1070 Indicator Removal | Attackers removing their tracks. |
+| Microsoft-Windows-TaskScheduler/Operational | 141 | Scheduled task deleted | T1070 | Tasks removed after use. |
+| Sysmon | 8 | Remote thread created | T1055 Process Injection | One process starting code inside another, such as `explorer.exe` or `svchost.exe`. |
+| Sysmon | 25 | Process tampering | T1055.012 Process Hollowing | A process whose program in memory no longer matches the file on disk. |
+| Sysmon | 7 | DLL loaded | T1574 Hijack Execution Flow | Signed programs loading DLLs from user or temporary folders. |
+
+Process injection also counts as privilege escalation when the target runs with more rights. To hunt for it in Security Onion, see [Hunt for process injection](../tools/security-onion.qmd#hunt-for-process-injection).
+
+## Credential access (TA0006)
+
+| Log | ID | Meaning | Technique | Look for |
+| --- | --- | --- | --- | --- |
+| Security | 4625 | Failed sign-in | T1110 Brute Force | Many failures for one account (password guessing) or many accounts from one address (password spraying). |
+| Security | 4740 | Account locked out | T1110 | Password guessing. Recorded on the domain controller for domain accounts. |
+| Security | 4648 | Sign-in with explicitly entered credentials | T1078 Valid Accounts | `runas` or a program using another account's password. |
+| Security | 4768 | Kerberos ticket (TGT) requested (domain controller) | T1558.004 AS-REP Roasting, T1649 Steal or Forge Authentication Certificates | **Pre-Authentication Type** 0 (no pre-authentication) or 16 (certificate). See [Kerberos pre-authentication types](#kerberos-pre-authentication-types). |
+| Security | 4769 | Kerberos service ticket requested (domain controller) | T1558.003 Kerberoasting | Many requests from one account with RC4 encryption (`0x17`). |
+| Security | 4776 | NTLM credentials checked | T1550.002 Pass the Hash | Sign-ins that use NTLM instead of Kerberos, especially between workstations. |
+| Sysmon | 10 | Process accessed | T1003.001 LSASS Memory | Programs opening `lsass.exe`, which holds passwords in memory. |
+
+### Kerberos pre-authentication types
+
+Event 4768 includes a **Pre-Authentication Type**. It shows how the account proved who it is:
+
+| Type | Meaning | Look for |
+| --- | --- | --- |
+| 0 | No pre-authentication | Accounts set to "Do not require Kerberos preauthentication". Anyone can request a ticket for them and crack it offline (AS-REP roasting). |
+| 2 | Password | Normal. |
+| 15, 16, 17 | Certificate (smart card or certificate sign-in) | Expected only for smart card users. Type 16 for an account that does not use a smart card, especially an administrator or a computer account, can mean an attacker signing in with a stolen or forged certificate, for example from a misconfigured certificate authority. Check the **Certificate Issuer Name**, **Serial Number**, and **Thumbprint** in the same event. |
+| 138 | Kerberos armoring (FAST) | Normal where armoring is turned on. |
+
+Find certificate sign-ins on a domain controller:
+
+```powershell
+Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4768} | Where-Object Message -match 'Pre-Authentication Type:\s+16'
+```
+
+- `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4768}`: read Kerberos ticket requests from the Security log.
+- `| Where-Object Message -match 'Pre-Authentication Type:\s+16'`: keep events with type 16. `\s+` matches the spaces and tabs between the label and the number.
+
+In [Security Onion](../tools/security-onion.qmd), search for `event.code:4768 AND winlog.event_data.PreAuthType:16`, then select the account name in a result and choose **Group By** to see which accounts signed in with a certificate.
 
 ### Logon types
 
@@ -48,85 +137,48 @@ Event 4625 includes a **Sub Status** code:
 
 Many 0xC0000064 failures mean someone is guessing account names.
 
-## Accounts and groups
+## Discovery (TA0007)
+
+| Log | ID | Meaning | Technique | Look for |
+| --- | --- | --- | --- | --- |
+| Security | 4798 | A user's local group membership was listed (*audit*) | T1087 Account Discovery | Many lookups from one process or account in a short time. |
+| Security | 4799 | A local group's members were listed (*audit*) | T1069 Permission Groups Discovery | Lookups of the Administrators group by programs other than normal management tools. |
+| Sysmon | 1 | Process created | T1087, T1069, T1018 Remote System Discovery | Commands such as `whoami`, `net user`, `net group`, `nltest`, and `ipconfig` run together. |
+
+## Lateral movement (TA0008)
+
+| Log | ID | Meaning | Technique | Look for |
+| --- | --- | --- | --- | --- |
+| Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational | 1149 | Remote Desktop connection authenticated | T1021.001 Remote Desktop Protocol | The source address and account. |
+| Microsoft-Windows-TerminalServices-LocalSessionManager/Operational | 21, 22 | Remote Desktop session started | T1021.001 | The source address. |
+| Microsoft-Windows-TerminalServices-LocalSessionManager/Operational | 24, 25 | Remote Desktop session disconnected, reconnected | T1021.001 | Session timeline. |
+| Security | 5140 | Network share accessed (*audit*) | T1021.002 SMB/Windows Admin Shares | Access to `ADMIN$` or `C$`, which remote tools such as PsExec use. |
+| Security | 5145 | Network share file accessed (*audit*) | T1021.002 | Files copied to or read from shares. |
+| System | 7045 | Service installed | T1569.002 Service Execution | A new service with a random name right after a network sign-in, as PsExec creates. |
+| Security | 4624 | Successful sign-in | T1021 Remote Services | Logon type 3 or 10 from one workstation to another. |
+
+## Command and control (TA0011)
+
+| Log | ID | Meaning | Technique | Look for |
+| --- | --- | --- | --- | --- |
+| Sysmon | 3 | Network connection | T1071 Application Layer Protocol | Programs that should not use the network, and connections to the same outside address at regular intervals. |
+| Sysmon | 22 | DNS query | T1071.004 DNS | Random-looking or very long names, and lookups by unusual programs. |
+
+## Any stage: antivirus detections
 
 | Log | ID | Meaning | Look for |
 | --- | --- | --- | --- |
-| Security | 4720 | Account created | Accounts nobody expected. |
-| Security | 4722 | Account enabled | Disabled accounts brought back into use. |
-| Security | 4724 | Password reset by another account | Resets nobody asked for. |
-| Security | 4726 | Account deleted | Attackers removing their tracks. |
-| Security | 4738 | Account changed | Changes such as "password never expires". |
-| Security | 4728 | Added to a domain global group | Additions to groups such as Domain Admins. |
-| Security | 4732 | Added to a local group | Additions to the local Administrators group. |
-| Security | 4756 | Added to a universal group | Additions to groups such as Enterprise Admins. |
-
-## Programs and PowerShell
-
-| Log | ID | Meaning | Look for |
-| --- | --- | --- | --- |
-| Security | 4688 | New process (*audit*) | Unusual parent processes and command lines. Command lines appear only when that setting is also on. |
-| Microsoft-Windows-PowerShell/Operational | 4104 | PowerShell script block | Encoded commands, downloads (`Invoke-WebRequest`, `DownloadString`), and `Invoke-Expression`. Suspicious blocks are logged as warnings even when logging is off. |
-| Microsoft-Windows-PowerShell/Operational | 4103 | PowerShell command and parameters (*when module logging is on*) | Same as 4104. |
-| Windows PowerShell | 400 | PowerShell started | The **HostApplication** line shows the full command line. |
-
-## Persistence
-
-| Log | ID | Meaning | Look for |
-| --- | --- | --- | --- |
-| System | 7045 | Service installed | Services running from user or temporary folders, or running `cmd.exe` or `powershell.exe`. |
-| Security | 4697 | Service installed (*audit*) | Same as 7045. |
-| System | 7040 | Service start type changed | Security services set to disabled. |
-| Security | 4698 | Scheduled task created (*audit*) | The task XML in the message shows the command it runs. |
-| Security | 4702 | Scheduled task changed (*audit*) | Existing tasks changed to run something new. |
-| Microsoft-Windows-TaskScheduler/Operational | 106 | Scheduled task registered | Same as 4698, but recorded when the Task Scheduler log is on. |
-| Microsoft-Windows-TaskScheduler/Operational | 141 | Scheduled task deleted | Tasks removed after use. |
-| Microsoft-Windows-WMI-Activity/Operational | 5861 | Permanent WMI event subscription | Rare and often malicious. |
-
-## Remote access
-
-| Log | ID | Meaning | Look for |
-| --- | --- | --- | --- |
-| Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational | 1149 | Remote Desktop connection authenticated | The source address and account. |
-| Microsoft-Windows-TerminalServices-LocalSessionManager/Operational | 21, 22 | Remote Desktop session started | The source address. |
-| Microsoft-Windows-TerminalServices-LocalSessionManager/Operational | 24, 25 | Remote Desktop session disconnected, reconnected | Session timeline. |
-| Security | 5140 | Network share accessed (*audit*) | Access to `ADMIN$` or `C$`, which remote tools such as PsExec use. |
-| Security | 5145 | Network share file accessed (*audit*) | Files copied to or read from shares. |
-
-## Defense evasion and log tampering
-
-| Log | ID | Meaning | Look for |
-| --- | --- | --- | --- |
-| Security | 1102 | Security log cleared | Almost always worth investigating. |
-| System | 104 | Another log cleared | Same as 1102. |
-| Security | 4719 | Audit policy changed | Auditing turned off. |
-| System | 6005, 6006 | Event Log service started, stopped | Startups and shutdowns. A stop without a normal shutdown may mean tampering. |
-| Microsoft-Windows-Windows Defender/Operational | 1116, 1117 | Malware detected, action taken | Detection names and file paths. |
-| Microsoft-Windows-Windows Defender/Operational | 5001 | Real-time protection turned off | Attackers disabling Defender. |
-| Microsoft-Windows-Windows Defender/Operational | 5007 | Defender settings changed | New exclusions for folders or file types. |
-
-## Sysmon
-
-If Sysmon is installed, its log (`Microsoft-Windows-Sysmon/Operational`) is often the most detailed source:
-
-| ID | Meaning |
-| --- | --- |
-| 1 | Process created, with command line, hashes, and parent |
-| 3 | Network connection |
-| 7 | DLL loaded |
-| 8 | Remote thread created, often code injection |
-| 10 | Process accessed, such as tools reading `lsass.exe` memory |
-| 11 | File created |
-| 13 | Registry value set |
-| 22 | DNS query |
+| Microsoft-Windows-Windows Defender/Operational | 1116, 1117 | Malware detected, action taken | Detection names and file paths. The detection name often tells you the tactic, such as a credential-stealing tool. |
 
 ## References
 
+- [MITRE ATT&CK Enterprise tactics](https://attack.mitre.org/tactics/enterprise/)
 - [Security auditing events](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/security-auditing-overview)
 - [Event 4624](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624)
 - [Event 4625](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4625)
+- [Event 4768](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768)
 - [Events to monitor](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/appendix-l--events-to-monitor)
 - [Microsoft Defender Antivirus event IDs](https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus)
 - [Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon)
 
-Written on December 7, 2026. The event IDs come from Microsoft documentation and common practice; they were not tested in a lab.
+Written on December 7, 2026, and organized by ATT&CK tactic on December 9, 2026. The event IDs come from Microsoft documentation and common practice, the pre-authentication types from the Microsoft event 4768 page, and the Security Onion field names from its Sysmon and Windows ingest pipelines. They were not tested in a lab.

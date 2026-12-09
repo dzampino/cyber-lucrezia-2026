@@ -88,6 +88,62 @@ Run `* | groupby event.module event.dataset` first. Field names and values depen
 - **Rare destinations:** group connection logs by `destination.ip`, then sort ascending by count. Destinations seen only once or twice stand out.
 - **An indicator from an alert:** select the value and choose **Actions** > **Hunt** to find every other event that contains it.
 - **Suspicious commands:** search for tool names attackers often run, such as `whoami`, `net user`, or `nltest`, then check which computers and accounts ran them.
+- **Certificate sign-ins:** `event.code:4768 AND winlog.event_data.PreAuthType:16` finds Kerberos sign-ins with a certificate. See [Kerberos pre-authentication types](../event-logs/events-to-look-for.qmd#kerberos-pre-authentication-types).
+- **WMI persistence:** `event.module:sysmon AND event.dataset:wmi_event_consumer` lists new WMI event consumers.
+
+## Hunt for process injection
+
+Process injection means one program runs its code inside another, such as malware hiding inside `explorer.exe`, or a tool reading passwords from the memory of `lsass.exe`. Windows does not log it by default; Sysmon does. These searches work only if the computers send Sysmon logs to Security Onion. Check with:
+
+```text
+event.module:sysmon | groupby event.dataset
+```
+
+If the result is empty, Security Onion has no Sysmon data.
+
+### Remote threads (Sysmon event 8)
+
+A remote thread is code that one process starts inside another, the classic sign of injection:
+
+```text
+event.module:sysmon AND event.dataset:create_remote_thread | groupby winlog.event_data.SourceImage winlog.event_data.TargetImage
+```
+
+- `event.dataset:create_remote_thread`: Sysmon event 8.
+- `groupby winlog.event_data.SourceImage winlog.event_data.TargetImage`: count each pair of injecting program and target program.
+
+### Access to other processes (Sysmon event 10)
+
+Programs that open another process's memory, especially `lsass.exe`:
+
+```text
+event.module:sysmon AND event.dataset:process_access AND winlog.event_data.TargetImage:*lsass.exe | groupby winlog.event_data.SourceImage winlog.event_data.GrantedAccess
+```
+
+- `event.dataset:process_access`: Sysmon event 10.
+- `winlog.event_data.TargetImage:*lsass.exe`: only access to `lsass.exe`. `*` matches the folder path in front.
+- `groupby winlog.event_data.SourceImage winlog.event_data.GrantedAccess`: count each program and the rights it asked for.
+
+To find injected code doing the access, replace the `lsass.exe` condition with `winlog.event_data.CallTrace:*UNKNOWN*`. `UNKNOWN` in the call trace means the code is not in any file on disk.
+
+### Process hollowing (Sysmon event 25)
+
+```text
+event.module:sysmon AND event.dataset:process_tampering | groupby process.executable
+```
+
+- `event.dataset:process_tampering`: Sysmon event 25, a process whose program in memory no longer matches its file on disk.
+
+### What to look for
+
+- Programs injecting into or opening `lsass.exe`, `explorer.exe`, `svchost.exe`, or browsers, when they are not security tools.
+- Injecting programs that run from user, `Temp`, or `ProgramData` folders, or that are scripting tools such as `powershell.exe` or `rundll32.exe`.
+- Event 8 with an empty **StartModule**, which means the thread starts in memory that belongs to no file.
+- Event 10 with **GrantedAccess** `0x1010`, `0x1410`, `0x1438`, or `0x1fffff` on `lsass.exe`, which tools that steal passwords often request.
+
+Antivirus, endpoint protection, and some Windows processes, such as `csrss.exe`, do this normally. Compare with the same activity on other computers; a pair seen on only one computer stands out. Select an event and choose **Drilldown** to see the full details, then **Actions** > **Hunt** on the program name to see what else it did.
+
+The same searches work in Kibana, which is linked from the Security Onion Console. In **Discover**, type the part before the `|`, such as `event.module:sysmon AND event.dataset:create_remote_thread`, and add the `winlog.event_data.SourceImage` and `winlog.event_data.TargetImage` fields as columns.
 
 ## Get the packets (PCAP)
 
@@ -252,7 +308,7 @@ Write a note on the **OPERATIONAL NOTES** tab of the rule to explain why you tun
 - Add and tune detections only if your team lead has approved changes to the shared Security Onion system.
 - For Windows event logs you have collected as files, use [Chainsaw](chainsaw.qmd) to run Sigma rules from the command line.
 
-The page, menu, and field names were checked against the Security Onion 2.4 documentation (release 2.4.211) on December 8, 2026. The **Grid** and **PCAP** labels were checked against the Security Onion Console source code on December 8, 2026. The steps and example rules were not tested on a Security Onion system.
+The page, menu, and field names were checked against the Security Onion 2.4 documentation (release 2.4.211) on December 8, 2026. The **Grid** and **PCAP** labels were checked against the Security Onion Console source code on December 8, 2026. The Sysmon and Windows field names in the process injection and certificate searches were checked against the Security Onion 2.4 ingest pipelines on December 9, 2026. The steps, searches, and example rules were not tested on a Security Onion system.
 
 ## References
 

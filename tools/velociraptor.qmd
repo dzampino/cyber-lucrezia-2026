@@ -35,6 +35,22 @@ To collect from many computers at once, create a hunt instead: select **Hunt Man
 2. On the **Overview** tab, select **Prepare Download**.
 3. When the link appears under **Available Downloads**, select it to download the zip file.
 
+## Browse a computer's files
+
+The virtual file system (VFS) lets you browse a client's folders and download single files, such as a user's Outlook `.ost` file, without building a collection.
+
+1. Select the client ID of the computer.
+2. Select the folder icon (**Virtual Filesystem**) in the left menu.
+3. In the folder tree on the left, open **ntfs**. It reads the disk directly with Velociraptor's own NTFS reader, so it also shows hidden files. The **file** folder uses Windows to read files instead.
+4. Open the drive and folders, such as `C:` > `Users` > `jsmith` > `AppData` > `Local` > `Microsoft` > `Outlook`. If a folder shows **No data available. Refresh directory from client by clicking above.**, select the refresh directory button above the file list.
+5. Select a file in the list. Its details appear on the **Stats** tab below.
+6. Select **Collect from the client**. The client sends the file to the server, and a floppy disk icon marks it as downloaded.
+7. Select the download icon next to **Last collected** to save the file to your computer.
+
+Each step you take in the VFS is recorded as a collection on the client's **Collected Artifacts** page. Browsing only lists files; it does not download them until you select **Collect from the client**.
+
+To collect the same file from many computers, use an artifact instead, as in [Collect and read an Outlook mailbox](../runbooks/outlook-ost.qmd).
+
 ## Collect with an offline collector
 
 Use an offline collector when a computer has no Velociraptor client or cannot reach the server.
@@ -72,7 +88,7 @@ To review the results in the web interface, collect the `Server.Utils.ImportColl
 - Velociraptor does not capture memory with these artifacts. Use [Magnet RAM Capture](magnet-ram-capture.qmd) if you need memory.
 - Hash the downloaded zip file and record the hash.
 
-The artifact, parameter, and menu names were checked against the Velociraptor documentation and source for version 0.77 on December 7, 2026. No collections were run.
+The artifact, parameter, and menu names were checked against the Velociraptor documentation and source for version 0.77 on December 7, 2026. No collections were run. The VFS steps and labels were checked against the Velociraptor VFS documentation and the GUI source on December 9, 2026. How the drive is named under **ntfs** was not confirmed.
 
 ## References
 

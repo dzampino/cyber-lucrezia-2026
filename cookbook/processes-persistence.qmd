@@ -230,6 +230,49 @@ Get-CimInstance -Namespace root\subscription -ClassName __EventConsumer
 
 Most computers have none or only a few known ones. Anything that runs a command or script is suspicious.
 
+A subscription has three parts: a filter (when it runs), a consumer (what it runs), and a binding that joins them. Show the filters too:
+
+```powershell
+Get-CimInstance -Namespace root\subscription -ClassName __EventFilter
+```
+
+- `-ClassName __EventFilter`: the triggers. The **Query** shows when the consumer runs, such as at startup or every few minutes.
+
+## Winlogon programs
+
+```powershell
+Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' | Select-Object Shell, Userinit
+```
+
+- `Get-ItemProperty '...\Winlogon'`: read the settings Windows uses at sign-in.
+- `| Select-Object Shell, Userinit`: show the programs it starts.
+
+Normal values are `explorer.exe` for **Shell** and `C:\Windows\system32\userinit.exe,` for **Userinit**. Anything added after them runs at every sign-in.
+
+## Debugger hijacks
+
+```powershell
+Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options' | Get-ItemProperty | Where-Object Debugger | Select-Object PSChildName, Debugger
+```
+
+- `Get-ChildItem '...\Image File Execution Options'`: list the programs that have special start settings.
+- `| Get-ItemProperty`: read each program's settings.
+- `| Where-Object Debugger`: keep programs that have a **Debugger** set. Windows runs the debugger instead of the program.
+- `| Select-Object PSChildName, Debugger`: show the program name and what runs instead.
+
+A debugger set for `sethc.exe` (Sticky Keys) or `utilman.exe` (Ease of Access) gives anyone a command prompt at the sign-in screen.
+
+## BITS jobs
+
+```cmd
+bitsadmin /list /allusers
+```
+
+- `bitsadmin /list`: list Background Intelligent Transfer Service (BITS) jobs, which download files and can run a program when they finish.
+- `/allusers`: include every account's jobs. Needs administrator rights.
+
+Look for jobs that download from unknown addresses or save files to user or temporary folders.
+
 For a complete list of automatic start locations on Windows, use Autoruns in [Sysinternals](../tools/sysinternals.qmd).
 
 ## References
