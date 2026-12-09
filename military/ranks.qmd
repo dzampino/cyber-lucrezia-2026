@@ -4,7 +4,7 @@ Rank shows a service member's level of authority. This page lists the ranks of e
 
 - **E** grades are enlisted members, **W** grades are warrant officers (technical experts), and **O** grades are commissioned officers.
 - The Army National Guard uses Army ranks, and the Air National Guard uses Air Force ranks.
-- Army insignia pictures are shown below. Insignia pictures for the other branches are not yet included.
+- Army insignia show the combat uniform patch. Other branches show the standard insignia: chevrons and rate badges for enlisted members, and collar insignia for officers. Officers of the Army, Marine Corps, Navy, Air Force, Space Force, and Coast Guard wear the same collar insignia for the same pay grade. "None (blank)" means the rank wears no insignia.
 - **Salutation** is how you address someone, followed by the last name, such as "Sergeant Smith" or "Dear Sergeant Smith" in a letter. In conversation, address commissioned and warrant officers as "sir" or "ma'am." Marines use the full enlisted rank, such as "Staff Sergeant" or "Gunnery Sergeant."
 
 ## Compare ranks by pay grade
@@ -90,45 +90,45 @@ Marine Corps abbreviations mix capital and small letters, such as SSgt and LtCol
 
 ### Enlisted
 
-| Pay grade | Rank | Abbreviation | Salutation |
-| --- | --- | --- | --- |
-| E-1 | Private | Pvt | Private |
-| E-2 | Private First Class | PFC | Private First Class |
-| E-3 | Lance Corporal | LCpl | Lance Corporal |
-| E-4 | Corporal | Cpl | Corporal |
-| E-5 | Sergeant | Sgt | Sergeant |
-| E-6 | Staff Sergeant | SSgt | Staff Sergeant |
-| E-7 | Gunnery Sergeant | GySgt | Gunnery Sergeant |
-| E-8 | Master Sergeant | MSgt | Master Sergeant |
-| E-8 | First Sergeant | 1stSgt | First Sergeant |
-| E-9 | Master Gunnery Sergeant | MGySgt | Master Gunnery Sergeant |
-| E-9 | Sergeant Major | SgtMaj | Sergeant Major |
-| E-9 | Sergeant Major of the Marine Corps | SMMC | Sergeant Major |
+| Pay grade | Rank | Abbreviation | Insignia | Salutation |
+| --- | --- | --- | --- | --- |
+| E-1 | Private | Pvt | None (blank) | Private |
+| E-2 | Private First Class | PFC | ![Private First Class insignia](../assets/ranks/usmc/pfc.png){.rank-insignia} | Private First Class |
+| E-3 | Lance Corporal | LCpl | ![Lance Corporal insignia](../assets/ranks/usmc/lcpl.png){.rank-insignia} | Lance Corporal |
+| E-4 | Corporal | Cpl | ![Corporal insignia](../assets/ranks/usmc/cpl.png){.rank-insignia} | Corporal |
+| E-5 | Sergeant | Sgt | ![Sergeant insignia](../assets/ranks/usmc/sgt.png){.rank-insignia} | Sergeant |
+| E-6 | Staff Sergeant | SSgt | ![Staff Sergeant insignia](../assets/ranks/usmc/ssgt.png){.rank-insignia} | Staff Sergeant |
+| E-7 | Gunnery Sergeant | GySgt | ![Gunnery Sergeant insignia](../assets/ranks/usmc/gysgt.png){.rank-insignia} | Gunnery Sergeant |
+| E-8 | Master Sergeant | MSgt | ![Master Sergeant insignia](../assets/ranks/usmc/msgt.png){.rank-insignia} | Master Sergeant |
+| E-8 | First Sergeant | 1stSgt | ![First Sergeant insignia](../assets/ranks/usmc/1stsgt.png){.rank-insignia} | First Sergeant |
+| E-9 | Master Gunnery Sergeant | MGySgt | ![Master Gunnery Sergeant insignia](../assets/ranks/usmc/mgysgt.png){.rank-insignia} | Master Gunnery Sergeant |
+| E-9 | Sergeant Major | SgtMaj | ![Sergeant Major insignia](../assets/ranks/usmc/sgtmaj.png){.rank-insignia} | Sergeant Major |
+| E-9 | Sergeant Major of the Marine Corps | SMMC | ![Sergeant Major of the Marine Corps insignia](../assets/ranks/usmc/smmc.png){.rank-insignia} | Sergeant Major |
 
 ### Warrant officers
 
-| Pay grade | Rank | Abbreviation | Salutation |
-| --- | --- | --- | --- |
-| W-1 | Warrant Officer 1 | WO | Mr. or Ms. |
-| W-2 | Chief Warrant Officer 2 | CWO2 | Mr. or Ms. |
-| W-3 | Chief Warrant Officer 3 | CWO3 | Mr. or Ms. |
-| W-4 | Chief Warrant Officer 4 | CWO4 | Mr. or Ms. |
-| W-5 | Chief Warrant Officer 5 | CWO5 | Mr. or Ms. |
+| Pay grade | Rank | Abbreviation | Insignia | Salutation |
+| --- | --- | --- | --- | --- |
+| W-1 | Warrant Officer 1 | WO | ![Warrant Officer 1 insignia](../assets/ranks/usmc/wo.png){.rank-insignia} | Mr. or Ms. |
+| W-2 | Chief Warrant Officer 2 | CWO2 | ![Chief Warrant Officer 2 insignia](../assets/ranks/usmc/cwo2.png){.rank-insignia} | Mr. or Ms. |
+| W-3 | Chief Warrant Officer 3 | CWO3 | ![Chief Warrant Officer 3 insignia](../assets/ranks/usmc/cwo3.png){.rank-insignia} | Mr. or Ms. |
+| W-4 | Chief Warrant Officer 4 | CWO4 | ![Chief Warrant Officer 4 insignia](../assets/ranks/usmc/cwo4.png){.rank-insignia} | Mr. or Ms. |
+| W-5 | Chief Warrant Officer 5 | CWO5 | ![Chief Warrant Officer 5 insignia](../assets/ranks/usmc/cwo5.png){.rank-insignia} | Mr. or Ms. |
 
 ### Commissioned officers
 
-| Pay grade | Rank | Abbreviation | Salutation |
-| --- | --- | --- | --- |
-| O-1 | Second Lieutenant | 2ndLt | Lieutenant |
-| O-2 | First Lieutenant | 1stLt | Lieutenant |
-| O-3 | Captain | Capt | Captain |
-| O-4 | Major | Maj | Major |
-| O-5 | Lieutenant Colonel | LtCol | Colonel |
-| O-6 | Colonel | Col | Colonel |
-| O-7 | Brigadier General | BGen | General |
-| O-8 | Major General | MajGen | General |
-| O-9 | Lieutenant General | LtGen | General |
-| O-10 | General | Gen | General |
+| Pay grade | Rank | Abbreviation | Insignia | Salutation |
+| --- | --- | --- | --- | --- |
+| O-1 | Second Lieutenant | 2ndLt | ![Second Lieutenant insignia](../assets/ranks/officer/o1.png){.rank-insignia} | Lieutenant |
+| O-2 | First Lieutenant | 1stLt | ![First Lieutenant insignia](../assets/ranks/officer/o2.png){.rank-insignia} | Lieutenant |
+| O-3 | Captain | Capt | ![Captain insignia](../assets/ranks/officer/o3.png){.rank-insignia} | Captain |
+| O-4 | Major | Maj | ![Major insignia](../assets/ranks/officer/o4.png){.rank-insignia} | Major |
+| O-5 | Lieutenant Colonel | LtCol | ![Lieutenant Colonel insignia](../assets/ranks/officer/o5.png){.rank-insignia} | Colonel |
+| O-6 | Colonel | Col | ![Colonel insignia](../assets/ranks/officer/o6.png){.rank-insignia} | Colonel |
+| O-7 | Brigadier General | BGen | ![Brigadier General insignia](../assets/ranks/officer/o7.png){.rank-insignia} | General |
+| O-8 | Major General | MajGen | ![Major General insignia](../assets/ranks/officer/o8.png){.rank-insignia} | General |
+| O-9 | Lieutenant General | LtGen | ![Lieutenant General insignia](../assets/ranks/officer/o9.png){.rank-insignia} | General |
+| O-10 | General | Gen | ![General insignia](../assets/ranks/officer/o10.png){.rank-insignia} | General |
 
 ## Navy
 
@@ -136,43 +136,43 @@ Navy enlisted ranks are called rates. A Navy Captain (O-6) is three grades above
 
 ### Enlisted
 
-| Pay grade | Rank | Abbreviation | Salutation |
-| --- | --- | --- | --- |
-| E-1 | Seaman Recruit | SR | Seaman |
-| E-2 | Seaman Apprentice | SA | Seaman |
-| E-3 | Seaman | SN | Seaman |
-| E-4 | Petty Officer Third Class | PO3 | Petty Officer |
-| E-5 | Petty Officer Second Class | PO2 | Petty Officer |
-| E-6 | Petty Officer First Class | PO1 | Petty Officer |
-| E-7 | Chief Petty Officer | CPO | Chief |
-| E-8 | Senior Chief Petty Officer | SCPO | Senior Chief |
-| E-9 | Master Chief Petty Officer | MCPO | Master Chief |
-| E-9 | Master Chief Petty Officer of the Navy | MCPON | Master Chief |
+| Pay grade | Rank | Abbreviation | Insignia | Salutation |
+| --- | --- | --- | --- | --- |
+| E-1 | Seaman Recruit | SR | None (blank) | Seaman |
+| E-2 | Seaman Apprentice | SA | ![Seaman Apprentice insignia](../assets/ranks/navy/sa.png){.rank-insignia} | Seaman |
+| E-3 | Seaman | SN | ![Seaman insignia](../assets/ranks/navy/sn.png){.rank-insignia} | Seaman |
+| E-4 | Petty Officer Third Class | PO3 | ![Petty Officer Third Class insignia](../assets/ranks/navy/po3.png){.rank-insignia} | Petty Officer |
+| E-5 | Petty Officer Second Class | PO2 | ![Petty Officer Second Class insignia](../assets/ranks/navy/po2.png){.rank-insignia} | Petty Officer |
+| E-6 | Petty Officer First Class | PO1 | ![Petty Officer First Class insignia](../assets/ranks/navy/po1.png){.rank-insignia} | Petty Officer |
+| E-7 | Chief Petty Officer | CPO | ![Chief Petty Officer insignia](../assets/ranks/navy/cpo.png){.rank-insignia} | Chief |
+| E-8 | Senior Chief Petty Officer | SCPO | ![Senior Chief Petty Officer insignia](../assets/ranks/navy/scpo.png){.rank-insignia} | Senior Chief |
+| E-9 | Master Chief Petty Officer | MCPO | ![Master Chief Petty Officer insignia](../assets/ranks/navy/mcpo.png){.rank-insignia} | Master Chief |
+| E-9 | Master Chief Petty Officer of the Navy | MCPON | ![Master Chief Petty Officer of the Navy insignia](../assets/ranks/navy/mcpon.png){.rank-insignia} | Master Chief |
 
 ### Warrant officers
 
-| Pay grade | Rank | Abbreviation | Salutation |
-| --- | --- | --- | --- |
-| W-1 | Warrant Officer 1 | WO-1 | Mr. or Ms. |
-| W-2 | Chief Warrant Officer 2 | CWO-2 | Mr. or Ms. |
-| W-3 | Chief Warrant Officer 3 | CWO-3 | Mr. or Ms. |
-| W-4 | Chief Warrant Officer 4 | CWO-4 | Mr. or Ms. |
-| W-5 | Chief Warrant Officer 5 | CWO-5 | Mr. or Ms. |
+| Pay grade | Rank | Abbreviation | Insignia | Salutation |
+| --- | --- | --- | --- | --- |
+| W-1 | Warrant Officer 1 | WO-1 | ![Warrant Officer 1 insignia](../assets/ranks/navy/wo-1.png){.rank-insignia} | Mr. or Ms. |
+| W-2 | Chief Warrant Officer 2 | CWO-2 | ![Chief Warrant Officer 2 insignia](../assets/ranks/navy/cwo-2.png){.rank-insignia} | Mr. or Ms. |
+| W-3 | Chief Warrant Officer 3 | CWO-3 | ![Chief Warrant Officer 3 insignia](../assets/ranks/navy/cwo-3.png){.rank-insignia} | Mr. or Ms. |
+| W-4 | Chief Warrant Officer 4 | CWO-4 | ![Chief Warrant Officer 4 insignia](../assets/ranks/navy/cwo-4.png){.rank-insignia} | Mr. or Ms. |
+| W-5 | Chief Warrant Officer 5 | CWO-5 | ![Chief Warrant Officer 5 insignia](../assets/ranks/navy/cwo-5.png){.rank-insignia} | Mr. or Ms. |
 
 ### Commissioned officers
 
-| Pay grade | Rank | Abbreviation | Salutation |
-| --- | --- | --- | --- |
-| O-1 | Ensign | ENS | Ensign |
-| O-2 | Lieutenant Junior Grade | LTJG | Lieutenant |
-| O-3 | Lieutenant | LT | Lieutenant |
-| O-4 | Lieutenant Commander | LCDR | Commander |
-| O-5 | Commander | CDR | Commander |
-| O-6 | Captain | CAPT | Captain |
-| O-7 | Rear Admiral (lower half) | RDML | Admiral |
-| O-8 | Rear Admiral | RADM | Admiral |
-| O-9 | Vice Admiral | VADM | Admiral |
-| O-10 | Admiral | ADM | Admiral |
+| Pay grade | Rank | Abbreviation | Insignia | Salutation |
+| --- | --- | --- | --- | --- |
+| O-1 | Ensign | ENS | ![Ensign insignia](../assets/ranks/officer/o1.png){.rank-insignia} | Ensign |
+| O-2 | Lieutenant Junior Grade | LTJG | ![Lieutenant Junior Grade insignia](../assets/ranks/officer/o2.png){.rank-insignia} | Lieutenant |
+| O-3 | Lieutenant | LT | ![Lieutenant insignia](../assets/ranks/officer/o3.png){.rank-insignia} | Lieutenant |
+| O-4 | Lieutenant Commander | LCDR | ![Lieutenant Commander insignia](../assets/ranks/officer/o4.png){.rank-insignia} | Commander |
+| O-5 | Commander | CDR | ![Commander insignia](../assets/ranks/officer/o5.png){.rank-insignia} | Commander |
+| O-6 | Captain | CAPT | ![Captain insignia](../assets/ranks/officer/o6.png){.rank-insignia} | Captain |
+| O-7 | Rear Admiral (lower half) | RDML | ![Rear Admiral (lower half) insignia](../assets/ranks/officer/o7.png){.rank-insignia} | Admiral |
+| O-8 | Rear Admiral | RADM | ![Rear Admiral insignia](../assets/ranks/officer/o8.png){.rank-insignia} | Admiral |
+| O-9 | Vice Admiral | VADM | ![Vice Admiral insignia](../assets/ranks/officer/o9.png){.rank-insignia} | Admiral |
+| O-10 | Admiral | ADM | ![Admiral insignia](../assets/ranks/officer/o10.png){.rank-insignia} | Admiral |
 
 ## Air Force
 
@@ -180,43 +180,43 @@ The Air National Guard uses Air Force ranks. The Air Force brought back warrant 
 
 ### Enlisted
 
-| Pay grade | Rank | Abbreviation | Salutation |
-| --- | --- | --- | --- |
-| E-1 | Airman Basic | AB | Airman |
-| E-2 | Airman | Amn | Airman |
-| E-3 | Airman First Class | A1C | Airman |
-| E-4 | Senior Airman | SrA | Airman |
-| E-5 | Staff Sergeant | SSgt | Sergeant |
-| E-6 | Technical Sergeant | TSgt | Sergeant |
-| E-7 | Master Sergeant | MSgt | Sergeant |
-| E-8 | Senior Master Sergeant | SMSgt | Sergeant |
-| E-9 | Chief Master Sergeant | CMSgt | Chief |
-| E-9 | Chief Master Sergeant of the Air Force | CMSAF | Chief |
+| Pay grade | Rank | Abbreviation | Insignia | Salutation |
+| --- | --- | --- | --- | --- |
+| E-1 | Airman Basic | AB | None (blank) | Airman |
+| E-2 | Airman | Amn | ![Airman insignia](../assets/ranks/usaf/amn.png){.rank-insignia} | Airman |
+| E-3 | Airman First Class | A1C | ![Airman First Class insignia](../assets/ranks/usaf/a1c.png){.rank-insignia} | Airman |
+| E-4 | Senior Airman | SrA | ![Senior Airman insignia](../assets/ranks/usaf/sra.png){.rank-insignia} | Airman |
+| E-5 | Staff Sergeant | SSgt | ![Staff Sergeant insignia](../assets/ranks/usaf/ssgt.png){.rank-insignia} | Sergeant |
+| E-6 | Technical Sergeant | TSgt | ![Technical Sergeant insignia](../assets/ranks/usaf/tsgt.png){.rank-insignia} | Sergeant |
+| E-7 | Master Sergeant | MSgt | ![Master Sergeant insignia](../assets/ranks/usaf/msgt.png){.rank-insignia} | Sergeant |
+| E-8 | Senior Master Sergeant | SMSgt | ![Senior Master Sergeant insignia](../assets/ranks/usaf/smsgt.png){.rank-insignia} | Sergeant |
+| E-9 | Chief Master Sergeant | CMSgt | ![Chief Master Sergeant insignia](../assets/ranks/usaf/cmsgt.png){.rank-insignia} | Chief |
+| E-9 | Chief Master Sergeant of the Air Force | CMSAF | ![Chief Master Sergeant of the Air Force insignia](../assets/ranks/usaf/cmsaf.png){.rank-insignia} | Chief |
 
 ### Warrant officers
 
-| Pay grade | Rank | Abbreviation | Salutation |
-| --- | --- | --- | --- |
-| W-1 | Warrant Officer 1 | WO1 | Mr. or Ms. |
-| W-2 | Chief Warrant Officer 2 | CW2 | Mr. or Ms. |
-| W-3 | Chief Warrant Officer 3 | CW3 | Mr. or Ms. |
-| W-4 | Chief Warrant Officer 4 | CW4 | Mr. or Ms. |
-| W-5 | Chief Warrant Officer 5 | CW5 | Mr. or Ms. |
+| Pay grade | Rank | Abbreviation | Insignia | Salutation |
+| --- | --- | --- | --- | --- |
+| W-1 | Warrant Officer 1 | WO1 | ![Warrant Officer 1 insignia](../assets/ranks/usaf/wo1.png){.rank-insignia} | Mr. or Ms. |
+| W-2 | Chief Warrant Officer 2 | CW2 | ![Chief Warrant Officer 2 insignia](../assets/ranks/usaf/cw2.png){.rank-insignia} | Mr. or Ms. |
+| W-3 | Chief Warrant Officer 3 | CW3 | ![Chief Warrant Officer 3 insignia](../assets/ranks/usaf/cw3.png){.rank-insignia} | Mr. or Ms. |
+| W-4 | Chief Warrant Officer 4 | CW4 | ![Chief Warrant Officer 4 insignia](../assets/ranks/usaf/cw4.png){.rank-insignia} | Mr. or Ms. |
+| W-5 | Chief Warrant Officer 5 | CW5 | No picture | Mr. or Ms. |
 
 ### Commissioned officers
 
-| Pay grade | Rank | Abbreviation | Salutation |
-| --- | --- | --- | --- |
-| O-1 | Second Lieutenant | 2d Lt | Lieutenant |
-| O-2 | First Lieutenant | 1st Lt | Lieutenant |
-| O-3 | Captain | Capt | Captain |
-| O-4 | Major | Maj | Major |
-| O-5 | Lieutenant Colonel | Lt Col | Colonel |
-| O-6 | Colonel | Col | Colonel |
-| O-7 | Brigadier General | Brig Gen | General |
-| O-8 | Major General | Maj Gen | General |
-| O-9 | Lieutenant General | Lt Gen | General |
-| O-10 | General | Gen | General |
+| Pay grade | Rank | Abbreviation | Insignia | Salutation |
+| --- | --- | --- | --- | --- |
+| O-1 | Second Lieutenant | 2d Lt | ![Second Lieutenant insignia](../assets/ranks/officer/o1.png){.rank-insignia} | Lieutenant |
+| O-2 | First Lieutenant | 1st Lt | ![First Lieutenant insignia](../assets/ranks/officer/o2.png){.rank-insignia} | Lieutenant |
+| O-3 | Captain | Capt | ![Captain insignia](../assets/ranks/officer/o3.png){.rank-insignia} | Captain |
+| O-4 | Major | Maj | ![Major insignia](../assets/ranks/officer/o4.png){.rank-insignia} | Major |
+| O-5 | Lieutenant Colonel | Lt Col | ![Lieutenant Colonel insignia](../assets/ranks/officer/o5.png){.rank-insignia} | Colonel |
+| O-6 | Colonel | Col | ![Colonel insignia](../assets/ranks/officer/o6.png){.rank-insignia} | Colonel |
+| O-7 | Brigadier General | Brig Gen | ![Brigadier General insignia](../assets/ranks/officer/o7.png){.rank-insignia} | General |
+| O-8 | Major General | Maj Gen | ![Major General insignia](../assets/ranks/officer/o8.png){.rank-insignia} | General |
+| O-9 | Lieutenant General | Lt Gen | ![Lieutenant General insignia](../assets/ranks/officer/o9.png){.rank-insignia} | General |
+| O-10 | General | Gen | ![General insignia](../assets/ranks/officer/o10.png){.rank-insignia} | General |
 
 ## Space Force
 
@@ -224,33 +224,33 @@ Space Force officers use the same ranks as Air Force officers. The Space Force h
 
 ### Enlisted
 
-| Pay grade | Rank | Abbreviation | Salutation |
-| --- | --- | --- | --- |
-| E-1 | Specialist 1 | Spc1 | Specialist |
-| E-2 | Specialist 2 | Spc2 | Specialist |
-| E-3 | Specialist 3 | Spc3 | Specialist |
-| E-4 | Specialist 4 | Spc4 | Specialist |
-| E-5 | Sergeant | Sgt | Sergeant |
-| E-6 | Technical Sergeant | TSgt | Sergeant |
-| E-7 | Master Sergeant | MSgt | Sergeant |
-| E-8 | Senior Master Sergeant | SMSgt | Senior Master Sergeant |
-| E-9 | Chief Master Sergeant | CMSgt | Chief |
-| E-9 | Chief Master Sergeant of the Space Force | CMSSF | Chief |
+| Pay grade | Rank | Abbreviation | Insignia | Salutation |
+| --- | --- | --- | --- | --- |
+| E-1 | Specialist 1 | Spc1 | ![Specialist 1 insignia](../assets/ranks/ussf/spc1.png){.rank-insignia} | Specialist |
+| E-2 | Specialist 2 | Spc2 | ![Specialist 2 insignia](../assets/ranks/ussf/spc2.png){.rank-insignia} | Specialist |
+| E-3 | Specialist 3 | Spc3 | ![Specialist 3 insignia](../assets/ranks/ussf/spc3.png){.rank-insignia} | Specialist |
+| E-4 | Specialist 4 | Spc4 | ![Specialist 4 insignia](../assets/ranks/ussf/spc4.png){.rank-insignia} | Specialist |
+| E-5 | Sergeant | Sgt | ![Sergeant insignia](../assets/ranks/ussf/sgt.png){.rank-insignia} | Sergeant |
+| E-6 | Technical Sergeant | TSgt | ![Technical Sergeant insignia](../assets/ranks/ussf/tsgt.png){.rank-insignia} | Sergeant |
+| E-7 | Master Sergeant | MSgt | ![Master Sergeant insignia](../assets/ranks/ussf/msgt.png){.rank-insignia} | Sergeant |
+| E-8 | Senior Master Sergeant | SMSgt | ![Senior Master Sergeant insignia](../assets/ranks/ussf/smsgt.png){.rank-insignia} | Senior Master Sergeant |
+| E-9 | Chief Master Sergeant | CMSgt | ![Chief Master Sergeant insignia](../assets/ranks/ussf/cmsgt.png){.rank-insignia} | Chief |
+| E-9 | Chief Master Sergeant of the Space Force | CMSSF | ![Chief Master Sergeant of the Space Force insignia](../assets/ranks/ussf/cmssf.png){.rank-insignia} | Chief |
 
 ### Commissioned officers
 
-| Pay grade | Rank | Abbreviation | Salutation |
-| --- | --- | --- | --- |
-| O-1 | Second Lieutenant | 2d Lt | Lieutenant |
-| O-2 | First Lieutenant | 1st Lt | Lieutenant |
-| O-3 | Captain | Capt | Captain |
-| O-4 | Major | Maj | Major |
-| O-5 | Lieutenant Colonel | Lt Col | Colonel |
-| O-6 | Colonel | Col | Colonel |
-| O-7 | Brigadier General | Brig Gen | General |
-| O-8 | Major General | Maj Gen | General |
-| O-9 | Lieutenant General | Lt Gen | General |
-| O-10 | General | Gen | General |
+| Pay grade | Rank | Abbreviation | Insignia | Salutation |
+| --- | --- | --- | --- | --- |
+| O-1 | Second Lieutenant | 2d Lt | ![Second Lieutenant insignia](../assets/ranks/officer/o1.png){.rank-insignia} | Lieutenant |
+| O-2 | First Lieutenant | 1st Lt | ![First Lieutenant insignia](../assets/ranks/officer/o2.png){.rank-insignia} | Lieutenant |
+| O-3 | Captain | Capt | ![Captain insignia](../assets/ranks/officer/o3.png){.rank-insignia} | Captain |
+| O-4 | Major | Maj | ![Major insignia](../assets/ranks/officer/o4.png){.rank-insignia} | Major |
+| O-5 | Lieutenant Colonel | Lt Col | ![Lieutenant Colonel insignia](../assets/ranks/officer/o5.png){.rank-insignia} | Colonel |
+| O-6 | Colonel | Col | ![Colonel insignia](../assets/ranks/officer/o6.png){.rank-insignia} | Colonel |
+| O-7 | Brigadier General | Brig Gen | ![Brigadier General insignia](../assets/ranks/officer/o7.png){.rank-insignia} | General |
+| O-8 | Major General | Maj Gen | ![Major General insignia](../assets/ranks/officer/o8.png){.rank-insignia} | General |
+| O-9 | Lieutenant General | Lt Gen | ![Lieutenant General insignia](../assets/ranks/officer/o9.png){.rank-insignia} | General |
+| O-10 | General | Gen | ![General insignia](../assets/ranks/officer/o10.png){.rank-insignia} | General |
 
 ## Coast Guard
 
@@ -258,41 +258,41 @@ Coast Guard ranks match the Navy's. The Coast Guard is part of the Department of
 
 ### Enlisted
 
-| Pay grade | Rank | Abbreviation | Salutation |
-| --- | --- | --- | --- |
-| E-1 | Seaman Recruit | SR | Seaman |
-| E-2 | Seaman Apprentice | SA | Seaman |
-| E-3 | Seaman | SN | Seaman |
-| E-4 | Petty Officer Third Class | PO3 | Petty Officer |
-| E-5 | Petty Officer Second Class | PO2 | Petty Officer |
-| E-6 | Petty Officer First Class | PO1 | Petty Officer |
-| E-7 | Chief Petty Officer | CPO | Chief |
-| E-8 | Senior Chief Petty Officer | SCPO | Senior Chief |
-| E-9 | Master Chief Petty Officer | MCPO | Master Chief |
-| E-9 | Master Chief Petty Officer of the Coast Guard | MCPOCG | Master Chief |
+| Pay grade | Rank | Abbreviation | Insignia | Salutation |
+| --- | --- | --- | --- | --- |
+| E-1 | Seaman Recruit | SR | ![Seaman Recruit insignia](../assets/ranks/uscg/sr.png){.rank-insignia} | Seaman |
+| E-2 | Seaman Apprentice | SA | ![Seaman Apprentice insignia](../assets/ranks/uscg/sa.png){.rank-insignia} | Seaman |
+| E-3 | Seaman | SN | ![Seaman insignia](../assets/ranks/uscg/sn.png){.rank-insignia} | Seaman |
+| E-4 | Petty Officer Third Class | PO3 | ![Petty Officer Third Class insignia](../assets/ranks/uscg/po3.png){.rank-insignia} | Petty Officer |
+| E-5 | Petty Officer Second Class | PO2 | ![Petty Officer Second Class insignia](../assets/ranks/uscg/po2.png){.rank-insignia} | Petty Officer |
+| E-6 | Petty Officer First Class | PO1 | ![Petty Officer First Class insignia](../assets/ranks/uscg/po1.png){.rank-insignia} | Petty Officer |
+| E-7 | Chief Petty Officer | CPO | ![Chief Petty Officer insignia](../assets/ranks/uscg/cpo.png){.rank-insignia} | Chief |
+| E-8 | Senior Chief Petty Officer | SCPO | ![Senior Chief Petty Officer insignia](../assets/ranks/uscg/scpo.png){.rank-insignia} | Senior Chief |
+| E-9 | Master Chief Petty Officer | MCPO | ![Master Chief Petty Officer insignia](../assets/ranks/uscg/mcpo.png){.rank-insignia} | Master Chief |
+| E-9 | Master Chief Petty Officer of the Coast Guard | MCPOCG | ![Master Chief Petty Officer of the Coast Guard insignia](../assets/ranks/uscg/mcpocg.png){.rank-insignia} | Master Chief |
 
 ### Warrant officers
 
-| Pay grade | Rank | Abbreviation | Salutation |
-| --- | --- | --- | --- |
-| W-2 | Chief Warrant Officer 2 | CWO2 | Mr. or Ms. |
-| W-3 | Chief Warrant Officer 3 | CWO3 | Mr. or Ms. |
-| W-4 | Chief Warrant Officer 4 | CWO4 | Mr. or Ms. |
+| Pay grade | Rank | Abbreviation | Insignia | Salutation |
+| --- | --- | --- | --- | --- |
+| W-2 | Chief Warrant Officer 2 | CWO2 | ![Chief Warrant Officer 2 insignia](../assets/ranks/uscg/cwo2.png){.rank-insignia} | Mr. or Ms. |
+| W-3 | Chief Warrant Officer 3 | CWO3 | ![Chief Warrant Officer 3 insignia](../assets/ranks/uscg/cwo3.png){.rank-insignia} | Mr. or Ms. |
+| W-4 | Chief Warrant Officer 4 | CWO4 | ![Chief Warrant Officer 4 insignia](../assets/ranks/uscg/cwo4.png){.rank-insignia} | Mr. or Ms. |
 
 ### Commissioned officers
 
-| Pay grade | Rank | Abbreviation | Salutation |
-| --- | --- | --- | --- |
-| O-1 | Ensign | ENS | Ensign |
-| O-2 | Lieutenant Junior Grade | LTJG | Lieutenant |
-| O-3 | Lieutenant | LT | Lieutenant |
-| O-4 | Lieutenant Commander | LCDR | Commander |
-| O-5 | Commander | CDR | Commander |
-| O-6 | Captain | CAPT | Captain |
-| O-7 | Rear Admiral (lower half) | RDML | Admiral |
-| O-8 | Rear Admiral | RADM | Admiral |
-| O-9 | Vice Admiral | VADM | Admiral |
-| O-10 | Admiral | ADM | Admiral |
+| Pay grade | Rank | Abbreviation | Insignia | Salutation |
+| --- | --- | --- | --- | --- |
+| O-1 | Ensign | ENS | ![Ensign insignia](../assets/ranks/officer/o1.png){.rank-insignia} | Ensign |
+| O-2 | Lieutenant Junior Grade | LTJG | ![Lieutenant Junior Grade insignia](../assets/ranks/officer/o2.png){.rank-insignia} | Lieutenant |
+| O-3 | Lieutenant | LT | ![Lieutenant insignia](../assets/ranks/officer/o3.png){.rank-insignia} | Lieutenant |
+| O-4 | Lieutenant Commander | LCDR | ![Lieutenant Commander insignia](../assets/ranks/officer/o4.png){.rank-insignia} | Commander |
+| O-5 | Commander | CDR | ![Commander insignia](../assets/ranks/officer/o5.png){.rank-insignia} | Commander |
+| O-6 | Captain | CAPT | ![Captain insignia](../assets/ranks/officer/o6.png){.rank-insignia} | Captain |
+| O-7 | Rear Admiral (lower half) | RDML | ![Rear Admiral (lower half) insignia](../assets/ranks/officer/o7.png){.rank-insignia} | Admiral |
+| O-8 | Rear Admiral | RADM | ![Rear Admiral insignia](../assets/ranks/officer/o8.png){.rank-insignia} | Admiral |
+| O-9 | Vice Admiral | VADM | ![Vice Admiral insignia](../assets/ranks/officer/o9.png){.rank-insignia} | Admiral |
+| O-10 | Admiral | ADM | ![Admiral insignia](../assets/ranks/officer/o10.png){.rank-insignia} | Admiral |
 
 ## References
 
@@ -303,5 +303,6 @@ Coast Guard ranks match the Navy's. The Coast Guard is part of the Department of
 - [Marine Corps ranks](https://www.marines.mil/Marines/Ranks/)
 - [Navy rank insignia](https://www.navy.mil/Resources/Rank-Insignia/)
 - [Coast Guard ranks](https://www.uscg.mil/Community/Ranks/)
+- Insignia pictures other than the Army patches: [Wikimedia Commons](https://commons.wikimedia.org/). Most are U.S. government works in the public domain. The Navy chief petty officer collar insignia and the Space Force enlisted insignia are licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); see [the sources list](https://github.com/dzampino/cyber-lucrezia-2026/blob/main/assets/ranks/SOURCES.md) for each file and its author.
 
 The Army ranks were checked against army.mil on December 6, 2026. The Marine Corps, Navy, Air Force, and Space Force names, abbreviations, and pay grades were checked on December 8, 2026 against reference articles that cite the official sources, because the official pages could not be loaded. The Coast Guard ranks were not checked against a source. The salutations follow common service customs and were checked on December 9, 2026 against secondary sources, not against each service's regulation.
