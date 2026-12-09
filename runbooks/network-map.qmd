@@ -16,35 +16,19 @@ Ask the network owners for existing diagrams, address ranges, and asset lists fi
 
 ## 2. Record your own computer's view
 
-Show your address, subnet, default gateway, and DNS servers:
+Show your address, subnet, default gateway, and DNS servers, the networks your computer can reach, and the computers it has recently talked to:
 
 ```cmd
 ipconfig /all
+route print
+arp -a
 ```
 
 - `ipconfig /all`: show every network setting, including addresses, the default gateway, and DNS servers.
+- `route print`: show the routing table. Other networks listed here may also need mapping.
+- `arp -a`: show the neighbor (ARP) cache: the IP and hardware (MAC) addresses of computers on the local network.
 
-Show the routes your computer knows. Other networks listed here may also need mapping:
-
-```powershell
-Get-NetRoute -AddressFamily IPv4 | Select-Object DestinationPrefix, NextHop, InterfaceAlias
-```
-
-- `Get-NetRoute`: show the routing table.
-- `-AddressFamily IPv4`: IPv4 routes only.
-- `| Select-Object DestinationPrefix, NextHop, InterfaceAlias`: show the network, the router used to reach it, and the network adapter.
-
-Show computers your computer has recently talked to on the local network:
-
-```powershell
-Get-NetNeighbor -AddressFamily IPv4 -State Reachable,Stale | Select-Object IPAddress, LinkLayerAddress
-```
-
-- `Get-NetNeighbor -AddressFamily IPv4`: show the neighbor (ARP) cache for IPv4.
-- `-State Reachable,Stale`: entries that answered recently or a while ago.
-- `| Select-Object IPAddress, LinkLayerAddress`: show the IP address and hardware (MAC) address.
-
-**Linux:** the same three views:
+**Linux:**
 
 ```bash
 ip addr
@@ -56,6 +40,8 @@ ip neigh
 - `ip route`: show the routing table. The `default via` line is the default gateway.
 - `ip neigh`: show the neighbor (ARP) cache.
 
+DNS servers are listed in `/etc/resolv.conf`; show them with `cat /etc/resolv.conf`.
+
 ## 3. List computers from Active Directory
 
 If the network has a domain, ask the domain for its computer list. This needs the Active Directory module, which is on domain controllers. On other computers, [install RSAT](../cookbook/index.qmd#install-the-active-directory-module-rsat) first:
@@ -66,9 +52,25 @@ Get-ADComputer -Filter * -Properties IPv4Address, OperatingSystem, LastLogonDate
 
 - `Get-ADComputer -Filter *`: get every computer account in the domain.
 - `-Properties IPv4Address, OperatingSystem, LastLogonDate`: also get the address, operating system, and last sign-in, which are not included by default.
-- `| Select-Object ...`: show those columns with the computer name.
+- `| Select-Object ...`: show only those columns and the computer name, as a table.
 
 Computers with an old `LastLogonDate` may be turned off or gone.
+
+**Linux:** ask a domain controller directly with `ldapsearch`. Enter the password when asked:
+
+```bash
+ldapsearch -x -H ldap://dc01.corp.example.com -D analyst@corp.example.com -W -b dc=corp,dc=example,dc=com "(objectClass=computer)" name dNSHostName operatingSystem
+```
+
+- `-x`: sign in with a user name and password.
+- `-H ldap://dc01.corp.example.com`: the domain controller to ask. Change it.
+- `-D analyst@corp.example.com`: the domain account to sign in as.
+- `-W`: ask for the password instead of typing it on the command line.
+- `-b dc=corp,dc=example,dc=com`: where to start searching: the whole domain `corp.example.com`, one `dc=` per part of the name.
+- `"(objectClass=computer)"`: find computer accounts only.
+- `name dNSHostName operatingSystem`: show only the name, full DNS name, and operating system.
+
+Find each computer's address with `host` and its DNS name, such as `host pc01.corp.example.com`. If the domain controller rejects the sign-in because it requires a secure connection, use `ldaps://` instead of `ldap://`.
 
 ## 4. Find live computers
 
@@ -83,25 +85,33 @@ nmap -sn 10.0.0.0/24 -oA hosts
 - `10.0.0.0/24`: the range to scan, here `10.0.0.0` to `10.0.0.255`. Change it.
 - `-oA hosts`: save the results in three formats, as files that start with `hosts`.
 
-The same command works on Linux. Start it with `sudo` there, so Nmap can use more reliable ways to find computers.
+**Linux:**
+
+```bash
+sudo nmap -sn 10.0.0.0/24 -oA hosts
+```
+
+- `sudo`: run as administrator, so Nmap can use more reliable ways to find computers. The rest is the same.
 
 Add each address that answers to your table. Some computers block pings and do not show up; compare with the Active Directory list.
 
 ## 5. Find services
 
-Scan the live computers for common ports and identify the services:
+Scan the live computers for open ports and identify the services:
 
 ```powershell
-nmap -sV --top-ports 100 --open 10.0.0.0/24 -oA services
+nmap -sV 10.0.0.0/24 -oA services
 ```
 
-- `-sV`: identify the program and version behind each open port.
-- `--top-ports 100`: scan the 100 most common ports.
-- `--open`: show only open ports.
+- `-sV`: identify the program and version behind each open port. Nmap checks the 1,000 most common ports.
 - `10.0.0.0/24`: the range to scan.
 - `-oA services`: save the results as files that start with `services`.
 
-On Linux, run the same command with `sudo`.
+**Linux:**
+
+```bash
+sudo nmap -sV 10.0.0.0/24 -oA services
+```
 
 Record the open ports for each computer. They tell you its role:
 
@@ -131,5 +141,7 @@ Group computers by subnet, and draw the routers and firewalls between subnets. M
 ## References
 
 - [Nmap reference guide](https://nmap.org/book/man.html)
-- [Get-NetNeighbor](https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-netneighbor)
+- [route](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/route_ws2008) and [arp](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/arp)
 - [Get-ADComputer](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adcomputer)
+- [ldapsearch manual page](https://manpages.debian.org/bookworm/ldap-utils/ldapsearch.1.en.html)
+- [ip manual page](https://man7.org/linux/man-pages/man8/ip.8.html)
