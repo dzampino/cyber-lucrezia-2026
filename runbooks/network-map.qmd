@@ -74,7 +74,7 @@ Find each computer's address with `host` and its DNS name, such as `host pc01.co
 
 ## 4. Find live computers
 
-Find which addresses answer in each authorized range. Use the ranges from step 1 or step 2:
+Find which addresses answer in each authorized range. Use the ranges from step 1 or step 2. Nmap saves its files in the current folder, and an administrator window starts in `C:\Windows\System32`, so change to your case folder first, such as `cd C:\Cases`:
 
 ```powershell
 nmap -sn 10.0.0.0/24 -oA hosts
