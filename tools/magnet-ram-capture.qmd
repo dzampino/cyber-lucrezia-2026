@@ -22,9 +22,9 @@ Capture memory only on computers you are authorized to examine. A memory file ca
 
 ## Before you start
 
-- **In this exercise:** there are no USB drives. Normally you save evidence to a USB drive or network share. For the exercise, save it to `C:\Evidence` on the computer you are examining, then [copy it to the Hunt VM](../runbooks/remote-drive.qmd#copy-evidence-to-the-hunt-vm). Writing to the computer's own disk can overwrite deleted evidence, so this is not a best practice, but it is necessary here.
+- **In this exercise:** there are no USB drives. Normally you save evidence to a USB drive or network share. For the exercise, save it to `C:\Evidence` on the computer you are examining, then [copy it to WIN-HUNT or LINUX-HUNT](../runbooks/remote-drive.qmd#copy-evidence-to-win-hunt-or-linux-hunt). Writing to the computer's own disk can overwrite deleted evidence, so this is not a best practice, but it is necessary here.
 - Make the folder first with `mkdir C:\Evidence`. The `C:` drive needs free space larger than the computer's RAM. To see how much RAM the computer has, open **Task Manager**, select **Performance**, then **Memory**.
-- [Copy `MRCv120.exe` to the computer](../runbooks/remote-drive.qmd#copy-evidence-to-the-hunt-vm), such as to `C:\Tools`, and run it from there.
+- [Copy `MRCv120.exe` to the computer](../runbooks/remote-drive.qmd#copy-evidence-to-win-hunt-or-linux-hunt), such as to `C:\Tools`, and run it from there.
 - Use an account with administrator rights on the computer. The program asks for them when it starts.
 
 ## Capture memory
@@ -64,8 +64,7 @@ Get-FileHash C:\Evidence\PC01-memory.raw
 
 - `Get-FileHash`: work out the file's SHA-256 hash.
 
-
-Write the hash, the time, and the computer name in your notes. Then [copy the file to the Hunt VM](../runbooks/remote-drive.qmd#copy-evidence-to-the-hunt-vm), hash the copy, and check that the hashes match.
+Write the hash, the time, and the computer name in your notes. Then [copy the file to WIN-HUNT or LINUX-HUNT](../runbooks/remote-drive.qmd#copy-evidence-to-win-hunt-or-linux-hunt), hash the copy, and check that the hashes match.
 
 ## What to look for in the results
 

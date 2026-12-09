@@ -79,14 +79,13 @@ pktmon start --capture --comp nics -m real-time
 - `--capture --comp nics`: capture on the network adapters, as above.
 - `-m real-time`: print each packet on screen as it arrives instead of saving it.
 
-
 Packets print on screen and no file is saved. Press Ctrl+C to stop.
 
 ## Tips
 
 - Run `pktmon stop` even if something goes wrong. Otherwise the capture keeps running.
 - A pcapng file made by Pktmon does not show dropped packets. Use `pktmon etl2pcap PktMon.etl --drop-only --out drops.pcapng` to see only the dropped ones.
-- Captures can hold passwords and personal data. Keep them on the analysis VM.
+- Captures can hold passwords and personal data. Keep them on WIN-HUNT or LINUX-HUNT.
 
 These commands were checked against the built-in Pktmon help on Windows 11 on December 6, 2026. No capture was run.
 

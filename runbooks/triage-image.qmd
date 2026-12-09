@@ -16,7 +16,7 @@ Our standard collection is the `SANS_Triage` and `BasicCollection` target lists,
 
 - Get approval from your team lead.
 - Decide whether you also need memory. If so, capture it first with [Magnet RAM Capture](../tools/magnet-ram-capture.qmd); a triage image does not include memory.
-- **In this exercise:** there are no USB drives. Normally you save evidence to a USB drive or network share. For the exercise, save it to `C:\Evidence` on the computer you are examining, then [copy it to the Hunt VM](remote-drive.qmd#copy-evidence-to-the-hunt-vm). Writing to the computer's own disk can overwrite deleted evidence, so this is not a best practice, but it is necessary here. Check that the computer's `C:` drive has several gigabytes free.
+- **In this exercise:** there are no USB drives. Normally you save evidence to a USB drive or network share. For the exercise, save it to `C:\Evidence` on the computer you are examining, then [copy it to WIN-HUNT or LINUX-HUNT](remote-drive.qmd#copy-evidence-to-win-hunt-or-linux-hunt). Writing to the computer's own disk can overwrite deleted evidence, so this is not a best practice, but it is necessary here. Check that the computer's `C:` drive has several gigabytes free.
 - Start an entry in your activity log: computer name, time and time zone, and your name.
 
 ## 3. Collect
@@ -44,13 +44,13 @@ sha256sum /cases/pc01/Targets/*.vhdx
 - `sha256sum`: work out the SHA-256 hash of each file.
 
 3. Record the hash, the file name, and where it is stored in your activity log.
-4. [Copy the results to the Hunt VM](remote-drive.qmd#copy-evidence-to-the-hunt-vm). Hash the copy and check that it matches.
+4. [Copy the results to WIN-HUNT or LINUX-HUNT](remote-drive.qmd#copy-evidence-to-win-hunt-or-linux-hunt). Hash the copy and check that it matches.
 5. Keep the original file unchanged. Work on a copy.
 
 ## 5. Examine
 
 - Review the Autoruns results first; they are quick to check for persistence.
-- On the analysis VM, [process the triage image with KAPE modules](../tools/kape.qmd#process-the-triage-image-with-modules). The `!EZParser` module turns event logs, registry hives, and execution evidence into CSV files in one step.
+- On WIN-HUNT, [process the triage image with KAPE modules](../tools/kape.qmd#process-the-triage-image-with-modules). The `!EZParser` module turns event logs, registry hives, and execution evidence into CSV files in one step.
 - Parse the event logs with [Chainsaw](../tools/chainsaw.qmd) or the [cookbook](../cookbook/index.qmd) commands, using the saved `.evtx` files.
 - Parse registry hives and execution evidence with [Eric Zimmerman Tools](../tools/eric-zimmerman.qmd).
 - Build a timeline with [Plaso](../tools/plaso.qmd) if you need to see everything in order.

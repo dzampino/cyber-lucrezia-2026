@@ -39,7 +39,7 @@ Display filters only change what you see. Capture filters, used when recording, 
 | Save files sent over HTTP | **File > Export Objects > HTTP**. |
 | Save only the packets you filtered | **File > Export Specified Packets**, then select **All packets** and **Displayed**. |
 
-Files you export can be malicious. Do not open them outside the analysis VM.
+Files you export can be malicious. Do not open them outside WIN-HUNT or LINUX-HUNT.
 
 ## TShark quick reference
 
@@ -118,7 +118,7 @@ Save files sent over HTTP to a folder:
 tshark -r capture.pcapng -q --export-objects http,.\exported
 ```
 
-- `--export-objects http,.\exported`: save every file sent over HTTP into the `exported` folder. Do not open the files outside the analysis VM.
+- `--export-objects http,.\exported`: save every file sent over HTTP into the `exported` folder. Do not open the files outside WIN-HUNT or LINUX-HUNT.
 
 Save only the traffic for one computer to a smaller file:
 
@@ -130,7 +130,6 @@ tshark -r capture.pcapng -Y "ip.addr == 10.0.0.5" -w host.pcapng
 - `-w host.pcapng`: save the matching packets to a new file instead of printing them.
 
 The TShark commands on this page work the same on Linux. Use `/` instead of `\` in paths, such as `--export-objects http,./exported`.
-
 
 ## What to look for
 
@@ -146,7 +145,7 @@ See [Traffic to look for](../network-traffic/traffic-to-look-for.qmd) for a disp
 
 - HTTPS content is encrypted. You can still see the server name, the addresses, the times, and the amount of data.
 - A capture shows only the traffic that passed the point where it was recorded.
-- Open captures from untrusted sources only on the analysis VM.
+- Open captures from untrusted sources only on WIN-HUNT or LINUX-HUNT.
 
 These commands were tested with TShark 4.6.4 on December 6, 2026. The Wireshark menu steps were not tested.
 

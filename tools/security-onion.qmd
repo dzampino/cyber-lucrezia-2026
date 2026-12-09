@@ -182,7 +182,7 @@ The job appears in the **PCAP** list. It shows **This job is awaiting completion
    - **HEX:** add the bytes in hexadecimal, for binary data.
 3. Select the arrow on a packet to see its details.
 4. To decode the conversation, select the **Send the transcript to CyberChef** button. See [CyberChef](cyberchef.qmd).
-5. To save the packets, select the download button (**Download the packets as a PCAP file**). Open the file in [Wireshark](wireshark.qmd) on the analysis VM.
+5. To save the packets, select the download button (**Download the packets as a PCAP file**). Open the file in [Wireshark](wireshark.qmd) on WIN-HUNT or LINUX-HUNT.
 
 To remove a job you no longer need, select its **Delete** icon (a circled X) in the **PCAP** list.
 

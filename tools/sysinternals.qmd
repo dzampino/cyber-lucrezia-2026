@@ -91,7 +91,6 @@ tcpvcon64 -a -c -n > connections.csv
 - `-n`: do not look up names for addresses.
 - `> connections.csv`: save the output to a file.
 
-
 Each row shows the process, its PID, the state, and the local and remote addresses. Look for connections from processes that should not use the network.
 
 ## Process Monitor

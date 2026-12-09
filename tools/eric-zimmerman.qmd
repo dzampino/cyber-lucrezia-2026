@@ -2,7 +2,7 @@
 
 Eric Zimmerman's free tools turn Windows artifacts, such as event logs, Prefetch files, and the registry, into CSV files. Open the CSV files in Timeline Explorer, from the same set, to sort, filter, and search them.
 
-Run the tools on artifacts collected from a computer, not on a live system. The examples save results to `C:\Cases\out`. Put paths in double quotes if they contain spaces.
+Run the tools on artifacts collected from a computer, not on a live system. The examples save results to `C:\Cases\PC01\out`. Put paths in double quotes if they contain spaces.
 
 ## Which tool for which artifact
 
@@ -28,18 +28,18 @@ Run the tools on artifacts collected from a computer, not on a live system. The 
 ## Event logs
 
 ```powershell
-EvtxECmd.exe -d C:\Cases\evtx --csv C:\Cases\out --csvf evtx.csv
+EvtxECmd.exe -d C:\Cases\PC01\Logs --csv C:\Cases\PC01\out --csvf evtx.csv
 ```
 
 - `EvtxECmd.exe`: turn event logs into one table.
-- `-d C:\Cases\evtx`: process every `.evtx` file in this folder and the folders inside it.
-- `--csv C:\Cases\out`: save the CSV output to this folder.
+- `-d C:\Cases\PC01\Logs`: process every `.evtx` file in this folder and the folders inside it.
+- `--csv C:\Cases\PC01\out`: save the CSV output to this folder.
 - `--csvf evtx.csv`: name the CSV file `evtx.csv`.
 
 Process only some event IDs:
 
 ```powershell
-EvtxECmd.exe -d C:\Cases\evtx --csv C:\Cases\out --csvf logons.csv --inc 4624,4625
+EvtxECmd.exe -d C:\Cases\PC01\Logs --csv C:\Cases\PC01\out --csvf logons.csv --inc 4624,4625
 ```
 
 - `--inc 4624,4625`: include only these event IDs. Separate IDs with commas.
@@ -49,14 +49,14 @@ In Timeline Explorer, start with the `TimeCreated`, `EventId`, `MapDescription`,
 ## Programs that ran
 
 ```powershell
-PECmd.exe -d C:\Cases\Prefetch --csv C:\Cases\out -q
-AmcacheParser.exe -f C:\Cases\Amcache.hve --csv C:\Cases\out -i
+PECmd.exe -d C:\Cases\PC01\Prefetch --csv C:\Cases\PC01\out -q
+AmcacheParser.exe -f C:\Cases\PC01\Amcache.hve --csv C:\Cases\PC01\out -i
 ```
 
-- `PECmd.exe -d C:\Cases\Prefetch`: read every Prefetch file in the folder. Prefetch shows which programs ran, how often, and when.
-- `--csv C:\Cases\out`: save the CSV output to this folder.
+- `PECmd.exe -d C:\Cases\PC01\Prefetch`: read every Prefetch file in the folder. Prefetch shows which programs ran, how often, and when.
+- `--csv C:\Cases\PC01\out`: save the CSV output to this folder.
 - `-q`: print less on screen, which is faster.
-- `AmcacheParser.exe -f C:\Cases\Amcache.hve`: read the Amcache file, which records programs and their hashes.
+- `AmcacheParser.exe -f C:\Cases\PC01\Amcache.hve`: read the Amcache file, which records programs and their hashes.
 - `-i`: also include file entries that are linked to installed programs.
 
 Look for programs run from user or temporary folders, unusual names, and run times near the incident.
@@ -66,22 +66,22 @@ Look for programs run from user or temporary folders, unusual names, and run tim
 Use single quotes around paths that contain `$`, so PowerShell does not treat it as a variable:
 
 ```powershell
-MFTECmd.exe -f 'C:\Cases\$MFT' --csv C:\Cases\out --csvf mft.csv
+MFTECmd.exe -f 'C:\Cases\PC01\$MFT' --csv C:\Cases\PC01\out --csvf mft.csv
 ```
 
-- `MFTECmd.exe -f 'C:\Cases\$MFT'`: read the master file table, the NTFS list of every file and its times.
-- `--csv C:\Cases\out --csvf mft.csv`: save the output to `C:\Cases\out\mft.csv`.
+- `MFTECmd.exe -f 'C:\Cases\PC01\$MFT'`: read the master file table, the NTFS list of every file and its times.
+- `--csv C:\Cases\PC01\out --csvf mft.csv`: save the output to `C:\Cases\PC01\out\mft.csv`.
 
 Filter by folder, file name, or time in Timeline Explorer.
 
 ## Shortcut files
 
 ```powershell
-LECmd.exe -d C:\Cases\Recent --csv C:\Cases\out -q
+LECmd.exe -d C:\Cases\PC01\Recent --csv C:\Cases\PC01\out -q
 ```
 
-- `LECmd.exe -d C:\Cases\Recent`: read every shortcut (`.lnk`) file in the folder.
-- `--csv C:\Cases\out`: save the CSV output to this folder.
+- `LECmd.exe -d C:\Cases\PC01\Recent`: read every shortcut (`.lnk`) file in the folder.
+- `--csv C:\Cases\PC01\out`: save the CSV output to this folder.
 - `-q`: print less on screen.
 
 Each row shows the file a shortcut pointed to and its times, even if the file is now gone.
@@ -91,15 +91,30 @@ Each row shows the file a shortcut pointed to and its times, even if the file is
 Run the registry checks that come with RECmd:
 
 ```powershell
-RECmd.exe -d C:\Cases\Registry --bn .\BatchExamples\DFIRBatch.reb --csv C:\Cases\out
+RECmd.exe -d C:\Cases\PC01\Registry --bn .\BatchExamples\DFIRBatch.reb --csv C:\Cases\PC01\out
 ```
 
-- `RECmd.exe -d C:\Cases\Registry`: read every registry hive in the folder.
+- `RECmd.exe -d C:\Cases\PC01\Registry`: read every registry hive in the folder.
 - `--bn .\BatchExamples\DFIRBatch.reb`: run the list of registry checks in this batch file.
-- `--csv C:\Cases\out`: save the CSV output to this folder.
-
+- `--csv C:\Cases\PC01\out`: save the CSV output to this folder.
 
 Run it from RECmd's folder, then open the output CSV in Timeline Explorer.
+
+## Run the tools on LINUX-HUNT
+
+The command-line tools also run on Linux with .NET. Each tool is a `.dll` file; start it with `dotnet` and give the same options as on Windows, with Linux paths:
+
+```bash
+dotnet /opt/zimmermantools/EvtxECmd/EvtxECmd.dll -d /cases/pc01/logs --csv /cases/pc01/out --csvf evtx.csv
+```
+
+- `dotnet`: run a .NET program.
+- `/opt/zimmermantools/EvtxECmd/EvtxECmd.dll`: the tool. Change the path to where the tools are on LINUX-HUNT; folder names and capital letters can differ between tools, such as `MFTECmd` and `MFTEcmd`.
+- `-d /cases/pc01/logs --csv /cases/pc01/out --csvf evtx.csv`: the same options as the Windows example.
+
+Other tools work the same way, such as `dotnet /opt/zimmermantools/MFTECmd/MFTECmd.dll -f '/cases/pc01/$MFT' --csv /cases/pc01/out`. Keep the single quotes around `$MFT`.
+
+Timeline Explorer runs only on Windows. Open the CSV files on WIN-HUNT, or with any spreadsheet program.
 
 ## Tips
 
@@ -107,11 +122,12 @@ Run it from RECmd's folder, then open the output CSV in Timeline Explorer.
 - Use `--help` with any tool to see all its options.
 - Prefetch is often turned off on servers.
 
-These commands were checked against each tool's documentation on December 6, 2026. They were not run.
+These commands were checked against each tool's documentation on December 6, 2026. The Linux steps were checked against the SANS guide to running EZ Tools on Linux on December 9, 2026. They were not run.
 
 ## References
 
 - [Eric Zimmerman Tools](https://ericzimmerman.github.io/)
+- [Running EZ Tools natively on Linux (SANS)](https://www.sans.org/blog/running-ez-tools-natively-on-linux-a-step-by-step-guide)
 - [EvtxECmd](https://github.com/EricZimmerman/evtx)
 - [PECmd](https://github.com/EricZimmerman/PECmd)
 - [AmcacheParser](https://github.com/EricZimmerman/AmcacheParser)

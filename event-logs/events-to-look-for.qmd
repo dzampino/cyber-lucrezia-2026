@@ -150,7 +150,7 @@ Many 0xC0000064 failures mean someone is guessing account names.
 | Log | ID | Meaning | Technique | Look for |
 | --- | --- | --- | --- | --- |
 | Microsoft-Windows-TerminalServices-RemoteConnectionManager/Operational | 1149 | Remote Desktop connection authenticated | T1021.001 Remote Desktop Protocol | The source address and account. |
-| Microsoft-Windows-TerminalServices-LocalSessionManager/Operational | 21, 22 | Remote Desktop session started | T1021.001 | The source address. |
+| Microsoft-Windows-TerminalServices-LocalSessionManager/Operational | 21, 22 | Session started | T1021.001 | The source address. These events are also recorded for sign-ins at the keyboard, where **Source Network Address** is `LOCAL`. |
 | Microsoft-Windows-TerminalServices-LocalSessionManager/Operational | 24, 25 | Remote Desktop session disconnected, reconnected | T1021.001 | Session timeline. |
 | Security | 5140 | Network share accessed (*audit*) | T1021.002 SMB/Windows Admin Shares | Access to `ADMIN$` or `C$`, which remote tools such as PsExec use. |
 | Security | 5145 | Network share file accessed (*audit*) | T1021.002 | Files copied to or read from shares. |

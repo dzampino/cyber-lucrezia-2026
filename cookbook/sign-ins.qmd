@@ -90,7 +90,7 @@ Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-TerminalServices-Loca
 ```
 
 - `LogName='Microsoft-Windows-TerminalServices-LocalSessionManager/Operational'`: the Remote Desktop session log.
-- `Id=21,24,25`: session sign-in (21), disconnect (24), and reconnect (25).
+- `Id=21,24,25`: session sign-in (21), disconnect (24), and reconnect (25). Event 21 is also recorded for sign-ins at the keyboard; their **Source Network Address** is `LOCAL`.
 - `| Format-List TimeCreated, Id, Message`: show the time, event ID, and text of each event.
 
 **Linux:** remote sign-ins to Linux are usually SSH.
