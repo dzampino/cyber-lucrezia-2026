@@ -24,7 +24,6 @@ The examples use these names. Replace them with your own:
 | Command | What it does |
 | --- | --- |
 | `Get-Mailbox -ResultSize Unlimited` | List every mailbox. |
-| `Search-Mailbox -SearchQuery '...' -EstimateResultOnly` | Count matching messages without copying them. |
 | `Search-Mailbox -SearchQuery '...' -TargetMailbox hunt -TargetFolder '...'` | Copy matching messages to a folder in the hunt mailbox. |
 | `-LogOnly -LogLevel Full` | Send a list of matching messages to the hunt mailbox without copying them. |
 | `Get-MessageTrackingLog` | Show who sent and received a message. |
@@ -153,24 +152,7 @@ If the connection fails:
 
 ## 4. Search and copy mail
 
-Work in three steps: estimate, copy, then read.
-
-### Estimate first
-
-Count the matches in every mailbox without copying anything. Show only the mailboxes with matches:
-
-```powershell
-Get-Mailbox -ResultSize Unlimited | Search-Mailbox -SearchQuery 'subject:"Invoice overdue"' -EstimateResultOnly | Where-Object ResultItemsCount -gt 0 | Select-Object Identity, ResultItemsCount
-```
-
-- `Get-Mailbox -ResultSize Unlimited`: list every mailbox. Without `-ResultSize Unlimited`, only the first 1,000 are listed.
-- `| Search-Mailbox`: search each of those mailboxes.
-- `-SearchQuery 'subject:"Invoice overdue"'`: what to find. See the [cheat sheet](#search-query-cheat-sheet) below.
-- `-EstimateResultOnly`: only count the matches; copy nothing.
-- `| Where-Object ResultItemsCount -gt 0`: keep mailboxes with more than 0 matches.
-- `| Select-Object Identity, ResultItemsCount`: show the mailbox and the number of matches.
-
-If thousands of messages match, make the query more specific before you copy.
+Copy the matching messages to the hunt mailbox, then read them there.
 
 ### Copy the matches to the hunt mailbox
 
@@ -178,6 +160,9 @@ If thousands of messages match, make the query more specific before you copy.
 Get-Mailbox -ResultSize Unlimited | Search-Mailbox -SearchQuery 'subject:"Invoice overdue"' -TargetMailbox hunt -TargetFolder "Invoice phish" -LogLevel Full
 ```
 
+- `Get-Mailbox -ResultSize Unlimited`: list every mailbox. Without `-ResultSize Unlimited`, only the first 1,000 are listed.
+- `| Search-Mailbox`: search each of those mailboxes.
+- `-SearchQuery 'subject:"Invoice overdue"'`: what to find. See the [cheat sheet](#search-query-cheat-sheet) below.
 - `-TargetMailbox hunt`: copy the matches to the hunt mailbox.
 - `-TargetFolder "Invoice phish"`: the folder to put them in.
 - `-LogLevel Full`: also save a log message listing every match.
@@ -331,7 +316,7 @@ Get-MailboxPermission -Identity jdoe | Where-Object IsInherited -eq $false
 
 ## Tips and limitations
 
-- Estimate before you copy. A broad search of every mailbox can copy thousands of messages and slow the server.
+- Keep the query specific. A broad search of every mailbox can copy thousands of messages and slow the server. To see what matches without copying, add `-LogOnly -LogLevel Full`.
 - `Search-Mailbox` returns at most 10,000 messages per mailbox. Narrow the query if you reach that number.
 - It searches deleted items by default, and searches archive mailboxes unless you add `-DoNotIncludeArchive`.
 - It only finds what Exchange has indexed. Add `-IncludeUnsearchableItems` to include items it could not index, such as some encrypted messages.
