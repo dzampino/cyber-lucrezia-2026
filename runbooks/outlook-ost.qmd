@@ -1,0 +1,88 @@
+# Collect and read an Outlook mailbox
+
+Outlook keeps a copy of each user's mailbox in an `.ost` file on their computer. It holds email, attachments, calendar items, and contacts, including messages the user may have deleted from the server. Use this runbook to collect the file with [Velociraptor](../tools/velociraptor.qmd) and read it on SIFT, for example to find a phishing email and its attachment.
+
+Mailboxes hold personal data. Collect only the mailboxes you are authorized to examine, and keep the copies on the analysis VM.
+
+## 1. Collect the .ost file with Velociraptor
+
+The file is in `C:\Users\<user>\AppData\Local\Microsoft\Outlook\`. Outlook keeps it open, so collect it with the `ntfs` accessor, which reads the file directly from the disk.
+
+1. In the Velociraptor web interface, find the computer and select its client ID.
+2. Select **Collected Artifacts** in the left menu, then the **+** button (**New Collection**).
+3. On **Select Artifacts**, search for and select `Windows.Search.FileFinder`.
+4. On **Configure Parameters**, select `Windows.Search.FileFinder` and set:
+   - **SearchFilesGlobTable**: replace the example row with `C:/Users/*/AppData/Local/Microsoft/Outlook/*.ost`. To collect one user's mailbox, put the user name in place of the first `*`.
+   - **Accessor**: `ntfs`.
+   - **Upload_File**: selected.
+   - **Calculate_Hash**: selected.
+5. On **Specify Resources**, raise **Max MB uploaded** above the size of the mailbox. `.ost` files are often several gigabytes.
+6. Select **Launch** and wait until the collection is finished. The **Results** tab lists each file found, with its size and hash.
+7. On the **Overview** tab, select **Prepare Download**, then the link under **Available Downloads**, to download the zip file.
+
+Use the browser on SIFT so the zip file is saved there. Otherwise, copy it to SIFT.
+
+## 2. Unpack it on SIFT
+
+Open a terminal in the folder that holds the zip file:
+
+```bash
+unzip pc01.zip -d pc01
+find pc01 -name '*.ost'
+```
+
+- `unzip pc01.zip -d pc01`: unpack the downloaded zip file into the folder `pc01`. Use the zip file's name, and change the folder name to the computer's name.
+- `find pc01 -name '*.ost'`: show the path of each `.ost` file in the collection.
+
+Hash the file with `sha256sum` and check that it matches the hash on the **Results** tab.
+
+## 3. Read the mailbox
+
+Check that SIFT can read the file:
+
+```bash
+pffinfo jsmith.ost
+```
+
+- `pffinfo`: show information about an Outlook file, including its type and encryption.
+- `jsmith.ost`: the file. Use the path that `find` showed.
+
+Export every message to folders:
+
+```bash
+pffexport -t jsmith jsmith.ost
+```
+
+- `pffexport`: export the items in an Outlook `.ost` or `.pst` file.
+- `-t jsmith`: the name for the output. The messages are saved in the folder `jsmith.export`.
+
+The export keeps the mailbox's folders, such as `Inbox` and `Sent Items`. Each message is a folder that holds the message text, its headers, and an `Attachments` folder.
+
+To also export deleted items that are still in the file, add `-m all`. They are saved in `jsmith.recovered` and `jsmith.orphans`.
+
+## 4. Find the messages that matter
+
+List the messages that contain a word, such as part of a phishing subject or a sender's address:
+
+```bash
+grep -ril "invoice overdue" jsmith.export
+```
+
+- `grep -ril`: search every file in the folder (`-r`), ignoring upper and lower case (`-i`), and show only the names of matching files (`-l`).
+- `"invoice overdue"`: the text to find.
+
+For each message, check the sender, the time, the **Received** lines in the headers, and any links. Do not open attachments outside the analysis VM.
+
+## Tips and limitations
+
+- If **Results** is empty, the user may not use Outlook on that computer, or the mailbox may be stored elsewhere. Search `C:/Users/*/**/*.ost` and `*.pst` to look more widely.
+- Collecting a large mailbox from many computers at once can slow the network. Collect from one computer at a time.
+
+The Velociraptor artifact parameters were checked against the Velociraptor documentation, and the `pffexport` and `pffinfo` options against their manual pages (pff-tools 20180714), on December 9, 2026. `pff-tools` is in the SIFT package list. The steps were not run.
+
+## References
+
+- [Windows.Search.FileFinder](https://docs.velociraptor.app/artifact_references/pages/windows.search.filefinder/)
+- [pffexport manual page](https://manpages.debian.org/bookworm/pff-tools/pffexport.1.en.html)
+- [pffinfo manual page](https://manpages.debian.org/bookworm/pff-tools/pffinfo.1.en.html)
+- [libpff](https://github.com/libyal/libpff)

@@ -30,6 +30,7 @@ book:
         - runbooks/collect-logs.qmd
         - runbooks/remote-drive.qmd
         - runbooks/triage-image.qmd
+        - runbooks/outlook-ost.qmd
     - part: "Windows event logs"
       chapters:
         - event-logs/index.qmd
