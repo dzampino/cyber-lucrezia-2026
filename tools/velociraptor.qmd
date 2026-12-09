@@ -25,6 +25,8 @@ Velociraptor uses the same target lists as [KAPE](kape.qmd), through these artif
 8. Select **Launch**.
 9. Wait until the collection's state shows it is finished. The **Overview** tab shows progress, and the **Results** tab shows Autoruns entries.
 
+To collect one file, such as a user's Outlook mailbox, see [Collect and read an Outlook mailbox](../runbooks/outlook-ost.qmd).
+
 To collect from many computers at once, create a hunt instead: select **Hunt Manager** in the left menu, then the **+** button, and follow the same artifact and parameter steps.
 
 ### Download the results
