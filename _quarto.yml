@@ -75,6 +75,7 @@ format:
     toc: true
     number-sections: false
     css: styles.css
+    include-after-body: includes/arrow-keys.html
 filters:
   - path: filters/code-labels.lua
     at: pre-ast

@@ -25,4 +25,6 @@ This independent field reference covers incident response runbooks, Windows even
 - [Military acronyms](military/acronyms.qmd)
 - [Flash cards](military/flashcards.qmd) and [quiz](military/quiz.qmd) for ranks and acronyms
 
+Press the left and right arrow keys to go to the previous and next page.
+
 Use tools on systems and evidence you are authorized to examine. Keep original evidence intact.
