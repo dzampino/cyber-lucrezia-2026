@@ -83,7 +83,7 @@ See [PowerShell](powershell.qmd#event-logs) for a list of common event IDs.
 
 - Chainsaw finds only what was logged. If auditing or PowerShell logging was off, those events do not exist.
 - Some antivirus products flag Chainsaw because its rule files name attack tools.
-- Run it on copies of logs. To export a log from a computer, run `wevtutil epl Security C:\Cases\evtx\Security.evtx` as administrator.
+- Run it on copies of logs. To copy logs from a computer, see [Collect and preserve event logs](../runbooks/collect-logs.qmd).
 
 These commands were checked against the Chainsaw README on December 6, 2026. They were not run.
 

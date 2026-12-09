@@ -122,7 +122,7 @@ Dismount-DiskImage -ImagePath C:\Cases\PC01\PC01.vhdx
 - **Targets folder:** the copied files, arranged in the same folder structure as on the computer (for example, `C\Windows\System32\winevt\Logs`). Examine them with [Eric Zimmerman Tools](eric-zimmerman.qmd), [Chainsaw](chainsaw.qmd), or [Plaso](plaso.qmd).
 - **Copy and skip logs:** log files in the destination folder that list every file KAPE copied, with hashes, and every file it skipped. Check them for errors, such as locked files that were not copied.
 - **Modules folder from the analysis VM:** start with `EventLogs` for sign-ins, new services, and PowerShell activity, then `ProgramExecution` for programs that ran, and `FileSystem` for files created around the time of the incident.
-- **Modules folder from the collection:** `Autoruns.csv` in the `Persistence` folder. Open it in Timeline Explorer or Excel. Review entries with no verified signer, files in user or temporary folders, and scheduled tasks or services you do not recognize.
+- **Modules folder from the collection:** `autoruns.csv` in the `LiveResponse` folder. Open it in Timeline Explorer or Excel. Review entries with no verified signer, files in user or temporary folders, and scheduled tasks or services you do not recognize.
 
 ## Tips and limitations
 

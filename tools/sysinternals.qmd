@@ -13,7 +13,7 @@ Sysinternals is a set of free Microsoft tools for looking inside a running Windo
 
 On 64-bit Windows, use the 64-bit command-line versions, such as `sigcheck64`. If a license prompt appears the first time you run a tool, accept it.
 
-The command-line tools write Unicode text. To save their output to a file, run them in Command Prompt (`cmd`), as shown below. Redirecting their output in PowerShell can garble it.
+The command-line tools write Unicode text. To save their output to a file, run them in Command Prompt (`cmd`), as shown below. Redirecting their output in PowerShell can garble it. An administrator Command Prompt starts in `C:\Windows\System32`, so give a full path when you save output with `>`, such as `> C:\Evidence\autoruns.csv`. Otherwise the file is saved in `System32`.
 
 ## Process Explorer
 

@@ -2,7 +2,7 @@
 
 Packet Monitor (`pktmon`) records network traffic on Windows with nothing extra to install. It is built into Windows 10 version 1809 and later, Windows 11, and Windows Server 2019 and later. Pktmon saves an `.etl` file. Convert it with `pktmon etl2pcap` and open the result in [Wireshark](wireshark.qmd).
 
-Run Pktmon in a PowerShell window opened with **Run as administrator**. Capture only on computers you are authorized to monitor.
+Run Pktmon in a PowerShell window opened with **Run as administrator**. That window starts in `C:\Windows\System32`, and Pktmon saves its log in the current folder, so change to your evidence folder first with `cd C:\Evidence`. Capture only on computers you are authorized to monitor.
 
 ## Quick reference
 

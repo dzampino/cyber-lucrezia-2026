@@ -4,6 +4,8 @@ Nmap finds computers on a network and the services they offer. Defenders use it 
 
 Scan only networks and computers you are authorized to scan. Scanning other networks may be illegal. Run PowerShell as administrator so Nmap can use its faster scan types.
 
+An administrator window starts in `C:\Windows\System32`. Change to your case folder first, such as `cd C:\Cases`, so the `-oA` files are not saved there.
+
 The same commands work on Linux. Start them with `sudo`, which runs Nmap as administrator, such as `sudo nmap -sn 10.0.0.0/24`.
 
 ## Quick reference
