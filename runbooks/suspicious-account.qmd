@@ -24,7 +24,7 @@ Get-ADUser jsmith -Properties whenCreated, whenChanged, PasswordLastSet, LastLog
 - `Get-ADUser jsmith`: get the domain account `jsmith`. The default output includes whether it is enabled.
 - `-Properties ...`: also show when it was created and changed, when its password was set, its last sign-in, and its groups (`MemberOf`).
 
-From a Linux analysis computer, such as SIFT or Kali, ask a domain controller for the same account. Enter the password when asked:
+From LINUX-HUNT, ask a domain controller for the same account. Enter the password when asked:
 
 ```bash
 ldapsearch -x -H ldap://dc01.corp.example.com -D analyst@corp.example.com -W -b dc=corp,dc=example,dc=com "(sAMAccountName=jsmith)" whenCreated whenChanged memberOf
@@ -70,7 +70,7 @@ Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4720,4722,4724,4738,4728,
 
 Then investigate the **Subject** account the same way.
 
-From a Linux analysis computer, [copy the logs](collect-logs.qmd#from-a-linux-analysis-computer) first, then search the copies with [Chainsaw](../tools/chainsaw.qmd), such as `chainsaw search jsmith /cases/pc01/logs`.
+To search copies of the logs instead, [copy them](collect-logs.qmd) to WIN-HUNT and use [Chainsaw](../tools/chainsaw.qmd), such as `.\chainsaw.exe search jsmith C:\Cases\PC01\Logs`.
 
 For a Linux account, search the authentication log for the account name:
 

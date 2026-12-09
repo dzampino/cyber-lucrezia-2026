@@ -2,7 +2,7 @@
 
 Chainsaw searches Windows event logs (`.evtx`) quickly from the command line. Use `hunt` to run detection rules, such as Sigma rules, across many logs at once, and `search` to find a word or event ID.
 
-Run Chainsaw from its folder. The examples assume that folder holds `sigma`, `mappings`, and `rules` subfolders, and that collected logs are in `C:\Cases\evtx`. Replace the paths with your own.
+Chainsaw is installed on WIN-HUNT. If you collected logs on LINUX-HUNT, copy them to WIN-HUNT first. Run Chainsaw from its folder. The examples assume that folder holds `sigma`, `mappings`, and `rules` subfolders, and that collected logs are in `C:\Cases\PC01\Logs`. Replace the paths with your own.
 
 ## Quick reference
 
@@ -22,12 +22,12 @@ Run Chainsaw from its folder. The examples assume that folder holds `sigma`, `ma
 ## Hunt with Sigma rules
 
 ```powershell
-.\chainsaw.exe hunt C:\Cases\evtx -s .\sigma\ --mapping .\mappings\sigma-event-logs-all.yml -r .\rules\
+.\chainsaw.exe hunt C:\Cases\PC01\Logs -s .\sigma\ --mapping .\mappings\sigma-event-logs-all.yml -r .\rules\
 ```
 
 - `.\chainsaw.exe`: run Chainsaw from the current folder.
 - `hunt`: run detection rules against the logs.
-- `C:\Cases\evtx`: the folder of `.evtx` files to check.
+- `C:\Cases\PC01\Logs`: the folder of `.evtx` files to check.
 - `-s .\sigma\`: the folder of Sigma rules.
 - `--mapping .\mappings\sigma-event-logs-all.yml`: the file that tells Chainsaw how Sigma rule fields match Windows event fields.
 - `-r .\rules\`: also run Chainsaw's own rules from this folder.
@@ -35,47 +35,46 @@ Run Chainsaw from its folder. The examples assume that folder holds `sigma`, `ma
 Chainsaw prints the matching events in tables, with the time, the computer, and the event details. Save the results as CSV files in a folder instead:
 
 ```powershell
-.\chainsaw.exe hunt C:\Cases\evtx -s .\sigma\ --mapping .\mappings\sigma-event-logs-all.yml -r .\rules\ --csv -o .\results
+.\chainsaw.exe hunt C:\Cases\PC01\Logs -s .\sigma\ --mapping .\mappings\sigma-event-logs-all.yml -r .\rules\ --csv -o C:\Cases\PC01\chainsaw
 ```
 
 - `--csv`: write the results as CSV files, one per kind of detection.
-- `-o .\results`: the folder to save them in.
+- `-o C:\Cases\PC01\chainsaw`: the folder to save them in.
 
 Start with the highest-level detections. Each one is a lead to check in the original event, not proof of an attack.
 
 ## Search for a word
 
 ```powershell
-.\chainsaw.exe search -i mimikatz C:\Cases\evtx
+.\chainsaw.exe search -i mimikatz C:\Cases\PC01\Logs
 ```
 
 - `search`: find events that contain a word.
 - `-i`: ignore upper and lower case.
 - `mimikatz`: the word to find, here a well-known password-stealing tool.
-- `C:\Cases\evtx`: the folder of logs to search.
+- `C:\Cases\PC01\Logs`: the folder of logs to search.
 
 ## Search for an event ID
 
 Find PowerShell script blocks (event 4104) and save them as JSON:
 
 ```powershell
-.\chainsaw.exe search -t 'Event.System.EventID: =4104' C:\Cases\evtx --json -o .\4104.json
+.\chainsaw.exe search -t 'Event.System.EventID: =4104' C:\Cases\PC01\Logs --json -o C:\Cases\PC01\4104.json
 ```
 
 - `-t 'Event.System.EventID: =4104'`: find events whose event ID field equals 4104.
 - `--json`: write the results as JSON.
-- `-o .\4104.json`: save them to this file.
+- `-o C:\Cases\PC01\4104.json`: save them to this file.
 
 Find failed sign-ins (event 4625) in a time window:
 
 ```powershell
-.\chainsaw.exe search -t 'Event.System.EventID: =4625' C:\Cases\evtx --from 2026-12-01T08:00:00 --to 2026-12-01T12:00:00
+.\chainsaw.exe search -t 'Event.System.EventID: =4625' C:\Cases\PC01\Logs --from 2026-12-01T08:00:00 --to 2026-12-01T12:00:00
 ```
 
 - `-t 'Event.System.EventID: =4625'`: find failed sign-ins.
 - `--from 2026-12-01T08:00:00`: only events at or after this time.
 - `--to 2026-12-01T12:00:00`: only events at or before this time.
-
 
 See [PowerShell](powershell.qmd#event-logs) for a list of common event IDs.
 

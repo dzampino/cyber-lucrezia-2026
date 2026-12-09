@@ -49,21 +49,21 @@ sudo find /tmp /var/tmp /dev/shm -type f -mtime -7
 ## Hash every file in a folder
 
 ```powershell
-Get-ChildItem C:\Evidence\Suspect -File | Get-FileHash | Select-Object Hash, Path
+Get-ChildItem C:\Cases\PC01\Suspect -File | Get-FileHash | Select-Object Hash, Path
 ```
 
-- `Get-ChildItem C:\Evidence\Suspect -File`: list the files in the folder.
+- `Get-ChildItem C:\Cases\PC01\Suspect -File`: list the files in the folder.
 - `| Get-FileHash`: work out each file's SHA-256 hash, a fingerprint that changes if the file changes.
 - `| Select-Object Hash, Path`: show the hash and the file.
 
 **Linux:**
 
 ```bash
-sha256sum /cases/suspect/*
+sha256sum /cases/pc01/suspect/*
 ```
 
 - `sha256sum`: work out each file's SHA-256 hash.
-- `/cases/suspect/*`: every file in the folder. Change the path.
+- `/cases/pc01/suspect/*`: every file in the folder. Change the path.
 
 Search for the hash in your threat intelligence sources instead of uploading the file.
 

@@ -31,7 +31,7 @@ See [Events to look for](../event-logs/events-to-look-for.qmd) for what each eve
 - Open a terminal. Commands that start with `sudo` run as administrator (root) and ask for your password.
 - The commands work on Ubuntu and Red Hat-based systems unless the recipe says otherwise.
 - The authentication log is `/var/log/auth.log` on Ubuntu and `/var/log/secure` on Red Hat-based systems.
-- To save results, add `> /cases/results.txt` to the end of a command. `>` sends the output to a file instead of the screen.
+- To save results, add `> /cases/pc01/results.txt` to the end of a command. `>` sends the output to a file instead of the screen.
 - To page through long output, add `| less` to the end. Press **Space** for the next page and **q** to quit.
 
 ### Pipes

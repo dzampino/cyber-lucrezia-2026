@@ -1,6 +1,6 @@
 # KAPE
 
-KAPE (Kroll Artifact Parser and Extractor) copies the most useful forensic files from a Windows computer in a few minutes. These files include event logs, registry hives, and evidence of program execution. KAPE can also run programs, called modules, on the computer or on the copied files. Use it to make a triage image: a small, fast collection you can examine instead of a full disk image. Then use KAPE modules on your analysis VM to turn the copied files into CSV files you can read.
+KAPE (Kroll Artifact Parser and Extractor) copies the most useful forensic files from a Windows computer in a few minutes. These files include event logs, registry hives, and evidence of program execution. KAPE can also run programs, called modules, on the computer or on the copied files. Use it to make a triage image: a small, fast collection you can examine instead of a full disk image. Then use KAPE modules on WIN-HUNT to turn the copied files into CSV files you can read.
 
 KAPE has a command-line program (`kape.exe`) and a graphical program (`gkape.exe`) in the same folder. Both need administrator rights.
 
@@ -14,11 +14,11 @@ KAPE has a command-line program (`kape.exe`) and a graphical program (`gkape.exe
 
 The two targets overlap. KAPE copies each file only once.
 
-On the triaged computer, run only modules that need the live system, such as `SysInternals_Autoruns`. Run modules that parse files, such as `!EZParser`, later on the analysis VM, against the triage image. Parsing on the triaged computer is slow, writes more to it, and changes evidence you may still need.
+On the triaged computer, run only modules that need the live system, such as `SysInternals_Autoruns`. Run modules that parse files, such as `!EZParser`, later on WIN-HUNT, against the triage image. Parsing on the triaged computer is slow, writes more to it, and changes evidence you may still need.
 
 ## Before you start
 
-- **In this exercise:** there are no USB drives. Normally you save evidence to a USB drive or network share. For the exercise, save it to `C:\Evidence` on the computer you are examining, then [copy it to the Hunt VM](../runbooks/remote-drive.qmd#copy-evidence-to-the-hunt-vm). Writing to the computer's own disk can overwrite deleted evidence, so this is not a best practice, but it is necessary here. Copy the KAPE folder to the computer the same way.
+- **In this exercise:** there are no USB drives. Normally you save evidence to a USB drive or network share. For the exercise, save it to `C:\Evidence` on the computer you are examining, then [copy it to WIN-HUNT or LINUX-HUNT](../runbooks/remote-drive.qmd#copy-evidence-to-win-hunt-or-linux-hunt). Writing to the computer's own disk can overwrite deleted evidence, so this is not a best practice, but it is necessary here. Copy the KAPE folder to the computer the same way.
 - Make sure the destination has enough free space. A triage collection is usually a few gigabytes, but can be much larger on busy servers.
 - Write down the computer name, the time, and who is collecting.
 
@@ -61,11 +61,11 @@ Replace `PC01` with the computer name. Remove `--vhdx PC01` to keep the copied f
 
 ## Process the triage image with modules
 
-Do this on the analysis VM, not on the triaged computer. The `!EZParser` module runs [Eric Zimmerman Tools](eric-zimmerman.qmd) on every file in the triage image: event logs, registry hives, the `$MFT`, prefetch files, LNK files, jump lists, and more. You get CSV files you can open in Timeline Explorer.
+Do this on WIN-HUNT, not on the triaged computer. The `!EZParser` module runs [Eric Zimmerman Tools](eric-zimmerman.qmd) on every file in the triage image: event logs, registry hives, the `$MFT`, prefetch files, LNK files, jump lists, and more. You get CSV files you can open in Timeline Explorer.
 
 ### 1. Open the triage image
 
-1. [Copy the triage image to the Hunt VM](../runbooks/remote-drive.qmd#copy-evidence-to-the-hunt-vm). Hash the copy and check that it matches the hash you recorded.
+1. [Copy the triage image to WIN-HUNT](../runbooks/remote-drive.qmd#copy-evidence-to-win-hunt-or-linux-hunt). Hash the copy and check that it matches the hash you recorded.
 2. If you collected a VHDX file, attach it read-only. Open PowerShell with **Run as administrator**:
 
    ```powershell
@@ -84,7 +84,7 @@ Do this on the analysis VM, not on the triaged computer. The `!EZParser` module 
 2. Clear **Use Target options**. You are not collecting anything this time.
 3. Select **Use Module options**.
 4. Set **Module source** to the mounted drive, such as `F:\`, or to the `Targets` folder of a plain collection.
-5. Set **Module destination** to an empty folder on the analysis VM, such as `C:\Cases\PC01\Modules`. Do not save into the triage image.
+5. Set **Module destination** to an empty folder on WIN-HUNT, such as `C:\Cases\PC01\Modules`. Do not save into the triage image.
 6. In the **Modules** list, select `!EZParser`. Type in the filter row at the top of the list to find it.
 7. Set **Export format** to `csv`.
 8. Leave **Flush** cleared. It deletes everything in the destination folder first.
@@ -116,12 +116,11 @@ Dismount-DiskImage -ImagePath C:\Cases\PC01\PC01.vhdx
 
 - `Dismount-DiskImage -ImagePath ...`: detach the image file.
 
-
 ## What to look for in the results
 
 - **Targets folder:** the copied files, arranged in the same folder structure as on the computer (for example, `C\Windows\System32\winevt\Logs`). Examine them with [Eric Zimmerman Tools](eric-zimmerman.qmd), [Chainsaw](chainsaw.qmd), or [Plaso](plaso.qmd).
 - **Copy and skip logs:** log files in the destination folder that list every file KAPE copied, with hashes, and every file it skipped. Check them for errors, such as locked files that were not copied.
-- **Modules folder from the analysis VM:** start with `EventLogs` for sign-ins, new services, and PowerShell activity, then `ProgramExecution` for programs that ran, and `FileSystem` for files created around the time of the incident.
+- **Modules folder from WIN-HUNT:** start with `EventLogs` for sign-ins, new services, and PowerShell activity, then `ProgramExecution` for programs that ran, and `FileSystem` for files created around the time of the incident.
 - **Modules folder from the collection:** `autoruns.csv` in the `LiveResponse` folder. Open it in Timeline Explorer or Excel. Review entries with no verified signer, files in user or temporary folders, and scheduled tasks or services you do not recognize.
 
 ## Tips and limitations

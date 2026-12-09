@@ -58,7 +58,7 @@ net use \\pc01.corp.example.com\C$ /delete
 
 ## From Linux: mount a share
 
-Use this from a Linux analysis computer, such as SIFT, Kali, or Ubuntu. Mounting makes a Windows share appear as a folder on the Linux computer. The `cifs-utils` package must be installed.
+Use this from LINUX-HUNT or another Linux computer. Mounting makes a Windows share appear as a folder on the Linux computer. The `cifs-utils` package must be installed.
 
 1. Make an empty folder to mount the share on:
 
@@ -102,7 +102,6 @@ Use this from a Linux analysis computer, such as SIFT, Kali, or Ubuntu. Mounting
 
    - `umount`: detach the share from the folder. Note the spelling: `umount`, not `unmount`.
 
-
 Keep the single quotes around the share path; without them, the shell can treat `$` as the start of a variable. The `ro` option mounts the share read-only, so you cannot change evidence by mistake. To copy files onto the share, remove `ro,` from the options.
 
 Any shared folder works the same way, such as `'//fileserver/Evidence'`.
@@ -113,9 +112,9 @@ If the mount fails:
 - **Host is down** or **No route to host:** check the name or IP address and that port 445 is open.
 - **wrong fs type** or **bad option:** the `cifs-utils` package may not be installed. Ask your team lead.
 
-## Copy evidence to the Hunt VM
+## Copy evidence to WIN-HUNT or LINUX-HUNT
 
-**In this exercise:** there are no USB drives. Normally you save evidence to a USB drive or network share. For the exercise, save it to `C:\Evidence` on the computer you are examining, then copy it to the Hunt VM as shown here. Writing to the computer's own disk can overwrite deleted evidence, so this is not a best practice, but it is necessary here.
+**In this exercise:** there are no USB drives. Normally you save evidence to a USB drive or network share. For the exercise, save it to `C:\Evidence` on the computer you are examining, then copy it to WIN-HUNT or LINUX-HUNT as shown here. Writing to the computer's own disk can overwrite deleted evidence, so this is not a best practice, but it is necessary here.
 
 Make the folder on the computer first, over the share:
 
@@ -123,9 +122,9 @@ Make the folder on the computer first, over the share:
 mkdir \\pc01.corp.example.com\C$\Evidence
 ```
 
-The simplest way to copy is File Explorer on the Hunt VM: open `\\pc01.corp.example.com\C$\Evidence` and copy the files to a case folder, such as `C:\Cases\PC01`.
+The simplest way to copy is File Explorer on WIN-HUNT: open `\\pc01.corp.example.com\C$\Evidence` and copy the files to a case folder, such as `C:\Cases\PC01`.
 
-Or use the command line on the Hunt VM. Connect with `net use` first, as shown above:
+Or use the command line on WIN-HUNT. Connect with `net use` first, as shown above:
 
 ```cmd
 robocopy \\pc01.corp.example.com\C$\Evidence C:\Cases\PC01 /E
@@ -133,10 +132,10 @@ robocopy \\pc01.corp.example.com\C$\Evidence C:\Cases\PC01 /E
 
 - `robocopy`: copy files.
 - `\\pc01.corp.example.com\C$\Evidence`: the evidence folder on the computer you examined.
-- `C:\Cases\PC01`: the case folder on the Hunt VM. It is created if it does not exist.
+- `C:\Cases\PC01`: the case folder on WIN-HUNT. It is created if it does not exist.
 - `/E`: also copy the folders inside it.
 
-From a Linux Hunt VM, [mount the share](#from-linux-mount-a-share), then copy the folder:
+From LINUX-HUNT, [mount the share](#from-linux-mount-a-share), then copy the folder:
 
 ```bash
 cp -r /mnt/pc01/Evidence /cases/pc01
@@ -152,7 +151,7 @@ To run a tool such as KAPE or Magnet RAM Capture on the computer, copy it there 
 robocopy C:\Tools\KAPE \\pc01.corp.example.com\C$\Tools\KAPE /E
 ```
 
-- `C:\Tools\KAPE`: the tool's folder on the Hunt VM. Change it to where the tool is.
+- `C:\Tools\KAPE`: the tool's folder on WIN-HUNT. Change it to where the tool is.
 - `\\pc01.corp.example.com\C$\Tools\KAPE`: where to put it on the computer.
 
 Record in your activity log which files you copied to the computer and where.

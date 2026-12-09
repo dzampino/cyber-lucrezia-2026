@@ -1,8 +1,8 @@
 # Collect and read an Outlook mailbox
 
-Outlook keeps a copy of each user's mailbox in an `.ost` file on their computer. It holds email, attachments, calendar items, and contacts, including messages the user may have deleted from the server. Use this runbook to collect the file with [Velociraptor](../tools/velociraptor.qmd) and read it on SIFT, for example to find a phishing email and its attachment.
+Outlook keeps a copy of each user's mailbox in an `.ost` file on their computer. It holds email, attachments, calendar items, and contacts, including messages the user may have deleted from the server. Use this runbook to collect the file with [Velociraptor](../tools/velociraptor.qmd) and read it on LINUX-HUNT, for example to find a phishing email and its attachment.
 
-Mailboxes hold personal data. Collect only the mailboxes you are authorized to examine, and keep the copies on the analysis VM.
+Mailboxes hold personal data. Collect only the mailboxes you are authorized to examine, and keep the copies on LINUX-HUNT.
 
 ## 1. Collect the .ost file with Velociraptor
 
@@ -20,11 +20,11 @@ The file is in `C:\Users\<user>\AppData\Local\Microsoft\Outlook\`. Outlook keeps
 6. Select **Launch** and wait until the collection is finished. The **Results** tab lists each file found, with its size and hash.
 7. On the **Overview** tab, select **Prepare Download**, then the link under **Available Downloads**, to download the zip file.
 
-Use the browser on SIFT so the zip file is saved there. Otherwise, copy it to SIFT.
+Use the browser on LINUX-HUNT so the zip file is saved there. Otherwise, copy it to LINUX-HUNT.
 
 To look around first, or to collect one file by hand, browse to the `Outlook` folder in Velociraptor's file browser instead and download the `.ost` file from there. See [Browse a computer's files](../tools/velociraptor.qmd#browse-a-computers-files). The steps below then start with the `.ost` file instead of a zip file.
 
-## 2. Unpack it on SIFT
+## 2. Unpack it on LINUX-HUNT
 
 Open a terminal in the folder that holds the zip file:
 
@@ -40,7 +40,7 @@ Hash the file with `sha256sum` and check that it matches the hash on the **Resul
 
 ## 3. Read the mailbox
 
-Check that SIFT can read the file:
+Check that the tools can read the file:
 
 ```bash
 pffinfo jsmith.ost
@@ -73,7 +73,7 @@ grep -ril "invoice overdue" jsmith.export
 - `grep -ril`: search every file in the folder (`-r`), ignoring upper and lower case (`-i`), and show only the names of matching files (`-l`).
 - `"invoice overdue"`: the text to find.
 
-For each message, check the sender, the time, the **Received** lines in the headers, and any links. Do not open attachments outside the analysis VM.
+For each message, check the sender, the time, the **Received** lines in the headers, and any links. Do not open attachments outside LINUX-HUNT.
 
 ## Tips and limitations
 

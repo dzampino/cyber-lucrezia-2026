@@ -184,7 +184,6 @@ Get-Item .\suspect.exe -Stream *
 - `Get-Item .\suspect.exe`: get the file.
 - `-Stream *`: list all of its data streams, including hidden ones. `:$DATA` is the normal file content.
 
-
 ## Decode an encoded command
 
 Attackers often run `powershell -EncodedCommand <text>`. The text is Base64 of UTF-16 text. Decode it without running it:
@@ -213,7 +212,7 @@ echo 'dwBoAG8AYQBtAGkA' | base64 -d | iconv -f UTF-16LE -t UTF-8
 ## Tips
 
 - `Get-WinEvent` can be slow on large logs. Always filter with `-FilterHashtable`.
-- Times are shown in the analysis computer's time zone. Use `.ToUniversalTime()` on a time to convert it, such as `(Get-Date).ToUniversalTime()`.
+- Times are shown in the time zone of the computer that runs the command. Use `.ToUniversalTime()` on a time to convert it, such as `(Get-Date).ToUniversalTime()`.
 - Run commands on a copy of evidence, not the original, when you can.
 
 Tested in Windows PowerShell 5.1 and PowerShell 7.6.10 on Windows 11 on December 6, 2026. Reading the Security log was not tested because it needs an administrator window.

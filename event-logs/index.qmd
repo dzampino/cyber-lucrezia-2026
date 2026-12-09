@@ -90,7 +90,6 @@ auditpol /get /category:*
 - `/get`: show the settings.
 - `/category:*`: for every category. `*` means all.
 
-
 Run it as administrator. A setting of `No Auditing` means those events are not recorded.
 
 ## Next

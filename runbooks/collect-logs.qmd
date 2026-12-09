@@ -2,7 +2,7 @@
 
 Event logs overwrite their oldest events when they fill up, and attackers sometimes clear them. Copy them early, then examine the copies with [Chainsaw](../tools/chainsaw.qmd), [Eric Zimmerman Tools](../tools/eric-zimmerman.qmd), or `Get-WinEvent`.
 
-Open PowerShell or Command Prompt with **Run as administrator**. To copy a Windows computer's logs from a Linux analysis computer, such as SIFT or Kali, see [From a Linux analysis computer](#from-a-linux-analysis-computer). For a Linux computer's own logs, see [Collect Linux logs](#collect-linux-logs).
+Open PowerShell or Command Prompt with **Run as administrator**. To copy a Windows computer's logs from LINUX-HUNT, see [From LINUX-HUNT](#from-linux-hunt). For a Linux computer's own logs, see [Collect Linux logs](#collect-linux-logs).
 
 ## 1. Make an evidence folder
 
@@ -14,7 +14,7 @@ New-Item -ItemType Directory C:\Evidence
 - `-ItemType Directory`: make it a folder.
 - `C:\Evidence`: the folder to create.
 
-**In this exercise:** there are no USB drives. Normally you save evidence to a USB drive or network share. For the exercise, save it to `C:\Evidence` on the computer you are examining, then [copy it to the Hunt VM](remote-drive.qmd#copy-evidence-to-the-hunt-vm). Writing to the computer's own disk can overwrite deleted evidence, so this is not a best practice, but it is necessary here.
+**In this exercise:** there are no USB drives. Normally you save evidence to a USB drive or network share. For the exercise, save it to `C:\Evidence` on the computer you are examining, then [copy it to WIN-HUNT or LINUX-HUNT](remote-drive.qmd#copy-evidence-to-win-hunt-or-linux-hunt). Writing to the computer's own disk can overwrite deleted evidence, so this is not a best practice, but it is necessary here.
 
 ## 2. Export the main logs
 
@@ -80,7 +80,7 @@ Get-WinEvent -Path C:\Evidence\Security.evtx -Oldest -MaxEvents 1 | Select-Objec
 - `-MaxEvents 1`: read only one event.
 - `| Select-Object TimeCreated`: show only its time.
 
-## From a Linux analysis computer
+## From LINUX-HUNT
 
 [Mount the computer's `C$` share](remote-drive.qmd#from-linux-mount-a-share), then copy its event logs:
 
@@ -103,7 +103,7 @@ sha256sum /cases/pc01/logs/* > /cases/pc01/hashes.txt
 - `sha256sum`: work out each file's SHA-256 hash.
 - `> /cases/pc01/hashes.txt`: save the output to a file.
 
-Search the copies with [Chainsaw](../tools/chainsaw.qmd).
+To search them with [Chainsaw](../tools/chainsaw.qmd), copy them to WIN-HUNT. On LINUX-HUNT, parse them with EvtxECmd; see [Eric Zimmerman Tools](../tools/eric-zimmerman.qmd#run-the-tools-on-linux-hunt).
 
 ## Collect Linux logs
 
@@ -128,7 +128,7 @@ sha256sum ~/pc01-logs.tar.gz
 
 - `sha256sum`: work out the file's SHA-256 hash.
 
-Copy the archive to the Hunt VM over SSH. Run this on the Hunt VM; it works in PowerShell, Command Prompt, and Linux:
+Copy the archive to WIN-HUNT or LINUX-HUNT over SSH. Run this on the hunt VM; it works in PowerShell, Command Prompt, and Linux:
 
 ```powershell
 scp analyst@pc01.corp.example.com:pc01-logs.tar.gz .
@@ -138,12 +138,12 @@ scp analyst@pc01.corp.example.com:pc01-logs.tar.gz .
 - `analyst@pc01.corp.example.com:pc01-logs.tar.gz`: the account, the computer, and the file in that account's home folder.
 - `.`: save it in the current folder.
 
-Hash the copy and check that it matches. On the Hunt VM, unpack it with `tar -xzf pc01-logs.tar.gz`, where `-x` means extract.
+Hash the copy and check that it matches. Unpack it with `tar -xzf pc01-logs.tar.gz`, where `-x` means extract.
 
 ## Tips
 
 - Exporting a log does not change or clear it.
-- Logs from other computers can be read over the network with `wevtutil epl Security C:\Evidence\PC01-Security.evtx /r:PC01`, if remote event log management is allowed. `/r:PC01` names the remote computer.
+- Logs from other computers can be read over the network with `wevtutil epl Security C:\Cases\PC01\Security.evtx /r:PC01`, if remote event log management is allowed. `/r:PC01` names the remote computer.
 - Some events are recorded only when the matching audit setting is on. See [Reading Windows event logs](../event-logs/index.qmd).
 
 ## References

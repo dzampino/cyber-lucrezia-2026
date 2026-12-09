@@ -7,11 +7,11 @@ MemProcFS opens a memory capture as a drive of ordinary files and folders. Brows
 Run this in its own PowerShell window from the MemProcFS folder, and leave it running:
 
 ```powershell
-.\memprocfs.exe -device C:\Cases\memory.raw -forensic 1
+.\memprocfs.exe -device C:\Cases\PC01\PC01-memory.raw -forensic 1
 ```
 
 - `.\memprocfs.exe`: run MemProcFS from the current folder. `.\` means "this folder".
-- `-device C:\Cases\memory.raw`: the memory capture to open.
+- `-device C:\Cases\PC01\PC01-memory.raw`: the memory capture to open.
 - `-forensic 1`: also build CSV files and timelines, which take a few minutes.
 
 The capture appears as drive `M:`.
@@ -57,7 +57,6 @@ Get-Content M:\pid\1234\time-create.txt
 - `Get-Content M:\pid\1234\...`: show a file from the folder of process 1234.
 - `win-cmdline.txt`, `win-path.txt`, `time-create.txt`: the command line, the program file, and the start time.
 
-
 ## Use the forensic CSV files
 
 When forensic processing finishes, open these files from `M:\forensic\csv\` in Timeline Explorer:
@@ -72,7 +71,7 @@ When forensic processing finishes, open these files from `M:\forensic\csv\` in T
 
 ## Tips
 
-- Work on a copy of the capture, and keep it on the analysis VM.
+- Work on a copy of the capture, and keep it on WIN-HUNT.
 - A capture shows memory at one moment. Processes that had already ended may be missing or incomplete.
 - `M:\forensic` stays empty until forensic processing finishes.
 

@@ -2,7 +2,7 @@
 
 Exchange Server 2013 stores the organization's email. During an incident you can search every mailbox for a phishing message, a suspicious sender, or an attachment name, and copy what you find into one mailbox where you can read it safely.
 
-This page sets that up from the Windows hunt box, which is not joined to the domain:
+This page sets that up from WIN-HUNT, which is not joined to the domain:
 
 1. Create a hunt mailbox to receive copies of the messages you find.
 2. Open the hunt mailbox in Outlook.
@@ -43,7 +43,7 @@ New-ManagementRoleAssignment -Role "Mailbox Search" -User analyst
 
 Close and reopen your PowerShell session after the role is assigned. Until then, `Search-Mailbox` is not available.
 
-The hunt box must use the domain's DNS servers so it can find `mail.corp.example.com`.
+WIN-HUNT must use the domain's DNS servers so it can find `mail.corp.example.com`.
 
 ## 1. Create the hunt mailbox
 
@@ -92,7 +92,7 @@ The mailbox appears in your Outlook folder list after Outlook restarts. Get appr
 6. Select **Finish**. Under **When starting Microsoft Outlook**, select **Prompt for a profile to be used**, then **OK**.
 7. Open Outlook and choose the **Hunt** profile.
 
-If Outlook cannot find the server, check that the hunt box uses the domain's DNS servers. If Outlook shows a certificate warning, check with your team lead before you continue.
+If Outlook cannot find the server, check that WIN-HUNT uses the domain's DNS servers. If Outlook shows a certificate warning, check with your team lead before you continue.
 
 You can also read the hunt mailbox in a browser at `https://mail.corp.example.com/owa`. Sign in as `CORP\hunt`.
 
@@ -100,7 +100,7 @@ Treat every copied message as dangerous. Do not open attachments or select links
 
 ## 3. Connect PowerShell to Exchange
 
-The hunt box does not have the Exchange tools installed. Instead, you open a remote session to the Exchange server and import its commands. Use Windows PowerShell 5.1 for these steps.
+WIN-HUNT does not have the Exchange tools installed. Instead, you open a remote session to the Exchange server and import its commands. Use Windows PowerShell 5.1 for these steps.
 
 Allow PowerShell to load the imported commands. Run this once, in PowerShell opened with **Run as administrator**:
 
@@ -147,7 +147,7 @@ If the connection fails:
 
 - Use the server's full name, not its IP address. Kerberos needs the name.
 - Enter the account as `CORP\analyst`, with the domain.
-- Check that the hunt box uses the domain's DNS servers and can reach the server on port 80.
+- Check that WIN-HUNT uses the domain's DNS servers and can reach the server on port 80.
 - Ask an Exchange administrator to check that your account is allowed to use remote PowerShell.
 
 ## 4. Search and copy mail
@@ -303,7 +303,6 @@ Get-MailboxPermission -Identity jdoe | Where-Object IsInherited -eq $false
 
 - `Get-MailboxPermission -Identity jdoe`: list who has rights to this mailbox.
 - `| Where-Object IsInherited -eq $false`: keep only rights given directly to the mailbox, not the defaults it inherits.
-
 
 ## What to look for in the results
 

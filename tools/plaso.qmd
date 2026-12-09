@@ -19,12 +19,12 @@ Run each command from this folder, starting with `python`, which runs the script
 **Linux:** where Plaso is installed as a package, run the scripts by name from any folder, without `python`, such as `log2timeline.py` and `psort.py`. Older versions, such as the Ubuntu 22.04 package, take the storage file without `--storage-file`:
 
 ```bash
-log2timeline.py /cases/PC01/case.plaso /cases/PC01/Targets
+log2timeline.py /cases/pc01/case.plaso /cases/pc01/Targets
 ```
 
 - `log2timeline.py`: read the evidence.
-- `/cases/PC01/case.plaso`: the storage file to create.
-- `/cases/PC01/Targets`: the evidence to read.
+- `/cases/pc01/case.plaso`: the storage file to create.
+- `/cases/pc01/Targets`: the evidence to read.
 
 Run `log2timeline.py -h` to see which form your version uses. `pinfo.py` and `psort.py` work as shown below.
 
@@ -82,7 +82,6 @@ python psort.py -o dynamic -w C:\Cases\PC01\window.csv C:\Cases\PC01\case.plaso 
 ```
 
 - `"date > '...' and date < '...'"`: a filter: keep only events after the first time and before the second. Times are in UTC. Put the whole filter in double quotes and each time in single quotes.
-
 
 Open the CSV in Timeline Explorer. Key columns:
 
