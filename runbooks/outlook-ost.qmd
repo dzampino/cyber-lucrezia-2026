@@ -22,6 +22,8 @@ The file is in `C:\Users\<user>\AppData\Local\Microsoft\Outlook\`. Outlook keeps
 
 Use the browser on SIFT so the zip file is saved there. Otherwise, copy it to SIFT.
 
+To look around first, or to collect one file by hand, browse to the `Outlook` folder in Velociraptor's file browser instead and download the `.ost` file from there. See [Browse a computer's files](../tools/velociraptor.qmd#browse-a-computers-files). The steps below then start with the `.ost` file instead of a zip file.
+
 ## 2. Unpack it on SIFT
 
 Open a terminal in the folder that holds the zip file:
