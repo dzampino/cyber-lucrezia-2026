@@ -15,7 +15,8 @@ A runbook is a short checklist for a common incident response task. Follow the s
 
 - Make sure you are authorized to examine the computers and networks involved.
 - Keep an activity log: the time (with time zone), the computer, what you ran, and what you saw.
-- Work on copies of evidence when you can. Save output to a separate folder, such as `C:\Evidence`, or to a USB drive.
+- Work on copies of evidence when you can.
+- **In this exercise:** there are no USB drives. Normally you save evidence to a USB drive or network share. For the exercise, save it to `C:\Evidence` on the computer you are examining, then [copy it to the Hunt VM](remote-drive.qmd#copy-evidence-to-the-hunt-vm). Writing to the computer's own disk can overwrite deleted evidence, so this is not a best practice, but it is necessary here.
 - Tell your team lead before you take an action that changes a computer, such as disabling an account or disconnecting a network cable.
 - Collect volatile data first. Memory, running processes, and network connections disappear when a computer restarts.
 

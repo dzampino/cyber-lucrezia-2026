@@ -47,10 +47,12 @@ Use an offline collector when a computer has no Velociraptor client or cannot re
 
 ### Run the collector
 
-1. Copy the collector program to a USB drive with enough free space.
-2. On the computer you are collecting from, open Command Prompt with **Run as administrator** and change to the USB drive.
+**In this exercise:** there are no USB drives. Normally you save evidence to a USB drive or network share. For the exercise, save it to `C:\Evidence` on the computer you are examining, then [copy it to the Hunt VM](../runbooks/remote-drive.qmd#copy-evidence-to-the-hunt-vm). Writing to the computer's own disk can overwrite deleted evidence, so this is not a best practice, but it is necessary here.
+
+1. [Copy the collector program to the computer](../runbooks/remote-drive.qmd#copy-evidence-to-the-hunt-vm), into `C:\Evidence`.
+2. On the computer you are collecting from, open Command Prompt with **Run as administrator** and change to that folder with `cd C:\Evidence`.
 3. Type the collector program's file name and press **Enter**. Do not add any arguments; with arguments, it runs as a normal Velociraptor program instead of collecting.
-4. Wait for it to finish. It writes a `Collection-...zip` file and a log file with the same name to the folder it ran from.
+4. Wait for it to finish. It writes a `Collection-...zip` file and a log file with the same name to the folder it ran from. Copy both files to the Hunt VM.
 
 To review the results in the web interface, collect the `Server.Utils.ImportCollection` server artifact and point it at the zip file on the server.
 

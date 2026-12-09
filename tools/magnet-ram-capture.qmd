@@ -22,19 +22,18 @@ Capture memory only on computers you are authorized to examine. A memory file ca
 
 ## Before you start
 
-- Use a USB drive or network share with free space larger than the computer's RAM. To see how much RAM the computer has, open **Task Manager**, select **Performance**, then **Memory**.
-- Copy `MRCv120.exe` to the USB drive and run it from there. Do not copy files to the computer you are investigating.
+- **In this exercise:** there are no USB drives. Normally you save evidence to a USB drive or network share. For the exercise, save it to `C:\Evidence` on the computer you are examining, then [copy it to the Hunt VM](../runbooks/remote-drive.qmd#copy-evidence-to-the-hunt-vm). Writing to the computer's own disk can overwrite deleted evidence, so this is not a best practice, but it is necessary here. Make the folder first with `mkdir C:\Evidence`. The `C:` drive needs free space larger than the computer's RAM. To see how much RAM the computer has, open **Task Manager**, select **Performance**, then **Memory**.
+- [Copy `MRCv120.exe` to the computer](../runbooks/remote-drive.qmd#copy-evidence-to-the-hunt-vm), such as to `C:\Tools`, and run it from there.
 - Use an account with administrator rights on the computer. The program asks for them when it starts.
 
 ## Capture memory
 
-1. Plug in the USB drive.
-2. Open the USB drive in File Explorer and double-click `MRCv120.exe`. When Windows asks whether to allow the app to make changes, select **Yes**.
-3. The first time it runs, read the license and select **I Accept**.
-4. Select **Browse...** In **Save RAM capture to...**, choose the USB drive, enter a file name such as `PC01-memory.raw`, and select **Save**. Include the computer name in the file name.
-5. Leave **Segment size:** on **Don't Split**. Choose a split size only if the USB drive uses FAT32 and the computer has more than 4 GB of RAM; FAT32 cannot hold files larger than 4 GB. The program warns you if this applies.
-6. Select **Start**. A progress bar shows how much memory has been saved.
-7. Wait until the program reports **RAM successfully saved to** and the file path. Large amounts of RAM can take several minutes.
+1. Open the folder that holds `MRCv120.exe` in File Explorer and double-click `MRCv120.exe`. When Windows asks whether to allow the app to make changes, select **Yes**.
+2. The first time it runs, read the license and select **I Accept**.
+3. Select **Browse...** In **Save RAM capture to...**, choose `C:\Evidence`, enter a file name such as `PC01-memory.raw`, and select **Save**. Include the computer name in the file name.
+4. Leave **Segment size:** on **Don't Split**.
+5. Select **Start**. A progress bar shows how much memory has been saved.
+6. Wait until the program reports **RAM successfully saved to** and the file path. Large amounts of RAM can take several minutes.
 
 The result is one `.raw` file about the size of the installed RAM.
 
@@ -42,15 +41,15 @@ To stop a capture, select **Cancel** and confirm. A cancelled capture is incompl
 
 ## Capture from the command line
 
-Use the command line to capture without selecting anything in the window. Open Command Prompt with **Run as administrator**, change to the USB drive, and run:
+Use the command line to capture without selecting anything in the window. Open Command Prompt with **Run as administrator**, change to the folder that holds `MRCv120.exe`, and run:
 
 ```cmd
-MRCv120.exe /accepteula /go E:\PC01-memory.raw
+MRCv120.exe /accepteula /go C:\Evidence\PC01-memory.raw
 ```
 
 - `MRCv120.exe`: Magnet RAM Capture.
 - `/accepteula`: accept the license without showing the license window.
-- `/go E:\PC01-memory.raw`: start the capture at once and save it to this file.
+- `/go C:\Evidence\PC01-memory.raw`: start the capture at once and save it to this file.
 
 The program opens, starts the capture at once, and shows the progress bar. Without a file name, it saves `MagnetRAMCapture - <date> <time>.raw` in the current folder. Put quotes around a path that contains spaces.
 
@@ -59,13 +58,13 @@ The program opens, starts the capture at once, and shows the progress bar. Witho
 Record the file's hash right after the capture, and again after each copy. Matching hashes show the copy is identical.
 
 ```powershell
-Get-FileHash E:\PC01-memory.raw
+Get-FileHash C:\Evidence\PC01-memory.raw
 ```
 
 - `Get-FileHash`: work out the file's SHA-256 hash.
 
 
-Write the hash, the time, and the computer name in your notes.
+Write the hash, the time, and the computer name in your notes. Then [copy the file to the Hunt VM](../runbooks/remote-drive.qmd#copy-evidence-to-the-hunt-vm), hash the copy, and check that the hashes match.
 
 ## What to look for in the results
 
@@ -75,7 +74,7 @@ Write the hash, the time, and the computer name in your notes.
 ## Tips and limitations
 
 - Running any tool changes memory a little. Note what you ran and when.
-- The program writes a small file, `EULAaccepted.dat`, next to itself when you accept the license. Running it from the USB drive keeps that file off the computer you are investigating.
+- The program writes a small file, `EULAaccepted.dat`, next to itself when you accept the license. Note it in your activity log.
 - The last release, 1.20, came out in 2019. Magnet lists support up to Windows 10 and Server 2012. It may fail on newer systems with memory protection features turned on.
 
 The window labels and command-line options were read from the text inside `MRCv120.exe` (version 1.20) on December 8, 2026. The program was not run.

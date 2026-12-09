@@ -14,7 +14,7 @@ New-Item -ItemType Directory C:\Evidence
 - `-ItemType Directory`: make it a folder.
 - `C:\Evidence`: the folder to create.
 
-Use a USB drive or network share instead if you must not write to the computer's disk.
+**In this exercise:** there are no USB drives. Normally you save evidence to a USB drive or network share. For the exercise, save it to `C:\Evidence` on the computer you are examining, then [copy it to the Hunt VM](remote-drive.qmd#copy-evidence-to-the-hunt-vm). Writing to the computer's own disk can overwrite deleted evidence, so this is not a best practice, but it is necessary here.
 
 ## 2. Export the main logs
 
@@ -107,28 +107,38 @@ Search the copies with [Chainsaw](../tools/chainsaw.qmd).
 
 ## Collect Linux logs
 
-Linux keeps its logs as text files in `/var/log`, including the authentication log and, on most systems, the systemd journal. Copy the whole folder into one compressed file on your USB drive:
+Linux keeps its logs as text files in `/var/log`, including the authentication log and, on most systems, the systemd journal. Copy the whole folder into one compressed file in your home folder:
 
 ```bash
-sudo tar -czf /media/usb/pc01-logs.tar.gz /var/log
+sudo tar -czf ~/pc01-logs.tar.gz /var/log
 ```
 
 - `sudo`: run as administrator, needed to read every log.
 - `tar`: pack files into one archive file.
 - `-c`: create a new archive.
 - `-z`: compress it.
-- `-f /media/usb/pc01-logs.tar.gz`: the archive file to write. Change the path to your USB drive and the name to the computer's name.
+- `-f ~/pc01-logs.tar.gz`: the archive file to write, in your home folder (`~`). Change the name to the computer's name.
 - `/var/log`: the folder to pack.
 
 Hash the archive and record the hash:
 
 ```bash
-sha256sum /media/usb/pc01-logs.tar.gz
+sha256sum ~/pc01-logs.tar.gz
 ```
 
 - `sha256sum`: work out the file's SHA-256 hash.
 
-On the analysis computer, unpack it with `tar -xzf pc01-logs.tar.gz`, where `-x` means extract.
+Copy the archive to the Hunt VM over SSH. Run this on the Hunt VM; it works in PowerShell, Command Prompt, and Linux:
+
+```powershell
+scp analyst@pc01.corp.example.com:pc01-logs.tar.gz .
+```
+
+- `scp`: copy files over SSH. Enter the password when asked.
+- `analyst@pc01.corp.example.com:pc01-logs.tar.gz`: the account, the computer, and the file in that account's home folder.
+- `.`: save it in the current folder.
+
+Hash the copy and check that it matches. On the Hunt VM, unpack it with `tar -xzf pc01-logs.tar.gz`, where `-x` means extract.
 
 ## Tips
 
