@@ -35,8 +35,13 @@ Get-FileHash E:\Triage\PC01\*.vhdx
 - `Get-FileHash`: work out the SHA-256 hash of each file.
 - `E:\Triage\PC01\*.vhdx`: every VHDX file in the folder. `*` matches any name.
 
-On Linux, use `sha256sum` with the file's path, such as `sha256sum /media/usb/PC01/*.vhdx`.
+**Linux:**
 
+```bash
+sha256sum /media/usb/PC01/*.vhdx
+```
+
+- `sha256sum`: work out the SHA-256 hash of each file.
 
 3. Record the hash, the file name, and where it is stored in your activity log.
 4. Keep the original file unchanged. Work on a copy.

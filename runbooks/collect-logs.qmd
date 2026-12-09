@@ -2,7 +2,7 @@
 
 Event logs overwrite their oldest events when they fill up, and attackers sometimes clear them. Copy them early, then examine the copies with [Chainsaw](../tools/chainsaw.qmd), [Eric Zimmerman Tools](../tools/eric-zimmerman.qmd), or `Get-WinEvent`.
 
-Open PowerShell or Command Prompt with **Run as administrator**. For a Linux computer, see [Collect Linux logs](#collect-linux-logs).
+Open PowerShell or Command Prompt with **Run as administrator**. To copy a Windows computer's logs from a Linux analysis computer, such as SIFT or Kali, see [From a Linux analysis computer](#from-a-linux-analysis-computer). For a Linux computer's own logs, see [Collect Linux logs](#collect-linux-logs).
 
 ## 1. Make an evidence folder
 
@@ -79,6 +79,31 @@ Get-WinEvent -Path C:\Evidence\Security.evtx -Oldest -MaxEvents 1 | Select-Objec
 - `-Oldest`: read from the oldest event first.
 - `-MaxEvents 1`: read only one event.
 - `| Select-Object TimeCreated`: show only its time.
+
+## From a Linux analysis computer
+
+[Mount the computer's `C$` share](remote-drive.qmd#from-linux-mount-a-share), then copy its event logs:
+
+```bash
+mkdir -p /cases/pc01/logs
+cp /mnt/pc01/Windows/System32/winevt/Logs/*.evtx /cases/pc01/logs/
+```
+
+- `mkdir -p /cases/pc01/logs`: make the evidence folder. `-p` also makes missing parent folders.
+- `cp`: copy files.
+- `/mnt/pc01/Windows/System32/winevt/Logs/*.evtx`: every event log on the mounted share. `*` matches any name.
+- `/cases/pc01/logs/`: the folder to copy to.
+
+Hash the copies and save the hashes:
+
+```bash
+sha256sum /cases/pc01/logs/* > /cases/pc01/hashes.txt
+```
+
+- `sha256sum`: work out each file's SHA-256 hash.
+- `> /cases/pc01/hashes.txt`: save the output to a file.
+
+Search the copies with [Chainsaw](../tools/chainsaw.qmd).
 
 ## Collect Linux logs
 

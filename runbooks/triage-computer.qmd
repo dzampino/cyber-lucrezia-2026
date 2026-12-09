@@ -69,12 +69,13 @@ Process Explorer in [Sysinternals](../tools/sysinternals.qmd) shows the same inf
 ## 4. Check network connections
 
 ```powershell
-Get-NetTCPConnection -State Established | Select-Object RemoteAddress, RemotePort, OwningProcess, @{n='Process';e={(Get-Process -Id $_.OwningProcess).Name}}
+Get-NetTCPConnection -State Established
 ```
 
-- `Get-NetTCPConnection -State Established`: list open TCP connections.
-- `Select-Object RemoteAddress, RemotePort, OwningProcess`: show the other computer's address and port, and the ID of the local process.
-- `@{n='Process';e={(Get-Process -Id $_.OwningProcess).Name}}`: add a column named `Process` with the name of the process that owns the connection.
+- `Get-NetTCPConnection`: list TCP connections, with the other computer's address and port (`RemoteAddress`, `RemotePort`) and the ID of the local process (`OwningProcess`).
+- `-State Established`: only open connections.
+
+Find each `OwningProcess` ID in the process list from step 3 to see which program made the connection.
 
 **Linux:**
 

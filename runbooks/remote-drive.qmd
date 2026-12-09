@@ -56,9 +56,9 @@ net use \\pc01.corp.example.com\C$ /delete
 - **Access is denied:** the account is not an administrator on that computer. Local administrator accounts on the remote computer cannot use `C$` over the network by default; use a domain account that is an administrator there.
 - **Multiple connections to a server by the same user are not allowed:** you are already connected with another account. Run `net use * /delete`, or use the IP address instead of the name.
 
-## From Ubuntu: mount a share
+## From Linux: mount a share
 
-Mounting makes a Windows share appear as a folder on the Ubuntu computer. The `cifs-utils` package must be installed.
+Use this from a Linux analysis computer, such as SIFT, Kali, or Ubuntu. Mounting makes a Windows share appear as a folder on the Linux computer. The `cifs-utils` package must be installed.
 
 1. Make an empty folder to mount the share on:
 
